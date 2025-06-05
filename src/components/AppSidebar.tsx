@@ -22,7 +22,10 @@ import {
   ChefHat,
   FileText,
   Settings,
-  LogOut
+  LogOut,
+  Plus,
+  CheckCircle,
+  Clock
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -37,28 +40,39 @@ const AppSidebar = () => {
     },
     {
       title: 'إدارة المنتجات',
-      url: '/products',
+      url: '/admin/products',
       icon: Package,
     },
     {
+      title: 'إضافة منتج',
+      url: '/admin/add-product',
+      icon: Plus,
+    },
+    {
       title: 'إدارة الفروع',
-      url: '/branches',
+      url: '/admin/branches',
       icon: Building2,
     },
     {
-      title: 'إدارة الطلبات',
-      url: '/orders',
+      title: 'طلبات الفروع',
+      url: '/admin/orders',
       icon: ClipboardList,
       badge: '7',
     },
     {
+      title: 'مراجعة الطلبات',
+      url: '/admin/order-review',
+      icon: CheckCircle,
+      badge: '3',
+    },
+    {
       title: 'الشيفات',
-      url: '/chefs',
+      url: '/admin/chefs',
       icon: ChefHat,
     },
     {
       title: 'المستخدمين',
-      url: '/users',
+      url: '/admin/users',
       icon: Users,
     },
   ];
@@ -66,17 +80,17 @@ const AppSidebar = () => {
   const reportMenuItems = [
     {
       title: 'التقارير اليومية',
-      url: '/reports/daily',
+      url: '/admin/reports/daily',
       icon: FileText,
     },
     {
       title: 'تقارير المبيعات',
-      url: '/reports/sales',
+      url: '/admin/reports/sales',
       icon: FileText,
     },
     {
       title: 'تقارير المخزون',
-      url: '/reports/inventory',
+      url: '/admin/reports/inventory',
       icon: FileText,
     },
   ];
@@ -84,13 +98,13 @@ const AppSidebar = () => {
   const systemMenuItems = [
     {
       title: 'الإعدادات',
-      url: '/settings',
+      url: '/admin/settings',
       icon: Settings,
     },
   ];
 
   return (
-    <Sidebar className="border-l border-emerald-200">
+    <Sidebar side="right" className="border-r border-emerald-200">
       <SidebarHeader className="border-b border-emerald-100 p-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">

@@ -15,8 +15,7 @@ interface DashboardLayoutProps {
 const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }: DashboardLayoutProps) => {
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-stone-50">
-        <AppSidebar />
+      <div className="min-h-screen flex w-full bg-stone-50" dir="rtl">
         <SidebarInset className="flex-1">
           {/* Header */}
           <header className="bg-white border-b border-emerald-100 px-4 lg:px-6 py-3">
@@ -66,6 +65,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
             {children}
           </main>
         </SidebarInset>
+        <AppSidebar />
       </div>
     </SidebarProvider>
   );
