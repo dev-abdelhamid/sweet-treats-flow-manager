@@ -1,24 +1,98 @@
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  Package, 
+  Building2, 
+  ClipboardList,
+  Users,
+  DollarSign,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  FileText
+} from 'lucide-react';
+import DashboardLayout from './DashboardLayout';
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('overview');
 
   const stats = [
-    { title: 'إجمالي الطلبات اليوم', value: '45', change: '+12%', color: 'text-green-600' },
-    { title: 'الطلبات المعتمدة', value: '38', change: '+8%', color: 'text-blue-600' },
-    { title: 'الطلبات قيد المراجعة', value: '7', change: '+2', color: 'text-yellow-600' },
-    { title: 'إجمالي المبيعات', value: '15,240 ر.س', change: '+18%', color: 'text-green-600' }
+    { 
+      title: 'إجمالي الطلبات اليوم', 
+      value: '45', 
+      change: '+12%', 
+      changeType: 'increase',
+      icon: ClipboardList,
+      color: 'emerald'
+    },
+    { 
+      title: 'إجمالي المبيعات', 
+      value: '15,240 ر.س', 
+      change: '+18%', 
+      changeType: 'increase',
+      icon: DollarSign,
+      color: 'green'
+    },
+    { 
+      title: 'الفروع النشطة', 
+      value: '8', 
+      change: '100%', 
+      changeType: 'stable',
+      icon: Building2,
+      color: 'blue'
+    },
+    { 
+      title: 'المنتجات المتاحة', 
+      value: '24', 
+      change: '+3', 
+      changeType: 'increase',
+      icon: Package,
+      color: 'orange'
+    }
   ];
 
   const recentOrders = [
-    { id: '001', branch: 'فرع الرياض الرئيسي', product: 'كيك الشوكولاتة', quantity: '25 قطعة', status: 'معتمد', time: '09:30 ص' },
-    { id: '002', branch: 'فرع جدة التجاري', product: 'تارت الفراولة', quantity: '15 قطعة', status: 'قيد المراجعة', time: '10:15 ص' },
-    { id: '003', branch: 'فرع الدمام الشرقي', product: 'ماكرون ملون', quantity: '40 قطعة', status: 'معتمد', time: '11:00 ص' },
-    { id: '004', branch: 'فرع الرياض الشمالي', product: 'كيك الفانيليا', quantity: '20 قطعة', status: 'مرفوض', time: '11:30 ص' }
+    { 
+      id: '001', 
+      branch: 'فرع الرياض الرئيسي', 
+      product: 'كيك الشوكولاتة', 
+      quantity: '25 قطعة', 
+      status: 'معتمد', 
+      time: '09:30 ص',
+      value: '1,125 ر.س'
+    },
+    { 
+      id: '002', 
+      branch: 'فرع جدة التجاري', 
+      product: 'تارت الفراولة', 
+      quantity: '15 قطعة', 
+      status: 'قيد المراجعة', 
+      time: '10:15 ص',
+      value: '525 ر.س'
+    },
+    { 
+      id: '003', 
+      branch: 'فرع الدمام الشرقي', 
+      product: 'ماكرون ملون', 
+      quantity: '40 قطعة', 
+      status: 'معتمد', 
+      time: '11:00 ص',
+      value: '2,200 ر.س'
+    },
+    { 
+      id: '004', 
+      branch: 'فرع الرياض الشمالي', 
+      product: 'كيك الفانيليا', 
+      quantity: '20 قطعة', 
+      status: 'مرفوض', 
+      time: '11:30 ص',
+      value: '900 ر.س'
+    }
   ];
 
   const getStatusColor = (status: string) => {
@@ -30,241 +104,180 @@ const Dashboard = () => {
     }
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'معتمد': return <CheckCircle className="w-4 h-4" />;
+      case 'قيد المراجعة': return <Clock className="w-4 h-4" />;
+      case 'مرفوض': return <AlertCircle className="w-4 h-4" />;
+      default: return <Clock className="w-4 h-4" />;
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم الرئيسية</h1>
-            <div className="flex items-center space-x-4 space-x-reverse">
-              <Badge variant="outline" className="bg-green-50 text-green-700">متصل</Badge>
-              <div className="text-sm text-gray-600">مرحباً، الإدارة المركزية</div>
-            </div>
-          </div>
-        </div>
+    <DashboardLayout 
+      title="لوحة التحكم الرئيسية" 
+      subtitle="مرحباً بك في نظام إدارة فروع الحلويات"
+    >
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6 lg:mb-8">
+        {stats.map((stat, index) => (
+          <Card key={index} className="hover:shadow-md transition-shadow">
+            <CardContent className="p-4 lg:p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs lg:text-sm font-medium text-gray-600 mb-1 truncate">
+                    {stat.title}
+                  </p>
+                  <p className="text-lg lg:text-2xl font-bold text-gray-900 mb-1">
+                    {stat.value}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    {stat.changeType === 'increase' ? (
+                      <TrendingUp className="w-3 h-3 text-green-500" />
+                    ) : stat.changeType === 'decrease' ? (
+                      <TrendingDown className="w-3 h-3 text-red-500" />
+                    ) : null}
+                    <span className={`text-xs font-medium ${
+                      stat.changeType === 'increase' ? 'text-green-600' : 
+                      stat.changeType === 'decrease' ? 'text-red-600' : 'text-gray-600'
+                    }`}>
+                      {stat.change}
+                    </span>
+                  </div>
+                </div>
+                <div className={`p-2 lg:p-3 rounded-lg bg-${stat.color}-100`}>
+                  <stat.icon className={`w-5 h-5 lg:w-6 lg:h-6 text-${stat.color}-600`} />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {stats.map((stat, index) => (
-            <Card key={index}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                    <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                  </div>
-                  <div className={`text-sm font-medium ${stat.color}`}>
-                    {stat.change}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="bg-white rounded-lg shadow-sm mb-6">
-          <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 space-x-reverse px-6">
-              {[
-                { id: 'overview', label: 'نظرة عامة' },
-                { id: 'orders', label: 'إدارة الطلبات' },
-                { id: 'products', label: 'إدارة المنتجات' },
-                { id: 'branches', label: 'إدارة الفروع' },
-                { id: 'reports', label: 'التقارير' }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === tab.id
-                      ? 'border-orange-500 text-orange-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-          </div>
-
-          <div className="p-6">
-            {activeTab === 'overview' && (
-              <div className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>الطلبات الحديثة</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {recentOrders.map((order) => (
-                        <div key={order.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-4 space-x-reverse">
-                              <span className="text-sm font-medium text-gray-900">#{order.id}</span>
-                              <span className="text-sm text-gray-600">{order.branch}</span>
-                              <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
-                            </div>
-                            <div className="mt-1">
-                              <span className="text-sm text-gray-600">{order.product} - {order.quantity}</span>
-                            </div>
-                          </div>
-                          <div className="text-sm text-gray-500">{order.time}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        {/* Recent Orders */}
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg lg:text-xl text-emerald-800">
+                  الطلبات الحديثة
+                </CardTitle>
+                <Button variant="outline" size="sm" className="text-emerald-700 border-emerald-200">
+                  <FileText className="w-4 h-4 ml-2" />
+                  عرض الكل
+                </Button>
               </div>
-            )}
-
-            {activeTab === 'orders' && (
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">إدارة الطلبات</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-yellow-600">طلبات قيد المراجعة</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl font-bold">7</div>
-                      <p className="text-sm text-gray-600">يحتاج موافقة المدير الفني</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-green-600">طلبات معتمدة</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl font-bold">38</div>
-                      <p className="text-sm text-gray-600">جاري التنفيذ</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-blue-600">طلبات مكتملة</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl font-bold">156</div>
-                      <p className="text-sm text-gray-600">هذا الأسبوع</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'products' && (
-              <div>
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-lg font-medium text-gray-900">إدارة المنتجات</h3>
-                  <Button className="bg-orange-500 hover:bg-orange-600">إضافة منتج جديد</Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[
-                    { name: 'كيك الشوكولاتة الفاخر', price: '45 ر.س', stock: '25 قطعة', status: 'متوفر' },
-                    { name: 'تارت الفراولة الطازجة', price: '35 ر.س', stock: '15 قطعة', status: 'قليل' },
-                    { name: 'ماكرون ملون متنوع', price: '55 ر.س', stock: '40 قطعة', status: 'متوفر' }
-                  ].map((product, index) => (
-                    <Card key={index}>
-                      <CardContent className="p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">{product.name}</h4>
-                        <div className="space-y-1 text-sm text-gray-600">
-                          <div>السعر: {product.price}</div>
-                          <div>المخزون: {product.stock}</div>
-                          <Badge className={product.status === 'متوفر' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
-                            {product.status}
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="space-y-0">
+                {recentOrders.map((order, index) => (
+                  <div 
+                    key={order.id} 
+                    className={`p-4 hover:bg-gray-50 transition-colors ${
+                      index !== recentOrders.length - 1 ? 'border-b border-gray-100' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 lg:gap-3 mb-2">
+                          <span className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                            #{order.id}
+                          </span>
+                          <span className="text-sm text-gray-600 truncate">
+                            {order.branch}
+                          </span>
+                          <Badge className={`${getStatusColor(order.status)} flex items-center gap-1 whitespace-nowrap`}>
+                            {getStatusIcon(order.status)}
+                            {order.status}
                           </Badge>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'branches' && (
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">إدارة الفروع</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[
-                    { name: 'فرع الرياض الرئيسي', orders: 12, revenue: '4,250 ر.س', status: 'نشط' },
-                    { name: 'فرع جدة التجاري', orders: 8, revenue: '2,890 ر.س', status: 'نشط' },
-                    { name: 'فرع الدمام الشرقي', orders: 15, revenue: '5,120 ر.س', status: 'نشط' }
-                  ].map((branch, index) => (
-                    <Card key={index}>
-                      <CardContent className="p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">{branch.name}</h4>
-                        <div className="space-y-1 text-sm text-gray-600">
-                          <div>الطلبات اليوم: {branch.orders}</div>
-                          <div>الإيرادات: {branch.revenue}</div>
-                          <Badge className="bg-green-100 text-green-800">{branch.status}</Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'reports' && (
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 mb-4">التقارير والإحصائيات</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>تقرير المبيعات اليومي</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <span>إجمالي المبيعات</span>
-                          <span className="font-medium">15,240 ر.س</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>عدد الطلبات</span>
-                          <span className="font-medium">45 طلب</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>متوسط قيمة الطلب</span>
-                          <span className="font-medium">339 ر.س</span>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                          <span className="text-sm text-gray-600">
+                            {order.product} - {order.quantity}
+                          </span>
+                          <span className="text-sm font-medium text-emerald-600">
+                            {order.value}
+                          </span>
                         </div>
                       </div>
-                      <Button className="w-full mt-4 bg-teal-600 hover:bg-teal-700">تصدير التقرير PDF</Button>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>تقرير المخزون</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <span>منتجات متوفرة</span>
-                          <span className="font-medium text-green-600">18</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>منتجات قليلة</span>
-                          <span className="font-medium text-yellow-600">3</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>منتجات نافدة</span>
-                          <span className="font-medium text-red-600">0</span>
-                        </div>
+                      <div className="text-xs lg:text-sm text-gray-500 whitespace-nowrap ml-2">
+                        {order.time}
                       </div>
-                      <Button className="w-full mt-4 bg-orange-500 hover:bg-orange-600">تصدير التقرير Excel</Button>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions & Summary */}
+        <div className="space-y-4 lg:space-y-6">
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg text-emerald-800">إجراءات سريعة</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button className="w-full bg-emerald-600 hover:bg-emerald-700 justify-start">
+                <Package className="w-4 h-4 ml-2" />
+                إضافة منتج جديد
+              </Button>
+              <Button variant="outline" className="w-full border-emerald-200 text-emerald-700 justify-start">
+                <Building2 className="w-4 h-4 ml-2" />
+                إضافة فرع جديد
+              </Button>
+              <Button variant="outline" className="w-full border-emerald-200 text-emerald-700 justify-start">
+                <Users className="w-4 h-4 ml-2" />
+                إدارة المستخدمين
+              </Button>
+              <Button variant="outline" className="w-full border-emerald-200 text-emerald-700 justify-start">
+                <FileText className="w-4 h-4 ml-2" />
+                تصدير التقارير
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Summary */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg text-emerald-800">ملخص اليوم</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">طلبات معتمدة</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-green-600">38</span>
+                  <CheckCircle className="w-4 h-4 text-green-500" />
                 </div>
               </div>
-            )}
-          </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">قيد المراجعة</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-yellow-600">7</span>
+                  <Clock className="w-4 h-4 text-yellow-500" />
+                </div>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">مرفوضة</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-red-600">2</span>
+                  <AlertCircle className="w-4 h-4 text-red-500" />
+                </div>
+              </div>
+              <div className="pt-3 border-t border-gray-100">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium text-gray-900">إجمالي القيمة</span>
+                  <span className="font-bold text-emerald-600">15,240 ر.س</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 };
 
