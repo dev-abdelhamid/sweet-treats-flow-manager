@@ -5,17 +5,30 @@ import { Navigate } from 'react-router-dom';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: string[];
+  requireAuth?: boolean;
 }
 
-const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
+const ProtectedRoute = ({ children, allowedRoles, requireAuth = true }: ProtectedRouteProps) => {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   
-  if (!user) {
+  if (requireAuth && !user) {
     return <Navigate to="/login" replace />;
   }
   
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    // توجيه المستخدم للوحة التحكم الخاصة به
+    switch (user.role) {
+      case 'admin':
+        return <Navigate to="/dashboard" replace />;
+      case 'technical':
+        return <Navigate to="/dashboard" replace />;
+      case 'chef':
+        return <Navigate to="/chef/dashboard" replace />;
+      case 'branch':
+        return <Navigate to="/branch/dashboard" replace />;
+      default:
+        return <Navigate to="/dashboard" replace />;
+    }
   }
   
   return <>{children}</>;

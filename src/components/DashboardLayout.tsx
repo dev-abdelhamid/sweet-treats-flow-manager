@@ -2,6 +2,9 @@
 import React from 'react';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import AppSidebar from './AppSidebar';
+import TechnicalSidebar from './TechnicalSidebar';
+import ChefSidebar from './ChefSidebar';
+import BranchSidebar from './BranchSidebar';
 import { Badge } from '@/components/ui/badge';
 import { Bell, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,10 +16,46 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }: DashboardLayoutProps) => {
+  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  
+  const getSidebarComponent = () => {
+    if (!user) return <AppSidebar />;
+    
+    switch (user.role) {
+      case 'admin':
+        return <AppSidebar />;
+      case 'technical':
+        return <TechnicalSidebar />;
+      case 'chef':
+        return <ChefSidebar />;
+      case 'branch':
+        return <BranchSidebar />;
+      default:
+        return <AppSidebar />;
+    }
+  };
+
+  const getUserDisplayName = () => {
+    if (!user) return 'مستخدم';
+    
+    switch (user.role) {
+      case 'admin':
+        return 'مدير النظام';
+      case 'technical':
+        return 'المدير الفني';
+      case 'chef':
+        return 'شيف الحلويات';
+      case 'branch':
+        return 'مدير الفرع';
+      default:
+        return 'مستخدم';
+    }
+  };
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-stone-50" dir="rtl">
-        <AppSidebar />
+        {getSidebarComponent()}
         <SidebarInset className="flex-1">
           {/* Header */}
           <header className="bg-white border-b border-emerald-100 px-4 lg:px-6 py-3 sticky top-0 z-40">
@@ -47,7 +86,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
                   <User className="w-4 h-4 text-emerald-600" />
                   <div className="hidden sm:block">
                     <div className="text-sm font-medium text-emerald-800 whitespace-nowrap">
-                      مدير النظام
+                      {getUserDisplayName()}
                     </div>
                     <div className="text-xs text-emerald-600">
                       متصل الآن

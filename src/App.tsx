@@ -131,9 +131,59 @@ function App() {
             <ChefDashboard />
           </ProtectedRoute>
         } />
+        <Route path="/chef/approved-orders" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/orders-in-progress" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/completed-orders" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/recipes" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/ingredients" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
         
         {/* Branch Routes */}
         <Route path="/branch/dashboard" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/new-orders" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/customers" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/inventory" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/daily-sales" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/schedule" element={
           <ProtectedRoute allowedRoles={['branch']}>
             <BranchDashboard />
           </ProtectedRoute>
