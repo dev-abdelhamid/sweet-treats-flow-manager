@@ -8,6 +8,7 @@ export interface Product {
   category: string;
   image?: string;
   description?: string;
+  isActive: boolean;
   createdAt: string;
 }
 
@@ -45,6 +46,30 @@ export interface User {
   userType: 'admin' | 'technical' | 'chef' | 'branch';
   name: string;
   branchId?: string;
+}
+
+export interface Chef {
+  id: string;
+  name: string;
+  email: string;
+  specialties: string[];
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface DailyReport {
+  id: string;
+  date: string;
+  branchId: string;
+  products: {
+    productId: string;
+    sent: number;
+    sold: number;
+    returned: number;
+    remaining: number;
+    totalValue: number;
+  }[];
+  createdAt: string;
 }
 
 // خدمات المنتجات
@@ -152,6 +177,64 @@ export const orderService = {
   }
 };
 
+// خدمات الشيفات
+export const chefService = {
+  getAll: (): Chef[] => {
+    const chefs = localStorage.getItem('chefs');
+    return chefs ? JSON.parse(chefs) : [];
+  },
+
+  create: (chef: Omit<Chef, 'id' | 'createdAt'>): Chef => {
+    const chefs = chefService.getAll();
+    const newChef: Chef = {
+      ...chef,
+      id: Date.now().toString(),
+      createdAt: new Date().toISOString()
+    };
+    chefs.push(newChef);
+    localStorage.setItem('chefs', JSON.stringify(chefs));
+    return newChef;
+  },
+
+  update: (id: string, updates: Partial<Chef>): Chef | null => {
+    const chefs = chefService.getAll();
+    const index = chefs.findIndex(c => c.id === id);
+    if (index === -1) return null;
+    
+    chefs[index] = { ...chefs[index], ...updates };
+    localStorage.setItem('chefs', JSON.stringify(chefs));
+    return chefs[index];
+  }
+};
+
+// خدمات التقارير
+export const reportService = {
+  getAll: (): DailyReport[] => {
+    const reports = localStorage.getItem('reports');
+    return reports ? JSON.parse(reports) : [];
+  },
+
+  create: (report: Omit<DailyReport, 'id' | 'createdAt'>): DailyReport => {
+    const reports = reportService.getAll();
+    const newReport: DailyReport = {
+      ...report,
+      id: Date.now().toString(),
+      createdAt: new Date().toISOString()
+    };
+    reports.push(newReport);
+    localStorage.setItem('reports', JSON.stringify(reports));
+    return newReport;
+  },
+
+  getByBranch: (branchId: string): DailyReport[] => {
+    return reportService.getAll().filter(report => report.branchId === branchId);
+  },
+
+  getByDate: (date: string): DailyReport[] => {
+    return reportService.getAll().filter(report => report.date === date);
+  }
+};
+
 // تهيئة البيانات التجريبية
 export const initializeData = () => {
   // تهيئة المنتجات
@@ -163,7 +246,8 @@ export const initializeData = () => {
         unit: 'قطعة',
         category: 'كيك',
         description: 'كيك شوكولاتة فاخر بطبقات متعددة مع كريمة الشوكولاتة الأصلية',
-        image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400'
+        image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400',
+        isActive: true
       },
       {
         name: 'تارت الفراولة الطازجة',
@@ -171,7 +255,8 @@ export const initializeData = () => {
         unit: 'قطعة',
         category: 'تارت',
         description: 'تارت مقرمش مع كريمة الفانيليا وقطع الفراولة الطازجة',
-        image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400'
+        image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400',
+        isActive: true
       },
       {
         name: 'ماكرون ملون متنوع',
@@ -179,7 +264,8 @@ export const initializeData = () => {
         unit: 'علبة 12 قطعة',
         category: 'ماكرون',
         description: 'ماكرون فرنسي أصلي بألوان ونكهات متنوعة',
-        image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400'
+        image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400',
+        isActive: true
       }
     ];
 
@@ -219,5 +305,31 @@ export const initializeData = () => {
     ];
 
     sampleBranches.forEach(branch => branchService.create(branch));
+  }
+
+  // تهيئة الشيفات
+  if (chefService.getAll().length === 0) {
+    const sampleChefs = [
+      {
+        name: 'أحمد الشيف',
+        email: 'chef1@branches.com',
+        specialties: ['كيك', 'تارت'],
+        isActive: true
+      },
+      {
+        name: 'فاطمة الماهرة',
+        email: 'chef2@branches.com',
+        specialties: ['ماكرون', 'كب كيك'],
+        isActive: true
+      },
+      {
+        name: 'محمد الخباز',
+        email: 'chef3@branches.com',
+        specialties: ['معمول', 'بسكويت'],
+        isActive: true
+      }
+    ];
+
+    sampleChefs.forEach(chef => chefService.create(chef));
   }
 };

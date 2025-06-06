@@ -58,10 +58,19 @@ const LoginForm = () => {
     localStorage.setItem('currentUser', JSON.stringify(userData));
     
     // توجيه المستخدم حسب نوعه
-    if (userType === 'admin' || userType === 'technical' || userType === 'chef') {
-      navigate('/dashboard');
-    } else if (userType === 'branch') {
-      navigate('/dashboard');
+    switch (userType) {
+      case 'admin':
+      case 'technical':
+        navigate('/dashboard');
+        break;
+      case 'chef':
+        navigate('/chef/dashboard');
+        break;
+      case 'branch':
+        navigate('/branch/dashboard');
+        break;
+      default:
+        navigate('/dashboard');
     }
   };
 
