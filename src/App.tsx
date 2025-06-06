@@ -18,6 +18,9 @@ import ChefsAdmin from './pages/admin/ChefsAdmin';
 import UsersAdmin from './pages/admin/UsersAdmin';
 import OrderReviewAdmin from './pages/admin/OrderReviewAdmin';
 import ReportsDaily from './pages/admin/ReportsDaily';
+import ReportsSales from './pages/admin/ReportsSales';
+import ReportsInventory from './pages/admin/ReportsInventory';
+import ReportsReturns from './pages/admin/ReportsReturns';
 import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
@@ -82,11 +85,30 @@ function App() {
             <OrderReviewAdmin />
           </ProtectedRoute>
         } />
+        
+        {/* Reports Routes */}
         <Route path="/admin/reports/daily" element={
           <ProtectedRoute allowedRoles={['admin', 'technical']}>
             <ReportsDaily />
           </ProtectedRoute>
         } />
+        <Route path="/admin/reports/sales" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsSales />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/inventory" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsInventory />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/returns" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsReturns />
+          </ProtectedRoute>
+        } />
+        
+        {/* Settings Routes */}
         <Route path="/admin/settings" element={
           <ProtectedRoute allowedRoles={['admin']}>
             <Settings />
