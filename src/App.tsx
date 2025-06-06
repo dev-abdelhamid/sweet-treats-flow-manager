@@ -1,6 +1,9 @@
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
 import Index from './pages/Index';
+import About from './pages/About';
+import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
@@ -15,6 +18,9 @@ import ChefsAdmin from './pages/admin/ChefsAdmin';
 import UsersAdmin from './pages/admin/UsersAdmin';
 import OrderReviewAdmin from './pages/admin/OrderReviewAdmin';
 import ReportsDaily from './pages/admin/ReportsDaily';
+import Settings from './pages/admin/Settings';
+import Permissions from './pages/admin/Permissions';
+import BranchSettings from './pages/admin/BranchSettings';
 import ChefDashboard from './pages/chef/ChefDashboard';
 import BranchDashboard from './pages/branch/BranchDashboard';
 import NotFound from './pages/NotFound';
@@ -23,29 +29,93 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<Index />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/branches" element={<Branches />} />
         <Route path="/branches/:id" element={<BranchDetails />} />
+        <Route path="/login" element={<Login />} />
+        
+        {/* Protected Routes */}
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        } />
         
         {/* Admin Routes */}
-        <Route path="/admin/products" element={<ProductsAdmin />} />
-        <Route path="/admin/add-product" element={<AddProduct />} />
-        <Route path="/admin/orders" element={<OrdersAdmin />} />
-        <Route path="/admin/branches" element={<BranchesAdmin />} />
-        <Route path="/admin/chefs" element={<ChefsAdmin />} />
-        <Route path="/admin/users" element={<UsersAdmin />} />
-        <Route path="/admin/order-review" element={<OrderReviewAdmin />} />
-        <Route path="/admin/reports/daily" element={<ReportsDaily />} />
+        <Route path="/admin/products" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ProductsAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/add-product" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AddProduct />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/orders" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <OrdersAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/branches" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <BranchesAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/chefs" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ChefsAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <UsersAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/order-review" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <OrderReviewAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/daily" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsDaily />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/settings" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <Settings />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/permissions" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <Permissions />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/branch-settings" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <BranchSettings />
+          </ProtectedRoute>
+        } />
         
         {/* Chef Routes */}
-        <Route path="/chef/dashboard" element={<ChefDashboard />} />
+        <Route path="/chef/dashboard" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
         
         {/* Branch Routes */}
-        <Route path="/branch/dashboard" element={<BranchDashboard />} />
+        <Route path="/branch/dashboard" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
         
         <Route path="*" element={<NotFound />} />
       </Routes>
