@@ -25,7 +25,10 @@ import {
   LogOut,
   Plus,
   CheckCircle,
-  Clock
+  Clock,
+  PieChart,
+  UserCheck,
+  MapPin
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -66,12 +69,12 @@ const AppSidebar = () => {
       badge: '3',
     },
     {
-      title: 'الشيفات',
+      title: 'إدارة الشيفات',
       url: '/admin/chefs',
       icon: ChefHat,
     },
     {
-      title: 'المستخدمين',
+      title: 'إدارة المستخدمين',
       url: '/admin/users',
       icon: Users,
     },
@@ -86,32 +89,47 @@ const AppSidebar = () => {
     {
       title: 'تقارير المبيعات',
       url: '/admin/reports/sales',
-      icon: FileText,
+      icon: PieChart,
     },
     {
       title: 'تقارير المخزون',
       url: '/admin/reports/inventory',
-      icon: FileText,
+      icon: Package,
+    },
+    {
+      title: 'تقارير المرتجعات',
+      url: '/admin/reports/returns',
+      icon: Clock,
     },
   ];
 
   const systemMenuItems = [
     {
-      title: 'الإعدادات',
+      title: 'الإعدادات العامة',
       url: '/admin/settings',
       icon: Settings,
+    },
+    {
+      title: 'صلاحيات المستخدمين',
+      url: '/admin/permissions',
+      icon: UserCheck,
+    },
+    {
+      title: 'إعدادات الفروع',
+      url: '/admin/branch-settings',
+      icon: MapPin,
     },
   ];
 
   return (
-    <Sidebar side="right" className="border-r border-emerald-200">
+    <Sidebar side="right" className="border-l border-emerald-200">
       <SidebarHeader className="border-b border-emerald-100 p-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
             <span className="text-white font-bold text-sm">حل</span>
           </div>
           <div>
-            <h2 className="font-bold text-emerald-800">نظام الحلويات</h2>
+            <h2 className="font-bold text-emerald-800">نظام إدارة الحلويات</h2>
             <p className="text-xs text-emerald-600">الإدارة المركزية</p>
           </div>
         </div>
@@ -173,7 +191,7 @@ const AppSidebar = () => {
 
         <SidebarGroup>
           <SidebarGroupLabel className="text-emerald-700 font-semibold">
-            النظام
+            إعدادات النظام
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -206,7 +224,7 @@ const AppSidebar = () => {
           </SidebarMenuItem>
         </SidebarMenu>
         <div className="mt-2 text-xs text-emerald-600 text-center">
-          إصدار 1.0.0
+          إصدار 2.0.0
         </div>
       </SidebarFooter>
     </Sidebar>

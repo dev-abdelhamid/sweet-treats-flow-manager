@@ -12,7 +12,9 @@ import ProductsAdmin from './pages/admin/ProductsAdmin';
 import OrdersAdmin from './pages/admin/OrdersAdmin';
 import BranchesAdmin from './pages/admin/BranchesAdmin';
 import ChefsAdmin from './pages/admin/ChefsAdmin';
+import UsersAdmin from './pages/admin/UsersAdmin';
 import OrderReviewAdmin from './pages/admin/OrderReviewAdmin';
+import ReportsDaily from './pages/admin/ReportsDaily';
 import ChefDashboard from './pages/chef/ChefDashboard';
 import BranchDashboard from './pages/branch/BranchDashboard';
 import NotFound from './pages/NotFound';
@@ -35,7 +37,9 @@ function App() {
         <Route path="/admin/orders" element={<OrdersAdmin />} />
         <Route path="/admin/branches" element={<BranchesAdmin />} />
         <Route path="/admin/chefs" element={<ChefsAdmin />} />
+        <Route path="/admin/users" element={<UsersAdmin />} />
         <Route path="/admin/order-review" element={<OrderReviewAdmin />} />
+        <Route path="/admin/reports/daily" element={<ReportsDaily />} />
         
         {/* Chef Routes */}
         <Route path="/chef/dashboard" element={<ChefDashboard />} />

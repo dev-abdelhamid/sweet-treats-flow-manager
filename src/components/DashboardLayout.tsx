@@ -16,9 +16,10 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-stone-50" dir="rtl">
+        <AppSidebar />
         <SidebarInset className="flex-1">
           {/* Header */}
-          <header className="bg-white border-b border-emerald-100 px-4 lg:px-6 py-3">
+          <header className="bg-white border-b border-emerald-100 px-4 lg:px-6 py-3 sticky top-0 z-40">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <SidebarTrigger className="text-emerald-700 hover:bg-emerald-50" />
@@ -37,7 +38,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
               <div className="flex items-center gap-2 lg:gap-4">
                 <Button variant="ghost" size="icon" className="relative text-emerald-700 hover:bg-emerald-50">
                   <Bell className="w-5 h-5" />
-                  <Badge className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs w-5 h-5 flex items-center justify-center p-0 rounded-full">
+                  <Badge className="absolute -top-1 -left-1 bg-orange-500 text-white text-xs w-5 h-5 flex items-center justify-center p-0 rounded-full">
                     3
                   </Badge>
                 </Button>
@@ -65,7 +66,6 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
             {children}
           </main>
         </SidebarInset>
-        <AppSidebar />
       </div>
     </SidebarProvider>
   );
