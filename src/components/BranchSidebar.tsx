@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Sidebar,
   SidebarContent,
@@ -27,6 +27,12 @@ import { Badge } from '@/components/ui/badge';
 
 const BranchSidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('currentUser');
+    navigate('/login');
+  };
 
   const mainMenuItems = [
     {
@@ -110,7 +116,10 @@ const BranchSidebar = () => {
       <SidebarFooter className="border-t border-purple-100 p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="hover:bg-red-50 hover:text-red-700">
+            <SidebarMenuButton 
+              className="hover:bg-red-50 hover:text-red-700"
+              onClick={handleLogout}
+            >
               <LogOut className="w-4 h-4" />
               <span className="whitespace-nowrap">تسجيل الخروج</span>
             </SidebarMenuButton>

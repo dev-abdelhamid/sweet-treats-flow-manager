@@ -25,7 +25,11 @@ import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
 import ChefDashboard from './pages/chef/ChefDashboard';
+import ApprovedOrders from './pages/chef/ApprovedOrders';
+import TechnicalDashboard from './pages/technical/TechnicalDashboard';
 import BranchDashboard from './pages/branch/BranchDashboard';
+import NewOrders from './pages/branch/NewOrders';
+import Customers from './pages/branch/Customers';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -125,6 +129,13 @@ function App() {
           </ProtectedRoute>
         } />
         
+        {/* Technical Routes */}
+        <Route path="/technical/dashboard" element={
+          <ProtectedRoute allowedRoles={['technical']}>
+            <TechnicalDashboard />
+          </ProtectedRoute>
+        } />
+        
         {/* Chef Routes */}
         <Route path="/chef/dashboard" element={
           <ProtectedRoute allowedRoles={['chef']}>
@@ -133,7 +144,7 @@ function App() {
         } />
         <Route path="/chef/approved-orders" element={
           <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
+            <ApprovedOrders />
           </ProtectedRoute>
         } />
         <Route path="/chef/orders-in-progress" element={
@@ -165,12 +176,12 @@ function App() {
         } />
         <Route path="/branch/new-orders" element={
           <ProtectedRoute allowedRoles={['branch']}>
-            <BranchDashboard />
+            <NewOrders />
           </ProtectedRoute>
         } />
         <Route path="/branch/customers" element={
           <ProtectedRoute allowedRoles={['branch']}>
-            <BranchDashboard />
+            <Customers />
           </ProtectedRoute>
         } />
         <Route path="/branch/inventory" element={
