@@ -27,6 +27,7 @@ import ReportsReturns from './pages/admin/ReportsReturns';
 import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
+import ProductionDashboard from './pages/admin/ProductionDashboard';
 
 // Technical Pages
 import TechnicalDashboard from './pages/technical/TechnicalDashboard';
@@ -36,12 +37,16 @@ import OrderApproval from './pages/technical/OrderApproval';
 import ChefDashboard from './pages/chef/ChefDashboard';
 import ApprovedOrders from './pages/chef/ApprovedOrders';
 import OrdersManagement from './pages/chef/OrdersManagement';
+import OrdersInProgress from './pages/chef/OrdersInProgress';
+import CompletedOrders from './pages/chef/CompletedOrders';
 
 // Branch Pages
 import BranchDashboard from './pages/branch/BranchDashboard';
 import NewOrders from './pages/branch/NewOrders';
 import Customers from './pages/branch/Customers';
 import OrderTracking from './pages/branch/OrderTracking';
+import InventoryManagement from './pages/branch/InventoryManagement';
+import DailySales from './pages/branch/DailySales';
 
 import NotFound from './pages/NotFound';
 
@@ -67,6 +72,11 @@ function App() {
         } />
         
         {/* Admin Routes */}
+        <Route path="/admin/production" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ProductionDashboard />
+          </ProtectedRoute>
+        } />
         <Route path="/admin/products" element={
           <ProtectedRoute allowedRoles={['admin', 'technical']}>
             <ProductsAdmin />
@@ -177,12 +187,12 @@ function App() {
         } />
         <Route path="/chef/orders-in-progress" element={
           <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
+            <OrdersInProgress />
           </ProtectedRoute>
         } />
         <Route path="/chef/completed-orders" element={
           <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
+            <CompletedOrders />
           </ProtectedRoute>
         } />
         <Route path="/chef/recipes" element={
@@ -219,12 +229,12 @@ function App() {
         } />
         <Route path="/branch/inventory" element={
           <ProtectedRoute allowedRoles={['branch']}>
-            <BranchDashboard />
+            <InventoryManagement />
           </ProtectedRoute>
         } />
         <Route path="/branch/daily-sales" element={
           <ProtectedRoute allowedRoles={['branch']}>
-            <BranchDashboard />
+            <DailySales />
           </ProtectedRoute>
         } />
         <Route path="/branch/schedule" element={

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -14,22 +15,18 @@ import {
 } from '@/components/ui/sidebar';
 import { 
   LayoutDashboard, 
-  Package, 
   Building2, 
-  ClipboardList, 
-  Users, 
-  ChefHat,
-  FileText,
+  ShoppingCart, 
+  Users,
+  Package,
+  TrendingUp,
   Settings,
-  LogOut,
-  Plus,
-  CheckCircle,
-  Clock,
-  PieChart,
-  UserCheck,
-  MapPin
+  FileText,
+  ShieldCheck,
+  ClipboardList,
+  Factory,
+  LogOut
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 const AppSidebar = () => {
   const location = useLocation();
@@ -47,36 +44,42 @@ const AppSidebar = () => {
       icon: LayoutDashboard,
     },
     {
+      title: 'إدارة الإنتاج',
+      url: '/admin/production',
+      icon: Factory,
+    },
+    {
       title: 'إدارة المنتجات',
       url: '/admin/products',
       icon: Package,
     },
     {
-      title: 'إضافة منتج',
-      url: '/admin/add-product',
-      icon: Plus,
+      title: 'طلبات الفروع',
+      url: '/admin/orders',
+      icon: ShoppingCart,
     },
+    {
+      title: 'مراجعة الطلبات',
+      url: '/admin/order-review',
+      icon: ClipboardList,
+    },
+    {
+      title: 'إدارة المرتجعات',
+      url: '/admin/returns-management',
+      icon: Package,
+    },
+  ];
+
+  const managementItems = [
     {
       title: 'إدارة الفروع',
       url: '/admin/branches',
       icon: Building2,
     },
     {
-      title: 'طلبات الفروع',
-      url: '/admin/orders',
-      icon: ClipboardList,
-      badge: '7',
-    },
-    {
-      title: 'مراجعة الطلبات',
-      url: '/admin/order-review',
-      icon: CheckCircle,
-      badge: '3',
-    },
-    {
       title: 'إدارة الشيفات',
       url: '/admin/chefs',
-      icon: ChefHat,
+      icon: Users,
     },
     {
       title: 'إدارة المستخدمين',
@@ -85,7 +88,7 @@ const AppSidebar = () => {
     },
   ];
 
-  const reportMenuItems = [
+  const reportsItems = [
     {
       title: 'التقارير اليومية',
       url: '/admin/reports/daily',
@@ -94,7 +97,7 @@ const AppSidebar = () => {
     {
       title: 'تقارير المبيعات',
       url: '/admin/reports/sales',
-      icon: PieChart,
+      icon: TrendingUp,
     },
     {
       title: 'تقارير المخزون',
@@ -104,46 +107,46 @@ const AppSidebar = () => {
     {
       title: 'تقارير المرتجعات',
       url: '/admin/reports/returns',
-      icon: Clock,
+      icon: Package,
     },
   ];
 
-  const systemMenuItems = [
+  const settingsItems = [
     {
-      title: 'الإعدادات العامة',
+      title: 'إعدادات النظام',
       url: '/admin/settings',
       icon: Settings,
     },
     {
-      title: 'صلاحيات المستخدمين',
+      title: 'إدارة الصلاحيات',
       url: '/admin/permissions',
-      icon: UserCheck,
+      icon: ShieldCheck,
     },
     {
       title: 'إعدادات الفروع',
       url: '/admin/branch-settings',
-      icon: MapPin,
+      icon: Building2,
     },
   ];
 
   return (
-    <Sidebar side="right" className="border-l border-emerald-200">
-      <SidebarHeader className="border-b border-emerald-100 p-4">
+    <Sidebar side="right" className="border-l border-slate-200">
+      <SidebarHeader className="border-b border-slate-100 p-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-sm">حل</span>
+          <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+            <Building2 className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-emerald-800">نظام إدارة الحلويات</h2>
-            <p className="text-xs text-emerald-600">الإدارة المركزية</p>
+            <h2 className="font-bold text-slate-800">الإدارة العامة</h2>
+            <p className="text-xs text-slate-600">نظام إدارة الحلويات</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-emerald-700 font-semibold">
-            الإدارة الرئيسية
+          <SidebarGroupLabel className="text-slate-700 font-semibold">
+            العمليات الرئيسية
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -152,16 +155,11 @@ const AppSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     isActive={location.pathname === item.url}
-                    className="hover:bg-emerald-50 data-[active=true]:bg-emerald-100 data-[active=true]:text-emerald-800"
+                    className="hover:bg-slate-50 data-[active=true]:bg-slate-100 data-[active=true]:text-slate-800"
                   >
                     <Link to={item.url} className="flex items-center gap-3">
                       <item.icon className="w-4 h-4" />
                       <span className="whitespace-nowrap">{item.title}</span>
-                      {item.badge && (
-                        <Badge className="bg-orange-500 text-white text-xs">
-                          {item.badge}
-                        </Badge>
-                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -171,17 +169,41 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-emerald-700 font-semibold">
+          <SidebarGroupLabel className="text-slate-700 font-semibold">
+            إدارة الموارد
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {managementItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location.pathname === item.url}
+                    className="hover:bg-slate-50 data-[active=true]:bg-slate-100 data-[active=true]:text-slate-800"
+                  >
+                    <Link to={item.url} className="flex items-center gap-3">
+                      <item.icon className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-slate-700 font-semibold">
             التقارير والإحصائيات
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {reportMenuItems.map((item) => (
+              {reportsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
                     isActive={location.pathname === item.url}
-                    className="hover:bg-emerald-50 data-[active=true]:bg-emerald-100 data-[active=true]:text-emerald-800"
+                    className="hover:bg-slate-50 data-[active=true]:bg-slate-100 data-[active=true]:text-slate-800"
                   >
                     <Link to={item.url} className="flex items-center gap-3">
                       <item.icon className="w-4 h-4" />
@@ -195,17 +217,17 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-emerald-700 font-semibold">
-            إعدادات النظام
+          <SidebarGroupLabel className="text-slate-700 font-semibold">
+            الإعدادات
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {systemMenuItems.map((item) => (
+              {settingsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
                     isActive={location.pathname === item.url}
-                    className="hover:bg-emerald-50 data-[active=true]:bg-emerald-100 data-[active=true]:text-emerald-800"
+                    className="hover:bg-slate-50 data-[active=true]:bg-slate-100 data-[active=true]:text-slate-800"
                   >
                     <Link to={item.url} className="flex items-center gap-3">
                       <item.icon className="w-4 h-4" />
@@ -219,7 +241,7 @@ const AppSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-emerald-100 p-4">
+      <SidebarFooter className="border-t border-slate-100 p-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
@@ -231,9 +253,6 @@ const AppSidebar = () => {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <div className="mt-2 text-xs text-emerald-600 text-center">
-          إصدار 2.0.0
-        </div>
       </SidebarFooter>
     </Sidebar>
   );
