@@ -11,11 +11,16 @@ interface ProtectedRouteProps {
 const ProtectedRoute = ({ children, allowedRoles, requireAuth = true }: ProtectedRouteProps) => {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   
+  console.log('ProtectedRoute - Current user:', user);
+  console.log('ProtectedRoute - Allowed roles:', allowedRoles);
+  
   if (requireAuth && !user) {
+    console.log('No user found, redirecting to login');
     return <Navigate to="/login" replace />;
   }
   
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    console.log('User role not allowed, redirecting based on role:', user.role);
     // توجيه المستخدم للوحة التحكم الخاصة به
     switch (user.role) {
       case 'admin':
@@ -31,6 +36,7 @@ const ProtectedRoute = ({ children, allowedRoles, requireAuth = true }: Protecte
     }
   }
   
+  console.log('Access granted to route');
   return <>{children}</>;
 };
 

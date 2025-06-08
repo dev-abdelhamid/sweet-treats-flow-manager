@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,9 +48,9 @@ const LoginForm = () => {
     e.preventDefault();
     console.log('Login attempt:', { userType, email, password });
     
-    // حفظ بيانات المستخدم محلياً
+    // حفظ بيانات المستخدم محلياً مع role بدلاً من userType
     const userData = {
-      userType,
+      role: userType, // استخدم role بدلاً من userType
       email,
       loginTime: new Date().toISOString()
     };
