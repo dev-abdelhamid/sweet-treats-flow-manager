@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -15,10 +16,12 @@ import {
 import { 
   LayoutDashboard, 
   ChefHat, 
-  ClipboardList, 
-  Clock,
+  CheckCircle, 
+  Clock, 
   Package,
-  CheckCircle,
+  BookOpen,
+  ShoppingCart,
+  Settings,
   LogOut
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -39,13 +42,18 @@ const ChefSidebar = () => {
       icon: LayoutDashboard,
     },
     {
-      title: 'الطلبات المعتمدة',
-      url: '/chef/approved-orders',
-      icon: CheckCircle,
+      title: 'إدارة الطلبات',
+      url: '/chef/orders-management',
+      icon: Package,
       badge: '5',
     },
     {
-      title: 'الطلبات قيد التحضير',
+      title: 'الطلبات المعتمدة',
+      url: '/chef/approved-orders',
+      icon: CheckCircle,
+    },
+    {
+      title: 'الطلبات قيد التنفيذ',
       url: '/chef/orders-in-progress',
       icon: Clock,
       badge: '3',
@@ -53,17 +61,20 @@ const ChefSidebar = () => {
     {
       title: 'الطلبات المكتملة',
       url: '/chef/completed-orders',
-      icon: ClipboardList,
+      icon: CheckCircle,
     },
+  ];
+
+  const resourcesItems = [
     {
-      title: 'إدارة الوصفات',
+      title: 'الوصفات',
       url: '/chef/recipes',
-      icon: ChefHat,
+      icon: BookOpen,
     },
     {
-      title: 'المواد الخام',
+      title: 'المكونات',
       url: '/chef/ingredients',
-      icon: Package,
+      icon: ShoppingCart,
     },
   ];
 
@@ -75,8 +86,8 @@ const ChefSidebar = () => {
             <ChefHat className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-orange-800">شيف الحلويات</h2>
-            <p className="text-xs text-orange-600">تنفيذ الطلبات</p>
+            <h2 className="font-bold text-orange-800">قسم الكيك</h2>
+            <p className="text-xs text-orange-600">شيف الحلويات</p>
           </div>
         </div>
       </SidebarHeader>
@@ -84,7 +95,7 @@ const ChefSidebar = () => {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-orange-700 font-semibold">
-            إدارة الطلبات
+            إدارة الإنتاج
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -99,10 +110,34 @@ const ChefSidebar = () => {
                       <item.icon className="w-4 h-4" />
                       <span className="whitespace-nowrap">{item.title}</span>
                       {item.badge && (
-                        <Badge className="bg-red-500 text-white text-xs">
+                        <Badge className="bg-blue-500 text-white text-xs">
                           {item.badge}
                         </Badge>
                       )}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-orange-700 font-semibold">
+            الموارد والمراجع
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {resourcesItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location.pathname === item.url}
+                    className="hover:bg-orange-50 data-[active=true]:bg-orange-100 data-[active=true]:text-orange-800"
+                  >
+                    <Link to={item.url} className="flex items-center gap-3">
+                      <item.icon className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

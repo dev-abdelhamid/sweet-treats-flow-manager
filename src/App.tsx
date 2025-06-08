@@ -10,6 +10,8 @@ import Products from './pages/Products';
 import Branches from './pages/Branches';
 import ProductDetails from './pages/ProductDetails';
 import BranchDetails from './pages/BranchDetails';
+
+// Admin Pages
 import AddProduct from './pages/admin/AddProduct';
 import ProductsAdmin from './pages/admin/ProductsAdmin';
 import OrdersAdmin from './pages/admin/OrdersAdmin';
@@ -17,6 +19,7 @@ import BranchesAdmin from './pages/admin/BranchesAdmin';
 import ChefsAdmin from './pages/admin/ChefsAdmin';
 import UsersAdmin from './pages/admin/UsersAdmin';
 import OrderReviewAdmin from './pages/admin/OrderReviewAdmin';
+import ReturnsManagement from './pages/admin/ReturnsManagement';
 import ReportsDaily from './pages/admin/ReportsDaily';
 import ReportsSales from './pages/admin/ReportsSales';
 import ReportsInventory from './pages/admin/ReportsInventory';
@@ -24,12 +27,22 @@ import ReportsReturns from './pages/admin/ReportsReturns';
 import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
+
+// Technical Pages
+import TechnicalDashboard from './pages/technical/TechnicalDashboard';
+import OrderApproval from './pages/technical/OrderApproval';
+
+// Chef Pages
 import ChefDashboard from './pages/chef/ChefDashboard';
 import ApprovedOrders from './pages/chef/ApprovedOrders';
-import TechnicalDashboard from './pages/technical/TechnicalDashboard';
+import OrdersManagement from './pages/chef/OrdersManagement';
+
+// Branch Pages
 import BranchDashboard from './pages/branch/BranchDashboard';
 import NewOrders from './pages/branch/NewOrders';
 import Customers from './pages/branch/Customers';
+import OrderTracking from './pages/branch/OrderTracking';
+
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -89,6 +102,11 @@ function App() {
             <OrderReviewAdmin />
           </ProtectedRoute>
         } />
+        <Route path="/admin/returns-management" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReturnsManagement />
+          </ProtectedRoute>
+        } />
         
         {/* Reports Routes */}
         <Route path="/admin/reports/daily" element={
@@ -135,11 +153,21 @@ function App() {
             <TechnicalDashboard />
           </ProtectedRoute>
         } />
+        <Route path="/technical/order-approval" element={
+          <ProtectedRoute allowedRoles={['technical']}>
+            <OrderApproval />
+          </ProtectedRoute>
+        } />
         
         {/* Chef Routes */}
         <Route path="/chef/dashboard" element={
           <ProtectedRoute allowedRoles={['chef']}>
             <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/orders-management" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <OrdersManagement />
           </ProtectedRoute>
         } />
         <Route path="/chef/approved-orders" element={
@@ -177,6 +205,11 @@ function App() {
         <Route path="/branch/new-orders" element={
           <ProtectedRoute allowedRoles={['branch']}>
             <NewOrders />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/order-tracking" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <OrderTracking />
           </ProtectedRoute>
         } />
         <Route path="/branch/customers" element={

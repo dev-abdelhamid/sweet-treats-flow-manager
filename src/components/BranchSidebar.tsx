@@ -21,6 +21,7 @@ import {
   Package,
   TrendingUp,
   Calendar,
+  Eye,
   LogOut
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -45,6 +46,11 @@ const BranchSidebar = () => {
       url: '/branch/new-orders',
       icon: ShoppingCart,
       badge: '12',
+    },
+    {
+      title: 'متابعة الطلبات',
+      url: '/branch/order-tracking',
+      icon: Eye,
     },
     {
       title: 'إدارة العملاء',
