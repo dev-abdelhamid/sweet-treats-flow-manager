@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { 
   Factory, 
   Users, 
@@ -30,14 +31,14 @@ const ProductionDashboard = () => {
       <div className="space-y-6">
         {/* إحصائيات عامة */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="border-blue-200">
+          <Card className="border-judia-primary/20">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-blue-700">
+              <CardTitle className="text-sm font-medium text-judia-primary">
                 إجمالي الطلبات النشطة
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-800">25</div>
+              <div className="text-2xl font-bold text-judia-primary">25</div>
             </CardContent>
           </Card>
           
@@ -88,7 +89,7 @@ const ProductionDashboard = () => {
               {productionStats.map((dept) => (
                 <div key={dept.department} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="flex items-center gap-4">
-                    <ChefHat className="w-8 h-8 text-blue-600" />
+                    <ChefHat className="w-8 h-8 text-judia-primary" />
                     <div>
                       <h3 className="font-semibold">قسم {dept.department}</h3>
                       <p className="text-sm text-gray-600">
@@ -98,7 +99,7 @@ const ProductionDashboard = () => {
                   </div>
                   <div className="text-right">
                     <div className="text-lg font-bold text-green-600">{dept.efficiency}%</div>
-                    <p className="text-sm text-gray-500">كفاءة الإنجاز</p>
+                    <Progress value={dept.efficiency} className="w-16 mt-1" />
                   </div>
                 </div>
               ))}
