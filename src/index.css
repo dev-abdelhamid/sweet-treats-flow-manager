@@ -161,34 +161,94 @@
     background-color: hsl(var(--background)) !important;
   }
 
-  /* Remove all yellow colors and replace with Judia colors */
+  /* Completely remove and override ALL yellow colors */
   .bg-yellow-50,
   .bg-yellow-100,
   .bg-yellow-200,
   .bg-yellow-300,
   .bg-yellow-400,
-  .bg-yellow-500 {
-    background-color: hsl(var(--judia-accent)) !important;
+  .bg-yellow-500,
+  .bg-yellow-600,
+  .bg-yellow-700,
+  .bg-yellow-800,
+  .bg-yellow-900 {
+    background-color: rgb(245, 240, 232) !important;
   }
 
+  .text-yellow-50,
+  .text-yellow-100,
+  .text-yellow-200,
+  .text-yellow-300,
+  .text-yellow-400,
+  .text-yellow-500,
   .text-yellow-600,
   .text-yellow-700,
   .text-yellow-800,
   .text-yellow-900 {
-    color: hsl(var(--judia-primary)) !important;
+    color: rgb(101, 67, 33) !important;
   }
 
+  .border-yellow-50,
+  .border-yellow-100,
   .border-yellow-200,
   .border-yellow-300,
-  .border-yellow-400 {
-    border-color: hsl(var(--judia-secondary)) !important;
+  .border-yellow-400,
+  .border-yellow-500,
+  .border-yellow-600,
+  .border-yellow-700,
+  .border-yellow-800,
+  .border-yellow-900 {
+    border-color: rgb(180, 139, 96) !important;
   }
 
-  /* Force override any yellow variants */
+  /* Force override any class containing yellow */
   [class*="yellow"] {
-    background-color: hsl(var(--judia-accent)) !important;
-    color: hsl(var(--judia-primary)) !important;
-    border-color: hsl(var(--judia-secondary)) !important;
+    background-color: rgb(245, 240, 232) !important;
+    color: rgb(101, 67, 33) !important;
+    border-color: rgb(180, 139, 96) !important;
+  }
+
+  /* Override hover states for yellow */
+  .hover\:bg-yellow-50:hover,
+  .hover\:bg-yellow-100:hover,
+  .hover\:bg-yellow-200:hover,
+  .hover\:bg-yellow-300:hover,
+  .hover\:bg-yellow-400:hover,
+  .hover\:bg-yellow-500:hover {
+    background-color: rgb(232, 220, 206) !important;
+  }
+
+  /* Override focus states for yellow */
+  .focus\:bg-yellow-50:focus,
+  .focus\:bg-yellow-100:focus,
+  .focus\:bg-yellow-200:focus,
+  .focus\:bg-yellow-300:focus,
+  .focus\:bg-yellow-400:focus,
+  .focus\:bg-yellow-500:focus {
+    background-color: rgb(232, 220, 206) !important;
+  }
+
+  /* Alert and warning colors - replace yellow with brown/beige */
+  .bg-amber-50,
+  .bg-amber-100,
+  .bg-amber-200,
+  .bg-amber-300,
+  .bg-amber-400,
+  .bg-amber-500 {
+    background-color: rgb(245, 240, 232) !important;
+  }
+
+  .text-amber-600,
+  .text-amber-700,
+  .text-amber-800,
+  .text-amber-900 {
+    color: rgb(101, 67, 33) !important;
+  }
+
+  .border-amber-200,
+  .border-amber-300,
+  .border-amber-400 {
+    border-color: rgb(180, 139, 96) !important;
   }
 }
 
@@ -208,13 +268,29 @@
 }
 
 /* Judia brand colors utility classes */
-.bg-judia-primary { background-color: hsl(var(--judia-primary)) !important; }
-.bg-judia-secondary { background-color: hsl(var(--judia-secondary)) !important; }
-.bg-judia-accent { background-color: hsl(var(--judia-accent)) !important; }
-.bg-judia-light { background-color: hsl(var(--judia-light)) !important; }
+.bg-judia-primary { 
+  background-color: rgb(101, 67, 33) !important; 
+}
+.bg-judia-secondary { 
+  background-color: rgb(180, 139, 96) !important; 
+}
+.bg-judia-accent { 
+  background-color: rgb(245, 240, 232) !important; 
+}
+.bg-judia-light { 
+  background-color: rgb(255, 253, 250) !important; 
+}
 
-.text-judia-primary { color: hsl(var(--judia-primary)) !important; }
-.text-judia-secondary { color: hsl(var(--judia-secondary)) !important; }
+.text-judia-primary { 
+  color: rgb(101, 67, 33) !important; 
+}
+.text-judia-secondary { 
+  color: rgb(180, 139, 96) !important; 
+}
 
-.border-judia-primary { border-color: hsl(var(--judia-primary)) !important; }
-.border-judia-secondary { border-color: hsl(var(--judia-secondary)) !important; }
+.border-judia-primary { 
+  border-color: rgb(101, 67, 33) !important; 
+}
+.border-judia-secondary { 
+  border-color: rgb(180, 139, 96) !important; 
+}
