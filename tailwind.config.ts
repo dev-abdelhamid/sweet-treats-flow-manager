@@ -65,7 +65,12 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				// Judia brand colors
+				'judia-primary': 'hsl(var(--judia-primary))',
+				'judia-secondary': 'hsl(var(--judia-secondary))',
+				'judia-accent': 'hsl(var(--judia-accent))',
+				'judia-light': 'hsl(var(--judia-light))'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

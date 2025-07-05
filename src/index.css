@@ -6,91 +6,93 @@
 
 @layer base {
   :root {
-    --background: 27 10% 97%;
-    --foreground: 30 15% 15%;
+    --background: 249 246 240;
+    --foreground: 101 67 33;
 
-    --card: 27 10% 98%;
-    --card-foreground: 30 15% 15%;
+    --card: 254 252 247;
+    --card-foreground: 101 67 33;
 
-    --popover: 27 10% 98%;
-    --popover-foreground: 30 15% 15%;
+    --popover: 254 252 247;
+    --popover-foreground: 101 67 33;
 
-    --primary: 25 35% 35%;
-    --primary-foreground: 27 10% 97%;
+    --primary: 101 67 33;
+    --primary-foreground: 254 252 247;
 
-    --secondary: 25 20% 80%;
-    --secondary-foreground: 30 15% 15%;
+    --secondary: 214 167 114;
+    --secondary-foreground: 101 67 33;
 
-    --muted: 27 8% 94%;
-    --muted-foreground: 30 8% 45%;
+    --muted: 247 240 232;
+    --muted-foreground: 133 102 76;
 
-    --accent: 25 20% 85%;
-    --accent-foreground: 30 15% 15%;
+    --accent: 235 220 200;
+    --accent-foreground: 101 67 33;
 
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 220 38 38;
+    --destructive-foreground: 254 252 247;
 
-    --border: 25 15% 88%;
-    --input: 25 15% 88%;
-    --ring: 25 35% 35%;
+    --border: 214 167 114;
+    --input: 235 220 200;
+    --ring: 101 67 33;
 
     --radius: 0.5rem;
 
-    --judia-primary: 25 35% 35%;
-    --judia-secondary: 25 20% 80%;
-    --judia-accent: 27 25% 95%;
+    --judia-primary: 101 67 33;
+    --judia-secondary: 214 167 114;
+    --judia-accent: 247 240 232;
+    --judia-light: 254 252 247;
 
-    --sidebar-background: 27 10% 98%;
-    --sidebar-foreground: 30 15% 15%;
-    --sidebar-primary: 25 35% 35%;
-    --sidebar-primary-foreground: 27 10% 97%;
-    --sidebar-accent: 27 8% 94%;
-    --sidebar-accent-foreground: 30 15% 15%;
-    --sidebar-border: 25 15% 88%;
-    --sidebar-ring: 25 35% 35%;
+    --sidebar-background: 254 252 247;
+    --sidebar-foreground: 101 67 33;
+    --sidebar-primary: 101 67 33;
+    --sidebar-primary-foreground: 254 252 247;
+    --sidebar-accent: 247 240 232;
+    --sidebar-accent-foreground: 101 67 33;
+    --sidebar-border: 214 167 114;
+    --sidebar-ring: 101 67 33;
   }
 
   .dark {
-    --background: 30 15% 8%;
-    --foreground: 27 10% 97%;
+    --background: 56 38 19;
+    --foreground: 254 252 247;
 
-    --card: 30 15% 8%;
-    --card-foreground: 27 10% 97%;
+    --card: 67 45 23;
+    --card-foreground: 254 252 247;
 
-    --popover: 30 15% 8%;
-    --popover-foreground: 27 10% 97%;
+    --popover: 67 45 23;
+    --popover-foreground: 254 252 247;
 
-    --primary: 25 20% 80%;
-    --primary-foreground: 30 15% 8%;
+    --primary: 214 167 114;
+    --primary-foreground: 56 38 19;
 
-    --secondary: 30 10% 15%;
-    --secondary-foreground: 27 10% 97%;
+    --secondary: 89 60 30;
+    --secondary-foreground: 254 252 247;
 
-    --muted: 30 10% 12%;
-    --muted-foreground: 25 8% 65%;
+    --muted: 78 52 26;
+    --muted-foreground: 214 167 114;
 
-    --accent: 30 10% 15%;
-    --accent-foreground: 27 10% 97%;
+    --accent: 89 60 30;
+    --accent-foreground: 254 252 247;
 
-    --destructive: 0 70% 45%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 220 38 38;
+    --destructive-foreground: 254 252 247;
 
-    --border: 30 10% 15%;
-    --input: 30 10% 15%;
-    --ring: 25 20% 80%;
+    --border: 89 60 30;
+    --input: 89 60 30;
+    --ring: 214 167 114;
 
-    --judia-primary: 25 20% 80%;
-    --judia-secondary: 25 15% 70%;
-    --judia-accent: 30 12% 12%;
+    --judia-primary: 214 167 114;
+    --judia-secondary: 164 113 72;
+    --judia-accent: 78 52 26;
+    --judia-light: 67 45 23;
 
-    --sidebar-background: 30 15% 8%;
-    --sidebar-foreground: 27 10% 97%;
-    --sidebar-primary: 25 20% 80%;
-    --sidebar-primary-foreground: 30 15% 8%;
-    --sidebar-accent: 30 10% 12%;
-    --sidebar-accent-foreground: 27 10% 97%;
-    --sidebar-border: 30 10% 15%;
-    --sidebar-ring: 25 20% 80%;
+    --sidebar-background: 67 45 23;
+    --sidebar-foreground: 254 252 247;
+    --sidebar-primary: 214 167 114;
+    --sidebar-primary-foreground: 56 38 19;
+    --sidebar-accent: 78 52 26;
+    --sidebar-accent-foreground: 254 252 247;
+    --sidebar-border: 89 60 30;
+    --sidebar-ring: 214 167 114;
   }
 }
 
@@ -102,6 +104,7 @@
   body {
     @apply bg-background text-foreground font-sans;
     font-feature-settings: "rlig" 1, "calt" 1;
+    font-family: 'Alexandria', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
 
   /* RTL Support */
@@ -133,19 +136,33 @@
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--judia-secondary));
   }
+
+  /* Remove any yellow backgrounds and focus rings */
+  input:focus,
+  textarea:focus,
+  select:focus,
+  button:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 2px hsl(var(--judia-primary)) !important;
+    background-color: hsl(var(--background)) !important;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px hsl(var(--background)) inset !important;
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    background-color: hsl(var(--background)) !important;
+  }
 }
 
-/* Remove yellow focus rings and backgrounds */
-input:focus,
-textarea:focus,
-select:focus,
-button:focus {
-  outline: none !important;
-  box-shadow: 0 0 0 2px hsl(var(--judia-primary)) !important;
-  background-color: transparent !important;
-}
-
-/* Ensure consistent spacing */
+/* Consistent spacing */
 .sidebar-content {
   padding: 1rem;
 }
@@ -159,3 +176,15 @@ button:focus {
     padding: 1rem;
   }
 }
+
+/* Judia brand colors utility classes */
+.bg-judia-primary { background-color: hsl(var(--judia-primary)) !important; }
+.bg-judia-secondary { background-color: hsl(var(--judia-secondary)) !important; }
+.bg-judia-accent { background-color: hsl(var(--judia-accent)) !important; }
+.bg-judia-light { background-color: hsl(var(--judia-light)) !important; }
+
+.text-judia-primary { color: hsl(var(--judia-primary)) !important; }
+.text-judia-secondary { color: hsl(var(--judia-secondary)) !important; }
+
+.border-judia-primary { border-color: hsl(var(--judia-primary)) !important; }
+.border-judia-secondary { border-color: hsl(var(--judia-secondary)) !important; }
