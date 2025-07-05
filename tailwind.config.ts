@@ -66,11 +66,11 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Judia brand colors
-				'judia-primary': 'hsl(var(--judia-primary))',
-				'judia-secondary': 'hsl(var(--judia-secondary))',
-				'judia-accent': 'hsl(var(--judia-accent))',
-				'judia-light': 'hsl(var(--judia-light))'
+				// Enhanced Judia brand colors to match the logo
+				'judia-primary': 'hsl(var(--judia-primary))', // Deep brown
+				'judia-secondary': 'hsl(var(--judia-secondary))', // Medium brown
+				'judia-accent': 'hsl(var(--judia-accent))', // Light beige
+				'judia-light': 'hsl(var(--judia-light))' // Very light cream
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
