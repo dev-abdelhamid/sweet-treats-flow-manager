@@ -65,37 +65,6 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				},
-				// Judia brand colors
-				'judia-primary': 'hsl(var(--judia-primary))',
-				'judia-secondary': 'hsl(var(--judia-secondary))', 
-				'judia-accent': 'hsl(var(--judia-accent))',
-				'judia-light': 'hsl(var(--judia-light))',
-				// Override yellow colors completely
-				yellow: {
-					50: 'rgb(245, 240, 232)',
-					100: 'rgb(245, 240, 232)',
-					200: 'rgb(245, 240, 232)',
-					300: 'rgb(245, 240, 232)',
-					400: 'rgb(245, 240, 232)',
-					500: 'rgb(245, 240, 232)',
-					600: 'rgb(101, 67, 33)',
-					700: 'rgb(101, 67, 33)',
-					800: 'rgb(101, 67, 33)',
-					900: 'rgb(101, 67, 33)',
-				},
-				// Override amber colors
-				amber: {
-					50: 'rgb(245, 240, 232)',
-					100: 'rgb(245, 240, 232)',
-					200: 'rgb(245, 240, 232)',
-					300: 'rgb(245, 240, 232)',
-					400: 'rgb(245, 240, 232)',
-					500: 'rgb(245, 240, 232)',
-					600: 'rgb(101, 67, 33)',
-					700: 'rgb(101, 67, 33)',
-					800: 'rgb(101, 67, 33)',
-					900: 'rgb(101, 67, 33)',
 				}
 			},
 			borderRadius: {

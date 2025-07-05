@@ -52,22 +52,41 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
     }
   };
 
+  const getThemeColor = () => {
+    if (!user) return 'emerald';
+    
+    switch (user.role) {
+      case 'admin':
+        return 'emerald';
+      case 'technical':
+        return 'blue';
+      case 'chef':
+        return 'orange';
+      case 'branch':
+        return 'purple';
+      default:
+        return 'emerald';
+    }
+  };
+
+  const themeColor = getThemeColor();
+
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-judia-light" dir="rtl">
+      <div className="min-h-screen flex w-full bg-stone-50" dir="rtl">
         {getSidebarComponent()}
         <SidebarInset className="flex-1">
           {/* Header */}
-          <header className="bg-white border-b border-judia-secondary/30 px-4 lg:px-6 py-3 sticky top-0 z-40">
+          <header className={`bg-white border-b border-${themeColor}-100 px-4 lg:px-6 py-3 sticky top-0 z-40`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <SidebarTrigger className="text-judia-primary hover:bg-judia-accent" />
+                <SidebarTrigger className={`text-${themeColor}-700 hover:bg-${themeColor}-50`} />
                 <div>
-                  <h1 className="text-xl lg:text-2xl font-bold text-judia-primary whitespace-nowrap">
+                  <h1 className={`text-xl lg:text-2xl font-bold text-${themeColor}-800 whitespace-nowrap`}>
                     {title}
                   </h1>
                   {subtitle && (
-                    <p className="text-sm text-judia-secondary hidden sm:block">
+                    <p className={`text-sm text-${themeColor}-600 hidden sm:block`}>
                       {subtitle}
                     </p>
                   )}
@@ -75,20 +94,20 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
               </div>
               
               <div className="flex items-center gap-2 lg:gap-4">
-                <Button variant="ghost" size="icon" className="relative text-judia-primary hover:bg-judia-accent">
+                <Button variant="ghost" size="icon" className={`relative text-${themeColor}-700 hover:bg-${themeColor}-50`}>
                   <Bell className="w-5 h-5" />
-                  <Badge className="absolute -top-1 -left-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center p-0 rounded-full">
+                  <Badge className="absolute -top-1 -left-1 bg-orange-500 text-white text-xs w-5 h-5 flex items-center justify-center p-0 rounded-full">
                     3
                   </Badge>
                 </Button>
                 
-                <div className="flex items-center gap-2 bg-judia-accent rounded-lg px-2 lg:px-3 py-2">
-                  <User className="w-4 h-4 text-judia-primary" />
+                <div className={`flex items-center gap-2 bg-${themeColor}-50 rounded-lg px-2 lg:px-3 py-2`}>
+                  <User className={`w-4 h-4 text-${themeColor}-600`} />
                   <div className="hidden sm:block">
-                    <div className="text-sm font-medium text-judia-primary whitespace-nowrap">
+                    <div className={`text-sm font-medium text-${themeColor}-800 whitespace-nowrap`}>
                       {getUserDisplayName()}
                     </div>
-                    <div className="text-xs text-judia-secondary">
+                    <div className={`text-xs text-${themeColor}-600`}>
                       متصل الآن
                     </div>
                   </div>
@@ -101,7 +120,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
           </header>
 
           {/* Content */}
-          <main className="flex-1 p-4 lg:p-6 overflow-auto bg-judia-light">
+          <main className="flex-1 p-4 lg:p-6 overflow-auto">
             {children}
           </main>
         </SidebarInset>
