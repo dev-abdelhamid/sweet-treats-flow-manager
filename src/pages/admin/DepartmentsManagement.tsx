@@ -30,6 +30,7 @@ const DepartmentsManagement = () => {
     name: '',
     description: '',
     chefId: '',
+    chefs: [] as string[],
     status: 'active' as 'active' | 'inactive'
   });
   const { toast } = useToast();
@@ -63,7 +64,10 @@ const DepartmentsManagement = () => {
       
       // Assign chef to department if selected
       if (formData.chefId) {
-        aljoudiaStore.assignChefToDepartment(formData.chefId, editingDepartment?.id || '');
+        const departmentId = editingDepartment?.id || aljoudiaStore.getDepartments().slice(-1)[0]?.id;
+        if (departmentId) {
+          aljoudiaStore.assignChefToDepartment(formData.chefId, departmentId);
+        }
       }
       
       resetForm();
@@ -82,6 +86,7 @@ const DepartmentsManagement = () => {
       name: '',
       description: '',
       chefId: '',
+      chefs: [],
       status: 'active'
     });
     setEditingDepartment(null);
@@ -94,6 +99,7 @@ const DepartmentsManagement = () => {
       name: department.name,
       description: department.description,
       chefId: department.chefId || '',
+      chefs: department.chefs || [],
       status: department.status
     });
     setIsDialogOpen(true);
@@ -153,6 +159,7 @@ const DepartmentsManagement = () => {
             </Card>
           </div>
 
+          {/* Dialog for adding/editing departments */}
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-judia-primary hover:bg-judia-primary/90">
@@ -168,6 +175,7 @@ const DepartmentsManagement = () => {
               </DialogHeader>
               
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Form fields */}
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-1 block">
                     اسم القسم
