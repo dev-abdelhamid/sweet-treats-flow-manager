@@ -1,4 +1,3 @@
-
 interface Product {
   id: string;
   name: string;
@@ -42,19 +41,19 @@ interface Branch {
   createdAt: string;
 }
 
-interface Order {
+export interface Order {
   id: string;
   branchId: string;
-  branchName: string;
   products: OrderProduct[];
-  status: 'pending' | 'approved' | 'in_production' | 'ready' | 'delivered' | 'completed';
+  status: 'pending' | 'approved' | 'in_production' | 'completed' | 'ready' | 'delivered';
   priority: 'low' | 'medium' | 'high';
   createdAt: string;
   approvedAt?: string;
-  productionStartedAt?: string;
   completedAt?: string;
   deliveredAt?: string;
   notes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
 
 interface OrderProduct {
@@ -69,17 +68,20 @@ interface OrderProduct {
   completedAt?: string;
 }
 
-interface Return {
+export interface Return {
   id: string;
   orderId: string;
   branchId: string;
-  branchName: string;
   products: ReturnProduct[];
   reason: string;
-  status: 'reported' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'processed';
+  priority: 'low' | 'medium' | 'high';
   createdAt: string;
   approvedAt?: string;
+  processedAt?: string;
   notes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
 }
 
 interface ReturnProduct {
