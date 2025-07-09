@@ -113,6 +113,8 @@ export interface Task {
   priority: 'low' | 'medium' | 'high';
   estimatedTime: number;
   actualTime?: number;
+  notes: string;
+  assignedAt: string;
   startedAt?: string;
   completedAt?: string;
   reviewedAt?: string;
@@ -264,7 +266,7 @@ export const aljoudiaStore = create<AljoudiaStore>()(
         {
           id: '1',
           name: 'مدير النظام',
-          email: 'admin@branches.com',
+          email: 'admin@aljoudia.com',
           password: '123456',
           role: 'admin',
           isActive: true,
@@ -274,7 +276,7 @@ export const aljoudiaStore = create<AljoudiaStore>()(
         {
           id: '2',
           name: 'المدير الفني',
-          email: 'technical@branches.com',
+          email: 'technical@aljoudia.com',
           password: '123456',
           role: 'technical',
           isActive: true,
@@ -289,10 +291,23 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           location: 'الرياض، حي النخيل',
           manager: 'محمد أحمد',
           phone: '0550123456',
-          email: 'riyadh@branches.com',
+          email: 'riyadh@aljoudia.com',
           isActive: true,
           totalOrders: 156,
           totalReturns: 12,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: '2',
+          name: 'فرع جدة التجاري',
+          location: 'جدة، حي الزهراء',
+          manager: 'أحمد محمد',
+          phone: '0551234567',
+          email: 'jeddah@aljoudia.com',
+          isActive: true,
+          totalOrders: 98,
+          totalReturns: 8,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -302,10 +317,22 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           id: '1',
           name: 'قسم الحلويات الشرقية',
           description: 'إنتاج الحلويات الشرقية التقليدية',
-          chefs: [],
+          chefs: ['1'],
+          chefId: '1',
           status: 'active',
           totalOrders: 89,
           totalReturns: 5,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: '2',
+          name: 'قسم الكيك والتورت',
+          description: 'إنتاج الكيك والتورت بأنواعها',
+          chefs: [],
+          status: 'active',
+          totalOrders: 67,
+          totalReturns: 3,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -314,10 +341,11 @@ export const aljoudiaStore = create<AljoudiaStore>()(
         {
           id: '1',
           name: 'أحمد محمد',
-          email: 'ahmed.chef@branches.com',
+          email: 'ahmed.chef@aljoudia.com',
           phone: '0550123456',
           specialty: 'حلويات شرقية',
           experience: 8,
+          departmentId: '1',
           status: 'active',
           completedOrders: 156,
           avgRating: 4.8,
@@ -343,13 +371,95 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
+        {
+          id: '2',
+          name: 'بقلاوة بالفستق',
+          code: 'BQ002',
+          description: 'بقلاوة محشية بالفستق الحلبي',
+          price: 65,
+          image: '/placeholder.svg',
+          category: 'حلويات شرقية',
+          departmentId: '1',
+          stock: 30,
+          isActive: true,
+          totalOrders: 67,
+          totalReturns: 2,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
       ],
-      orders: [],
-      tasks: [],
-      returns: [],
+      orders: [
+        {
+          id: 'ORD-001',
+          branchId: '1',
+          branchName: 'فرع الرياض الرئيسي',
+          products: [
+            {
+              productId: '1',
+              productName: 'كنافة نابلسية',
+              quantity: 10,
+              price: 45,
+            },
+          ],
+          total: 450,
+          status: 'pending',
+          priority: 'medium',
+          departmentId: '1',
+          notes: 'طلب عاجل للعيد',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      tasks: [
+        {
+          id: 'TASK-001',
+          orderId: 'ORD-001',
+          chefId: '1',
+          departmentId: '1',
+          title: 'إنتاج كنافة نابلسية',
+          description: 'إنتاج 10 قطع من الكنافة النابلسية',
+          products: [
+            {
+              productId: '1',
+              productName: 'كنافة نابلسية',
+              quantity: 10,
+            },
+          ],
+          status: 'assigned',
+          priority: 'medium',
+          estimatedTime: 120,
+          notes: 'يرجى الانتباه للجودة',
+          assignedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      returns: [
+        {
+          id: 'RET-001',
+          orderId: 'ORD-001',
+          branchId: '1',
+          branchName: 'فرع الرياض الرئيسي',
+          products: [
+            {
+              productId: '1',
+              productName: 'كنافة نابلسية',
+              quantity: 2,
+              reason: 'عيب في التصنيع',
+            },
+          ],
+          status: 'pending',
+          reason: 'جودة غير مطابقة للمواصفات',
+          notes: 'يرجى المراجعة',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
       notifications: [],
 
-      // User Management
+      // User Management Methods
+      getUsers: () => get().users,
+      getUserById: (id) => get().users.find((user) => user.id === id),
       addUser: (userData) => {
         const newUser: User = {
           ...userData,
@@ -361,7 +471,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           users: [...state.users, newUser],
         }));
       },
-
       updateUser: (id, userData) => {
         set((state) => ({
           users: state.users.map((user) =>
@@ -371,17 +480,15 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteUser: (id) => {
         set((state) => ({
           users: state.users.filter((user) => user.id !== id),
         }));
       },
 
-      getUsers: () => get().users,
-      getUserById: (id) => get().users.find((user) => user.id === id),
-
-      // Branch Management
+      // Branch Management Methods
+      getBranches: () => get().branches,
+      getBranchById: (id) => get().branches.find((branch) => branch.id === id),
       addBranch: (branchData) => {
         const newBranch: Branch = {
           ...branchData,
@@ -395,7 +502,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           branches: [...state.branches, newBranch],
         }));
       },
-
       updateBranch: (id, branchData) => {
         set((state) => ({
           branches: state.branches.map((branch) =>
@@ -405,17 +511,15 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteBranch: (id) => {
         set((state) => ({
           branches: state.branches.filter((branch) => branch.id !== id),
         }));
       },
 
-      getBranches: () => get().branches,
-      getBranchById: (id) => get().branches.find((branch) => branch.id === id),
-
-      // Department Management
+      // Department Management Methods
+      getDepartments: () => get().departments,
+      getDepartmentById: (id) => get().departments.find((dept) => dept.id === id),
       addDepartment: (departmentData) => {
         const newDepartment: Department = {
           ...departmentData,
@@ -429,7 +533,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           departments: [...state.departments, newDepartment],
         }));
       },
-
       updateDepartment: (id, departmentData) => {
         set((state) => ({
           departments: state.departments.map((dept) =>
@@ -439,16 +542,11 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteDepartment: (id) => {
         set((state) => ({
           departments: state.departments.filter((dept) => dept.id !== id),
         }));
       },
-
-      getDepartments: () => get().departments,
-      getDepartmentById: (id) => get().departments.find((dept) => dept.id === id),
-
       assignChefToDepartment: (chefId, departmentId) => {
         set((state) => ({
           chefs: state.chefs.map((chef) =>
@@ -469,7 +567,9 @@ export const aljoudiaStore = create<AljoudiaStore>()(
         }));
       },
 
-      // Chef Management
+      // Chef Management Methods
+      getChefs: () => get().chefs,
+      getChefById: (id) => get().chefs.find((chef) => chef.id === id),
       addChef: (chefData) => {
         const newChef: Chef = {
           ...chefData,
@@ -483,7 +583,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           chefs: [...state.chefs, newChef],
         }));
       },
-
       updateChef: (id, chefData) => {
         set((state) => ({
           chefs: state.chefs.map((chef) =>
@@ -493,17 +592,15 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteChef: (id) => {
         set((state) => ({
           chefs: state.chefs.filter((chef) => chef.id !== id),
         }));
       },
 
-      getChefs: () => get().chefs,
-      getChefById: (id) => get().chefs.find((chef) => chef.id === id),
-
-      // Product Management
+      // Product Management Methods
+      getProducts: () => get().products,
+      getProductById: (id) => get().products.find((product) => product.id === id),
       addProduct: (productData) => {
         const newProduct: Product = {
           ...productData,
@@ -517,7 +614,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           products: [...state.products, newProduct],
         }));
       },
-
       updateProduct: (id, productData) => {
         set((state) => ({
           products: state.products.map((product) =>
@@ -527,17 +623,17 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteProduct: (id) => {
         set((state) => ({
           products: state.products.filter((product) => product.id !== id),
         }));
       },
 
-      getProducts: () => get().products,
-      getProductById: (id) => get().products.find((product) => product.id === id),
-
-      // Order Management
+      // Order Management Methods
+      getOrders: () => get().orders,
+      getOrderById: (id) => get().orders.find((order) => order.id === id),
+      getOrdersByBranch: (branchId) => get().orders.filter((order) => order.branchId === branchId),
+      getOrdersByStatus: (status) => get().orders.filter((order) => order.status === status),
       addOrder: (orderData) => {
         const newOrder: Order = {
           ...orderData,
@@ -549,7 +645,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           orders: [...state.orders, newOrder],
         }));
       },
-
       updateOrder: (id, orderData) => {
         set((state) => ({
           orders: state.orders.map((order) =>
@@ -559,7 +654,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       updateOrderStatus: (id, status) => {
         set((state) => ({
           orders: state.orders.map((order) =>
@@ -574,23 +668,23 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteOrder: (id) => {
         set((state) => ({
           orders: state.orders.filter((order) => order.id !== id),
         }));
       },
 
-      getOrders: () => get().orders,
-      getOrderById: (id) => get().orders.find((order) => order.id === id),
-      getOrdersByBranch: (branchId) => get().orders.filter((order) => order.branchId === branchId),
-      getOrdersByStatus: (status) => get().orders.filter((order) => order.status === status),
-
-      // Task Management
+      // Task Management Methods
+      getTasks: () => get().tasks,
+      getTaskById: (id) => get().tasks.find((task) => task.id === id),
+      getTasksByChef: (chefId) => get().tasks.filter((task) => task.chefId === chefId),
+      getTasksByStatus: (status) => get().tasks.filter((task) => task.status === status),
       addTask: (taskData) => {
         const newTask: Task = {
           ...taskData,
           id: `TASK-${Date.now()}`,
+          notes: taskData.notes || '',
+          assignedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -598,7 +692,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           tasks: [...state.tasks, newTask],
         }));
       },
-
       updateTask: (id, taskData) => {
         set((state) => ({
           tasks: state.tasks.map((task) =>
@@ -608,7 +701,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       updateTaskStatus: (id, status) => {
         const now = new Date().toISOString();
         set((state) => ({
@@ -626,19 +718,17 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteTask: (id) => {
         set((state) => ({
           tasks: state.tasks.filter((task) => task.id !== id),
         }));
       },
 
-      getTasks: () => get().tasks,
-      getTaskById: (id) => get().tasks.find((task) => task.id === id),
-      getTasksByChef: (chefId) => get().tasks.filter((task) => task.chefId === chefId),
-      getTasksByStatus: (status) => get().tasks.filter((task) => task.status === status),
-
-      // Return Management
+      // Return Management Methods
+      getReturns: () => get().returns,
+      getReturnById: (id) => get().returns.find((returnItem) => returnItem.id === id),
+      getReturnsByBranch: (branchId) => get().returns.filter((returnItem) => returnItem.branchId === branchId),
+      getReturnsByStatus: (status) => get().returns.filter((returnItem) => returnItem.status === status),
       addReturn: (returnData) => {
         const newReturn: Return = {
           ...returnData,
@@ -650,7 +740,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           returns: [...state.returns, newReturn],
         }));
       },
-
       updateReturn: (id, returnData) => {
         set((state) => ({
           returns: state.returns.map((returnItem) =>
@@ -660,7 +749,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       updateReturnStatus: (id, status) => {
         set((state) => ({
           returns: state.returns.map((returnItem) =>
@@ -675,19 +763,13 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       deleteReturn: (id) => {
         set((state) => ({
           returns: state.returns.filter((returnItem) => returnItem.id !== id),
         }));
       },
 
-      getReturns: () => get().returns,
-      getReturnById: (id) => get().returns.find((returnItem) => returnItem.id === id),
-      getReturnsByBranch: (branchId) => get().returns.filter((returnItem) => returnItem.branchId === branchId),
-      getReturnsByStatus: (status) => get().returns.filter((returnItem) => returnItem.status === status),
-
-      // Notification Management
+      // Notification Management Methods
       addNotification: (notificationData) => {
         const newNotification: Notification = {
           ...notificationData,
@@ -698,7 +780,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           notifications: [...state.notifications, newNotification],
         }));
       },
-
       markNotificationAsRead: (id) => {
         set((state) => ({
           notifications: state.notifications.map((notification) =>
@@ -708,16 +789,14 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ),
         }));
       },
-
       getNotifications: (userId) => 
         get().notifications.filter((notification) => notification.userId === userId),
-
       getUnreadNotifications: (userId) => 
         get().notifications.filter((notification) => 
           notification.userId === userId && !notification.isRead
         ),
 
-      // Analytics & Reports
+      // Analytics & Reports Methods
       getDashboardStats: () => {
         const state = get();
         return {
@@ -730,7 +809,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           activeChefs: state.chefs.filter(c => c.status === 'active').length,
         };
       },
-
       getBranchStats: (branchId) => {
         const state = get();
         const branchOrders = state.orders.filter(o => o.branchId === branchId);
@@ -748,21 +826,18 @@ export const aljoudiaStore = create<AljoudiaStore>()(
           ).length,
         };
       },
-
       getTopBranches: () => {
         const state = get();
         return state.branches
           .sort((a, b) => b.totalOrders - a.totalOrders)
           .slice(0, 10);
       },
-
       getTopProducts: () => {
         const state = get();
         return state.products
           .sort((a, b) => b.totalOrders - a.totalOrders)
           .slice(0, 10);
       },
-
       getTopDepartments: () => {
         const state = get();
         return state.departments
