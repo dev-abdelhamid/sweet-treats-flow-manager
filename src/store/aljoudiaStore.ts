@@ -1,23 +1,23 @@
 
+
 interface Product {
   id: string;
   name: string;
   code: string;
-  category: string;
   price: number;
-  image?: string;
   departmentId: string;
-  status: 'active' | 'inactive';
-  createdAt: string;
+  departmentName: string;
+  image?: string;
+  description?: string;
 }
 
 interface Department {
   id: string;
   name: string;
   description: string;
-  chefId?: string;
-  status: 'active' | 'inactive';
+  chefs: string[];
   createdAt: string;
+  updatedAt: string;
 }
 
 interface Chef {
@@ -25,10 +25,11 @@ interface Chef {
   name: string;
   email: string;
   phone: string;
-  departmentId?: string;
+  departmentId: string;
+  departmentName: string;
   status: 'active' | 'inactive';
-  specialties: string[];
   createdAt: string;
+  updatedAt: string;
 }
 
 interface Branch {
@@ -40,64 +41,80 @@ interface Branch {
   email: string;
   status: 'active' | 'inactive';
   createdAt: string;
-}
-
-export interface Order {
-  id: string;
-  branchId: string;
-  products: OrderProduct[];
-  status: 'pending' | 'approved' | 'in_production' | 'completed' | 'ready' | 'delivered';
-  priority: 'low' | 'medium' | 'high';
-  createdAt: string;
-  approvedAt?: string;
-  completedAt?: string;
-  deliveredAt?: string;
-  notes?: string;
-  reviewedBy?: string;
-  reviewedAt?: string;
+  updatedAt: string;
 }
 
 interface OrderProduct {
   productId: string;
   productName: string;
+  productCode: string;
   quantity: number;
+  price: number;
   departmentId: string;
   departmentName: string;
-  chefId?: string;
   status: 'pending' | 'assigned' | 'in_progress' | 'completed';
-  startedAt?: string;
-  completedAt?: string;
 }
 
-export interface Return {
+interface Order {
   id: string;
-  orderId: string;
   branchId: string;
-  products: ReturnProduct[];
-  reason: string;
-  status: 'pending' | 'approved' | 'rejected' | 'processed';
+  branchName: string;
+  products: OrderProduct[];
+  totalAmount: number;
+  status: 'pending' | 'approved' | 'in_production' | 'ready' | 'delivered' | 'completed';
   priority: 'low' | 'medium' | 'high';
   createdAt: string;
+  updatedAt: string;
   approvedAt?: string;
-  processedAt?: string;
+  completedAt?: string;
+  deliveredAt?: string;
   notes?: string;
-  reviewedBy?: string;
-  reviewedAt?: string;
 }
 
 interface ReturnProduct {
   productId: string;
   productName: string;
+  productCode: string;
   quantity: number;
   reason: string;
+  condition: 'damaged' | 'expired' | 'wrong_item' | 'excess';
+}
+
+interface Return {
+  id: string;
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  products: ReturnProduct[];
+  totalAmount: number;
+  status: 'pending' | 'approved' | 'processed' | 'completed';
+  priority: 'low' | 'medium' | 'high';
+  reason: string;
+  createdAt: string;
+  updatedAt: string;
+  approvedAt?: string;
+  processedAt?: string;
+  completedAt?: string;
+  notes?: string;
+}
+
+interface TaskProduct {
+  productId: string;
+  productName: string;
+  productCode: string;
+  quantity: number;
+  departmentId: string;
+  departmentName: string;
 }
 
 interface Task {
   id: string;
   orderId: string;
-  chefId: string;
   departmentId: string;
-  products: OrderProduct[];
+  departmentName: string;
+  chefId: string;
+  chefName: string;
+  products: TaskProduct[];
   status: 'assigned' | 'in_progress' | 'completed' | 'reviewed';
   priority: 'low' | 'medium' | 'high';
   assignedAt: string;
@@ -108,19 +125,13 @@ interface Task {
 }
 
 class AljoudiaStore {
-  private readonly STORAGE_KEY = 'aljoudia_store';
-  
-  private data = {
-    departments: [] as Department[],
-    chefs: [] as Chef[],
-    branches: [] as Branch[],
-    products: [] as Product[],
-    orders: [] as Order[],
-    returns: [] as Return[],
-    tasks: [] as Task[],
-    inventory: {} as Record<string, Record<string, number>>, // branchId -> productId -> quantity
-    lastUpdated: new Date().toISOString()
-  };
+  private departments: Department[] = [];
+  private chefs: Chef[] = [];
+  private branches: Branch[] = [];
+  private orders: Order[] = [];
+  private returns: Return[] = [];
+  private tasks: Task[] = [];
+  private products: Product[] = [];
 
   constructor() {
     this.loadFromStorage();
@@ -129,72 +140,122 @@ class AljoudiaStore {
 
   private loadFromStorage() {
     try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
+      const stored = localStorage.getItem('aljoudia_data');
       if (stored) {
-        this.data = { ...this.data, ...JSON.parse(stored) };
+        const data = JSON.parse(stored);
+        this.departments = data.departments || [];
+        this.chefs = data.chefs || [];
+        this.branches = data.branches || [];
+        this.orders = data.orders || [];
+        this.returns = data.returns || [];
+        this.tasks = data.tasks || [];
+        this.products = data.products || [];
       }
     } catch (error) {
-      console.error('Error loading from storage:', error);
+      console.error('Error loading data from storage:', error);
     }
   }
 
   private saveToStorage() {
     try {
-      this.data.lastUpdated = new Date().toISOString();
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+      const data = {
+        departments: this.departments,
+        chefs: this.chefs,
+        branches: this.branches,
+        orders: this.orders,
+        returns: this.returns,
+        tasks: this.tasks,
+        products: this.products,
+        lastUpdated: new Date().toISOString()
+      };
+      localStorage.setItem('aljoudia_data', JSON.stringify(data));
     } catch (error) {
-      console.error('Error saving to storage:', error);
+      console.error('Error saving data to storage:', error);
     }
   }
 
   private initializeDefaultData() {
-    if (this.data.departments.length === 0) {
-      this.data.departments = [
+    if (this.departments.length === 0) {
+      this.departments = [
         {
-          id: 'dep_001',
-          name: 'قسم الكيك',
-          description: 'إنتاج جميع أنواع الكيك والتورتات',
-          status: 'active',
-          createdAt: new Date().toISOString()
+          id: 'dept_001',
+          name: 'المخبوزات',
+          description: 'قسم إنتاج الخبز والمعجنات',
+          chefs: ['chef_001'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
         },
         {
-          id: 'dep_002', 
-          name: 'قسم الحلويات الشرقية',
-          description: 'إنتاج الكنافة والبقلاوة والمعمول',
-          status: 'active',
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'dep_003',
-          name: 'قسم التارت',
-          description: 'إنتاج التارت والمعجنات الحلوة',
-          status: 'active',
-          createdAt: new Date().toISOString()
+          id: 'dept_002',
+          name: 'الحلويات',
+          description: 'قسم إنتاج الحلويات والكعك',
+          chefs: ['chef_002'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
         }
       ];
     }
 
-    if (this.data.branches.length === 0) {
-      this.data.branches = [
+    if (this.chefs.length === 0) {
+      this.chefs = [
+        {
+          id: 'chef_001',
+          name: 'أحمد محمد',
+          email: 'ahmed@aljoudia.com',
+          phone: '01234567890',
+          departmentId: 'dept_001',
+          departmentName: 'المخبوزات',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 'chef_002',
+          name: 'فاطمة علي',
+          email: 'fatima@aljoudia.com',
+          phone: '01234567891',
+          departmentId: 'dept_002',
+          departmentName: 'الحلويات',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ];
+    }
+
+    if (this.branches.length === 0) {
+      this.branches = [
         {
           id: 'branch_001',
           name: 'فرع الرياض الرئيسي',
-          location: 'الرياض - حي العليا',
-          manager: 'أحمد محمد',
-          phone: '0112345678',
+          location: 'الرياض - حي النخيل',
+          manager: 'سعد الأحمد',
+          phone: '011234567',
           email: 'riyadh@aljoudia.com',
           status: 'active',
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ];
+    }
+
+    if (this.products.length === 0) {
+      this.products = [
+        {
+          id: 'prod_001',
+          name: 'خبز عربي',
+          code: 'BR001',
+          price: 2.5,
+          departmentId: 'dept_001',
+          departmentName: 'المخبوزات'
         },
         {
-          id: 'branch_002',
-          name: 'فرع جدة التجاري',
-          location: 'جدة - شارع التحلية',
-          manager: 'فاطمة أحمد',
-          phone: '0122345678',
-          email: 'jeddah@aljoudia.com',
-          status: 'active',
-          createdAt: new Date().toISOString()
+          id: 'prod_002',
+          name: 'كعك بالتمر',
+          code: 'CK001',
+          price: 15.0,
+          departmentId: 'dept_002',
+          departmentName: 'الحلويات'
         }
       ];
     }
@@ -202,94 +263,117 @@ class AljoudiaStore {
     this.saveToStorage();
   }
 
-  // Department Management
+  // Department methods
   getDepartments(): Department[] {
-    return this.data.departments;
+    return [...this.departments];
   }
 
-  addDepartment(department: Omit<Department, 'id' | 'createdAt'>): Department {
+  addDepartment(department: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>): Department {
     const newDepartment: Department = {
       ...department,
-      id: `dep_${Date.now()}`,
-      createdAt: new Date().toISOString()
+      id: `dept_${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    this.data.departments.push(newDepartment);
+    
+    this.departments.push(newDepartment);
     this.saveToStorage();
     return newDepartment;
   }
 
   updateDepartment(id: string, updates: Partial<Department>): Department | null {
-    const index = this.data.departments.findIndex(d => d.id === id);
+    const index = this.departments.findIndex(dept => dept.id === id);
     if (index === -1) return null;
     
-    this.data.departments[index] = { ...this.data.departments[index], ...updates };
+    this.departments[index] = {
+      ...this.departments[index],
+      ...updates,
+      updatedAt: new Date().toISOString()
+    };
+    
     this.saveToStorage();
-    return this.data.departments[index];
+    return this.departments[index];
   }
 
   deleteDepartment(id: string): boolean {
-    const index = this.data.departments.findIndex(d => d.id === id);
+    const index = this.departments.findIndex(dept => dept.id === id);
     if (index === -1) return false;
     
-    this.data.departments.splice(index, 1);
+    this.departments.splice(index, 1);
     this.saveToStorage();
     return true;
   }
 
-  // Chef Management
+  // Chef methods
   getChefs(): Chef[] {
-    return this.data.chefs;
+    return [...this.chefs];
   }
 
-  addChef(chef: Omit<Chef, 'id' | 'createdAt'>): Chef {
+  addChef(chef: Omit<Chef, 'id' | 'createdAt' | 'updatedAt'>): Chef {
     const newChef: Chef = {
       ...chef,
       id: `chef_${Date.now()}`,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    this.data.chefs.push(newChef);
+    
+    this.chefs.push(newChef);
     this.saveToStorage();
     return newChef;
   }
 
   updateChef(id: string, updates: Partial<Chef>): Chef | null {
-    const index = this.data.chefs.findIndex(c => c.id === id);
+    const index = this.chefs.findIndex(chef => chef.id === id);
     if (index === -1) return null;
     
-    this.data.chefs[index] = { ...this.data.chefs[index], ...updates };
+    this.chefs[index] = {
+      ...this.chefs[index],
+      ...updates,
+      updatedAt: new Date().toISOString()
+    };
+    
     this.saveToStorage();
-    return this.data.chefs[index];
+    return this.chefs[index];
   }
 
-  assignChefToDepartment(chefId: string, departmentId: string): boolean {
-    const chef = this.updateChef(chefId, { departmentId });
-    const department = this.updateDepartment(departmentId, { chefId });
-    return !!(chef && department);
+  deleteChef(id: string): boolean {
+    const index = this.chefs.findIndex(chef => chef.id === id);
+    if (index === -1) return false;
+    
+    this.chefs.splice(index, 1);
+    this.saveToStorage();
+    return true;
   }
 
-  // Order Management
+  // Order methods
   getOrders(): Order[] {
-    return this.data.orders;
+    return [...this.orders];
   }
 
-  addOrder(order: Omit<Order, 'id' | 'createdAt'>): Order {
+  addOrder(order: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>): Order {
     const newOrder: Order = {
       ...order,
-      id: `ORD-${Date.now()}`,
-      createdAt: new Date().toISOString()
+      id: `order_${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    this.data.orders.push(newOrder);
+    
+    this.orders.push(newOrder);
     this.saveToStorage();
     return newOrder;
   }
 
-  updateOrderStatus(orderId: string, status: Order['status'], notes?: string): Order | null {
-    const index = this.data.orders.findIndex(o => o.id === orderId);
+  updateOrderStatus(id: string, status: Order['status'], notes?: string): Order | null {
+    const index = this.orders.findIndex(order => order.id === id);
     if (index === -1) return null;
-
-    const updates: Partial<Order> = { status };
+    
+    const updates: Partial<Order> = { 
+      status, 
+      updatedAt: new Date().toISOString() 
+    };
+    
     if (notes) updates.notes = notes;
-
+    
     switch (status) {
       case 'approved':
         updates.approvedAt = new Date().toISOString();
@@ -301,57 +385,37 @@ class AljoudiaStore {
         updates.deliveredAt = new Date().toISOString();
         break;
     }
-
-    this.data.orders[index] = { ...this.data.orders[index], ...updates };
+    
+    this.orders[index] = { ...this.orders[index], ...updates };
     this.saveToStorage();
-    return this.data.orders[index];
+    return this.orders[index];
   }
 
-  // Task Management
+  // Task methods
   getTasks(): Task[] {
-    return this.data.tasks;
+    return [...this.tasks];
   }
 
-  createTasksFromOrder(orderId: string): Task[] {
-    const order = this.data.orders.find(o => o.id === orderId);
-    if (!order) return [];
-
-    const tasksGrouped = order.products.reduce((acc, product) => {
-      const key = `${product.departmentId}_${product.chefId || 'unassigned'}`;
-      if (!acc[key]) {
-        acc[key] = {
-          departmentId: product.departmentId,
-          chefId: product.chefId || '',
-          products: []
-        };
-      }
-      acc[key].products.push(product);
-      return acc;
-    }, {} as Record<string, { departmentId: string; chefId: string; products: OrderProduct[] }>);
-
-    const newTasks = Object.values(tasksGrouped).map(group => ({
-      id: `task_${Date.now()}_${Math.random()}`,
-      orderId,
-      chefId: group.chefId,
-      departmentId: group.departmentId,
-      products: group.products,
-      status: 'assigned' as const,
-      priority: order.priority,
+  addTask(task: Omit<Task, 'id' | 'assignedAt'>): Task {
+    const newTask: Task = {
+      ...task,
+      id: `task_${Date.now()}`,
       assignedAt: new Date().toISOString()
-    }));
-
-    this.data.tasks.push(...newTasks);
+    };
+    
+    this.tasks.push(newTask);
     this.saveToStorage();
-    return newTasks;
+    return newTask;
   }
 
-  updateTaskStatus(taskId: string, status: Task['status'], notes?: string): Task | null {
-    const index = this.data.tasks.findIndex(t => t.id === taskId);
+  updateTaskStatus(id: string, status: Task['status'], notes?: string): Task | null {
+    const index = this.tasks.findIndex(task => task.id === id);
     if (index === -1) return null;
-
+    
     const updates: Partial<Task> = { status };
+    
     if (notes) updates.notes = notes;
-
+    
     switch (status) {
       case 'in_progress':
         updates.startedAt = new Date().toISOString();
@@ -363,80 +427,156 @@ class AljoudiaStore {
         updates.reviewedAt = new Date().toISOString();
         break;
     }
-
-    this.data.tasks[index] = { ...this.data.tasks[index], ...updates };
+    
+    this.tasks[index] = { ...this.tasks[index], ...updates };
     this.saveToStorage();
-    return this.data.tasks[index];
+    return this.tasks[index];
   }
 
-  // Returns Management
+  // Return methods
   getReturns(): Return[] {
-    return this.data.returns;
+    return [...this.returns];
   }
 
-  addReturn(returnData: Omit<Return, 'id' | 'createdAt'>): Return {
+  addReturn(returnItem: Omit<Return, 'id' | 'createdAt' | 'updatedAt'>): Return {
     const newReturn: Return = {
-      ...returnData,
-      id: `RET-${Date.now()}`,
-      createdAt: new Date().toISOString()
+      ...returnItem,
+      id: `return_${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    this.data.returns.push(newReturn);
+    
+    this.returns.push(newReturn);
     this.saveToStorage();
     return newReturn;
   }
 
-  updateReturnStatus(returnId: string, status: Return['status'], notes?: string): Return | null {
-    const index = this.data.returns.findIndex(r => r.id === returnId);
+  updateReturnStatus(id: string, status: Return['status'], notes?: string): Return | null {
+    const index = this.returns.findIndex(returnItem => returnItem.id === id);
     if (index === -1) return null;
-
-    const updates: Partial<Return> = { status };
-    if (notes) updates.notes = notes;
-    if (status === 'approved') updates.approvedAt = new Date().toISOString();
-
-    this.data.returns[index] = { ...this.data.returns[index], ...updates };
-    this.saveToStorage();
-    return this.data.returns[index];
-  }
-
-  // Reports and Analytics
-  generateReport(type: 'daily' | 'weekly' | 'monthly' | 'yearly', branchId?: string) {
-    const now = new Date();
-    let startDate: Date;
     
-    switch (type) {
-      case 'daily':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const updates: Partial<Return> = { 
+      status, 
+      updatedAt: new Date().toISOString() 
+    };
+    
+    if (notes) updates.notes = notes;
+    
+    switch (status) {
+      case 'approved':
+        updates.approvedAt = new Date().toISOString();
         break;
-      case 'weekly':
-        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      case 'processed':
+        updates.processedAt = new Date().toISOString();
         break;
-      case 'monthly':
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-        break;
-      case 'yearly':
-        startDate = new Date(now.getFullYear(), 0, 1);
+      case 'completed':
+        updates.completedAt = new Date().toISOString();
         break;
     }
+    
+    this.returns[index] = { ...this.returns[index], ...updates };
+    this.saveToStorage();
+    return this.returns[index];
+  }
 
-    const filteredOrders = this.data.orders.filter(order => {
-      const orderDate = new Date(order.createdAt);
-      const matchesDate = orderDate >= startDate;
-      const matchesBranch = !branchId || order.branchId === branchId;
-      return matchesDate && matchesBranch;
+  // Product methods
+  getProducts(): Product[] {
+    return [...this.products];
+  }
+
+  addProduct(product: Omit<Product, 'id'>): Product {
+    const newProduct: Product = {
+      ...product,
+      id: `prod_${Date.now()}`
+    };
+    
+    this.products.push(newProduct);
+    this.saveToStorage();
+    return newProduct;
+  }
+
+  updateProduct(id: string, updates: Partial<Product>): Product | null {
+    const index = this.products.findIndex(product => product.id === id);
+    if (index === -1) return null;
+    
+    this.products[index] = { ...this.products[index], ...updates };
+    this.saveToStorage();
+    return this.products[index];
+  }
+
+  deleteProduct(id: string): boolean {
+    const index = this.products.findIndex(product => product.id === id);
+    if (index === -1) return false;
+    
+    this.products.splice(index, 1);
+    this.saveToStorage();
+    return true;
+  }
+
+  // Branch methods
+  getBranches(): Branch[] {
+    return [...this.branches];
+  }
+
+  addBranch(branch: Omit<Branch, 'id' | 'createdAt' | 'updatedAt'>): Branch {
+    const newBranch: Branch = {
+      ...branch,
+      id: `branch_${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    this.branches.push(newBranch);
+    this.saveToStorage();
+    return newBranch;
+  }
+
+  updateBranch(id: string, updates: Partial<Branch>): Branch | null {
+    const index = this.branches.findIndex(branch => branch.id === id);
+    if (index === -1) return null;
+    
+    this.branches[index] = {
+      ...this.branches[index],
+      ...updates,
+      updatedAt: new Date().toISOString()
+    };
+    
+    this.saveToStorage();
+    return this.branches[index];
+  }
+
+  deleteBranch(id: string): boolean {
+    const index = this.branches.findIndex(branch => branch.id === id);
+    if (index === -1) return false;
+    
+    this.branches.splice(index, 1);
+    this.saveToStorage();
+    return true;
+  }
+
+  // Reporting methods
+  generateReport(filters: {
+    startDate?: string;
+    endDate?: string;
+    branchId?: string;
+    departmentId?: string;
+    period?: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  }) {
+    const filteredOrders = this.orders.filter(order => {
+      if (filters.startDate && order.createdAt < filters.startDate) return false;
+      if (filters.endDate && order.createdAt > filters.endDate) return false;
+      if (filters.branchId && order.branchId !== filters.branchId) return false;
+      return true;
     });
 
-    const filteredReturns = this.data.returns.filter(ret => {
-      const returnDate = new Date(ret.createdAt);
-      const matchesDate = returnDate >= startDate;
-      const matchesBranch = !branchId || ret.branchId === branchId;
-      return matchesDate && matchesBranch;
+    const filteredReturns = this.returns.filter(returnItem => {
+      if (filters.startDate && returnItem.createdAt < filters.startDate) return false;
+      if (filters.endDate && returnItem.createdAt > filters.endDate) return false;
+      if (filters.branchId && returnItem.branchId !== filters.branchId) return false;
+      return true;
     });
 
     return {
-      period: type,
-      startDate: startDate.toISOString(),
-      endDate: now.toISOString(),
-      branchId,
       totalOrders: filteredOrders.length,
       totalReturns: filteredReturns.length,
       ordersByStatus: this.groupBy(filteredOrders, 'status'),
@@ -447,9 +587,9 @@ class AljoudiaStore {
     };
   }
 
-  private groupBy<T>(array: T[], key: keyof T): Record<string, number> {
+  private groupBy<T extends Record<string, any>>(array: T[], key: keyof T): Record<string, number> {
     return array.reduce((acc, item) => {
-      const value = String(item[key]);
+      const value = item[key] as string;
       acc[value] = (acc[value] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
@@ -485,47 +625,30 @@ class AljoudiaStore {
       .map(([name, count]) => ({ name, count }));
   }
 
-  private getBranchPerformance(orders: Order[], returns: Return[]) {
-    const branches = this.data.branches.reduce((acc, branch) => {
-      acc[branch.id] = {
-        name: branch.name,
-        orders: 0,
-        returns: 0
-      };
-      return acc;
-    }, {} as Record<string, any>);
-
+  private getBranchPerformance(orders: Order[], returns: Return[]): any[] {
+    const branchStats: Record<string, { orders: number; returns: number }> = {};
+    
     orders.forEach(order => {
-      if (branches[order.branchId]) {
-        branches[order.branchId].orders++;
+      if (!branchStats[order.branchName]) {
+        branchStats[order.branchName] = { orders: 0, returns: 0 };
       }
+      branchStats[order.branchName].orders++;
+    });
+    
+    returns.forEach(returnItem => {
+      if (!branchStats[returnItem.branchName]) {
+        branchStats[returnItem.branchName] = { orders: 0, returns: 0 };
+      }
+      branchStats[returnItem.branchName].returns++;
     });
 
-    returns.forEach(ret => {
-      if (branches[ret.branchId]) {
-        branches[ret.branchId].returns++;
-      }
-    });
-
-    return Object.values(branches);
-  }
-
-  // Inventory Management
-  updateInventory(branchId: string, productId: string, quantity: number): void {
-    if (!this.data.inventory[branchId]) {
-      this.data.inventory[branchId] = {};
-    }
-    this.data.inventory[branchId][productId] = quantity;
-    this.saveToStorage();
-  }
-
-  getInventory(branchId?: string): Record<string, Record<string, number>> | Record<string, number> {
-    if (branchId) {
-      return this.data.inventory[branchId] || {};
-    }
-    return this.data.inventory;
+    return Object.entries(branchStats).map(([name, stats]) => ({
+      branchName: name,
+      ...stats
+    }));
   }
 }
 
 export const aljoudiaStore = new AljoudiaStore();
-export type { Department, Chef, Branch, Product };
+export type { Department, Chef, Branch, Product, Order, Return, Task };
+
