@@ -1,3 +1,4 @@
+
 interface Product {
   id: string;
   name: string;
@@ -293,9 +294,6 @@ class AljoudiaStore {
       case 'approved':
         updates.approvedAt = new Date().toISOString();
         break;
-      case 'in_production':
-        updates.productionStartedAt = new Date().toISOString();
-        break;
       case 'ready':
         updates.completedAt = new Date().toISOString();
         break;
@@ -443,8 +441,8 @@ class AljoudiaStore {
       totalReturns: filteredReturns.length,
       ordersByStatus: this.groupBy(filteredOrders, 'status'),
       returnsByStatus: this.groupBy(filteredReturns, 'status'),
-      topOrderedProducts: this.getTopProducts(filteredOrders, 'orders'),
-      topReturnedProducts: this.getTopProducts(filteredReturns, 'returns'),
+      topOrderedProducts: this.getTopOrderedProducts(filteredOrders),
+      topReturnedProducts: this.getTopReturnedProducts(filteredReturns),
       branchPerformance: this.getBranchPerformance(filteredOrders, filteredReturns)
     };
   }
@@ -457,11 +455,26 @@ class AljoudiaStore {
     }, {} as Record<string, number>);
   }
 
-  private getTopProducts(orders: Order[], type: 'orders'): any[] {
+  private getTopOrderedProducts(orders: Order[]): any[] {
     const productCounts: Record<string, number> = {};
     
     orders.forEach(order => {
       order.products.forEach(product => {
+        productCounts[product.productName] = (productCounts[product.productName] || 0) + product.quantity;
+      });
+    });
+
+    return Object.entries(productCounts)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 10)
+      .map(([name, count]) => ({ name, count }));
+  }
+
+  private getTopReturnedProducts(returns: Return[]): any[] {
+    const productCounts: Record<string, number> = {};
+    
+    returns.forEach(returnItem => {
+      returnItem.products.forEach(product => {
         productCounts[product.productName] = (productCounts[product.productName] || 0) + product.quantity;
       });
     });
@@ -515,4 +528,4 @@ class AljoudiaStore {
 }
 
 export const aljoudiaStore = new AljoudiaStore();
-export type { Department, Chef, Branch, Order, Return, Task, Product };
+export type { Department, Chef, Branch, Product };
