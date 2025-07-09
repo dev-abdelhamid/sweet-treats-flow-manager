@@ -2,24 +2,32 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+// Types
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'chef' | 'worker';
-  createdAt: Date;
-  updatedAt: Date;
+  password: string;
+  role: 'admin' | 'technical' | 'chef' | 'branch';
+  branchId?: string;
+  departmentId?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface Chef {
+export interface Branch {
   id: string;
   name: string;
-  email: string;
+  location: string;
+  manager: string;
   phone: string;
-  avatar: string;
-  status: 'active' | 'inactive';
-  createdAt: Date;
-  updatedAt: Date;
+  email: string;
+  isActive: boolean;
+  totalOrders: number;
+  totalReturns: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Department {
@@ -29,545 +37,742 @@ export interface Department {
   chefId?: string;
   chefs: string[];
   status: 'active' | 'inactive';
-  createdAt: Date;
-  updatedAt: Date;
+  totalOrders: number;
+  totalReturns: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Chef {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  specialty: string;
+  experience: number;
+  departmentId?: string;
+  status: 'active' | 'inactive' | 'on_leave';
+  completedOrders: number;
+  avgRating: number;
+  workingHours: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Product {
   id: string;
   name: string;
+  code: string;
   description: string;
-  images: string[];
   price: number;
-  discount: number;
-  unit: string;
+  image: string;
+  category: string;
   departmentId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  stock: number;
+  isActive: boolean;
+  totalOrders: number;
+  totalReturns: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Order {
   id: string;
-  customerId: string;
-  products: {
+  branchId: string;
+  branchName: string;
+  products: Array<{
     productId: string;
+    productName: string;
     quantity: number;
-  }[];
-  totalAmount: number;
-  status: 'pending' | 'processing' | 'completed' | 'cancelled' | 'ready';
+    price: number;
+  }>;
+  total: number;
+  status: 'pending' | 'approved' | 'in_progress' | 'ready' | 'delivered' | 'completed' | 'cancelled';
   priority: 'low' | 'medium' | 'high';
-  productionStartedAt?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  chefId?: string;
+  departmentId?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  deliveredAt?: string;
 }
 
 export interface Task {
   id: string;
   orderId: string;
-  departmentId: string;
   chefId: string;
-  products: {
+  departmentId: string;
+  title: string;
+  description: string;
+  products: Array<{
+    productId: string;
     productName: string;
     quantity: number;
-  }[];
+  }>;
   status: 'assigned' | 'in_progress' | 'completed' | 'reviewed';
   priority: 'low' | 'medium' | 'high';
-  assignedAt: string;
+  estimatedTime: number;
+  actualTime?: number;
   startedAt?: string;
   completedAt?: string;
   reviewedAt?: string;
-  notes?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Return {
   id: string;
   orderId: string;
-  customerId: string;
-  products: ReturnProduct[];
+  branchId: string;
+  branchName: string;
+  products: Array<{
+    productId: string;
+    productName: string;
+    quantity: number;
+    reason: string;
+  }>;
+  status: 'pending' | 'approved' | 'processed' | 'completed' | 'rejected';
   reason: string;
-  status: 'pending' | 'approved' | 'rejected' | 'processed';
-  totalRefund: number;
-  createdAt: Date;
-  updatedAt: Date;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  approvedAt?: string;
 }
 
-export interface ReturnProduct {
-  productId: string;
-  productName: string;
-  quantity: number;
-  reason: string;
-  condition: 'damaged' | 'expired' | 'wrong_item' | 'other';
+export interface Notification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  isRead: boolean;
+  createdAt: string;
 }
 
-interface AljoudiaState {
+// Store interface
+interface AljoudiaStore {
+  // State
   users: User[];
-  chefs: Chef[];
+  branches: Branch[];
   departments: Department[];
+  chefs: Chef[];
   products: Product[];
   orders: Order[];
   tasks: Task[];
   returns: Return[];
-  
-  // User methods
-  addUser: (user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>) => User;
-  updateUser: (id: string, updates: Partial<Omit<User, 'id' | 'createdAt'>>) => User | null;
-  deleteUser: (id: string) => boolean;
-  
-  // Chef methods
-  addChef: (chef: Omit<Chef, 'id' | 'createdAt' | 'updatedAt'>) => Chef;
-  updateChef: (id: string, updates: Partial<Omit<Chef, 'id' | 'createdAt'>>) => Chef | null;
-  deleteChef: (id: string) => boolean;
+  notifications: Notification[];
+
+  // User Management
+  addUser: (userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateUser: (id: string, userData: Partial<User>) => void;
+  deleteUser: (id: string) => void;
+  getUsers: () => User[];
+  getUserById: (id: string) => User | undefined;
+
+  // Branch Management
+  addBranch: (branchData: Omit<Branch, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>) => void;
+  updateBranch: (id: string, branchData: Partial<Branch>) => void;
+  deleteBranch: (id: string) => void;
+  getBranches: () => Branch[];
+  getBranchById: (id: string) => Branch | undefined;
+
+  // Department Management
+  addDepartment: (departmentData: Omit<Department, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>) => void;
+  updateDepartment: (id: string, departmentData: Partial<Department>) => void;
+  deleteDepartment: (id: string) => void;
+  getDepartments: () => Department[];
+  getDepartmentById: (id: string) => Department | undefined;
+  assignChefToDepartment: (chefId: string, departmentId: string) => void;
+
+  // Chef Management
+  addChef: (chefData: Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>) => void;
+  updateChef: (id: string, chefData: Partial<Chef>) => void;
+  deleteChef: (id: string) => void;
   getChefs: () => Chef[];
+  getChefById: (id: string) => Chef | undefined;
 
-  // Department methods
-  getDepartments(): Department[];
-  addDepartment(departmentData: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>): Department;
-  updateDepartment(id: string, updates: Partial<Omit<Department, 'id' | 'createdAt'>>): Department | null;
-  deleteDepartment(id: string): boolean;
-  assignChefToDepartment(chefId: string, departmentId: string): boolean;
+  // Product Management
+  addProduct: (productData: Omit<Product, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>) => void;
+  updateProduct: (id: string, productData: Partial<Product>) => void;
+  deleteProduct: (id: string) => void;
+  getProducts: () => Product[];
+  getProductById: (id: string) => Product | undefined;
 
-  // Product methods
-  addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => Product;
-  updateProduct: (id: string, updates: Partial<Omit<Product, 'id' | 'createdAt'>>) => Product | null;
-  deleteProduct: (id: string) => boolean;
-
-  // Order methods
-  addOrder: (order: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>) => Order;
-  updateOrder: (id: string, updates: Partial<Omit<Order, 'id' | 'createdAt'>>) => Order | null;
-  updateOrderStatus: (id: string, status: Order['status']) => boolean;
-  deleteOrder: (id: string) => boolean;
+  // Order Management
+  addOrder: (orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateOrder: (id: string, orderData: Partial<Order>) => void;
+  updateOrderStatus: (id: string, status: Order['status']) => void;
+  deleteOrder: (id: string) => void;
   getOrders: () => Order[];
+  getOrderById: (id: string) => Order | undefined;
+  getOrdersByBranch: (branchId: string) => Order[];
+  getOrdersByStatus: (status: Order['status']) => Order[];
 
-  // Task methods
+  // Task Management
+  addTask: (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateTask: (id: string, taskData: Partial<Task>) => void;
+  updateTaskStatus: (id: string, status: Task['status']) => void;
+  deleteTask: (id: string) => void;
   getTasks: () => Task[];
-  addTask: (task: Omit<Task, 'id'>) => Task;
-  updateTaskStatus: (id: string, status: Task['status'], notes?: string) => boolean;
+  getTaskById: (id: string) => Task | undefined;
+  getTasksByChef: (chefId: string) => Task[];
+  getTasksByStatus: (status: Task['status']) => Task[];
 
-  // Return methods
-  addReturn: (returnData: Omit<Return, 'id' | 'createdAt' | 'updatedAt'>) => Return;
-  updateReturn: (id: string, updates: Partial<Omit<Return, 'id' | 'createdAt'>>) => Return | null;
-  deleteReturn: (id: string) => boolean;
+  // Return Management
+  addReturn: (returnData: Omit<Return, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateReturn: (id: string, returnData: Partial<Return>) => void;
+  updateReturnStatus: (id: string, status: Return['status']) => void;
+  deleteReturn: (id: string) => void;
   getReturns: () => Return[];
-  
-  // Reports
-  generateSalesReport: (startDate: Date, endDate: Date) => Order[];
-  generateInventoryReport: () => Product[];
-  generateReturnsReport: (startDate: Date, endDate: Date) => Return[];
+  getReturnById: (id: string) => Return | undefined;
+  getReturnsByBranch: (branchId: string) => Return[];
+  getReturnsByStatus: (status: Return['status']) => Return[];
+
+  // Notification Management
+  addNotification: (notificationData: Omit<Notification, 'id' | 'createdAt'>) => void;
+  markNotificationAsRead: (id: string) => void;
+  getNotifications: (userId: string) => Notification[];
+  getUnreadNotifications: (userId: string) => Notification[];
+
+  // Analytics & Reports
+  getDashboardStats: () => {
+    totalOrders: number;
+    totalReturns: number;
+    totalBranches: number;
+    totalChefs: number;
+    totalProducts: number;
+    pendingOrders: number;
+    activeChefs: number;
+  };
+  getBranchStats: (branchId: string) => {
+    totalOrders: number;
+    totalReturns: number;
+    monthlyOrders: number;
+    monthlyReturns: number;
+  };
+  getTopBranches: () => Branch[];
+  getTopProducts: () => Product[];
+  getTopDepartments: () => Department[];
 }
 
-class AljoudiaStore implements AljoudiaState {
-  users: User[] = [];
-  chefs: Chef[] = [];
-  departments: Department[] = [];
-  products: Product[] = [];
-  orders: Order[] = [];
-  tasks: Task[] = [];
-  returns: Return[] = [];
-
-  constructor() {
-    this.loadFromStorage();
-    this.initializeSampleData();
-  }
-
-  private initializeSampleData = () => {
-    if (this.tasks.length === 0) {
-      // Add sample tasks
-      this.tasks = [
+// Create store
+export const aljoudiaStore = create<AljoudiaStore>()(
+  persist(
+    (set, get) => ({
+      // Initial state
+      users: [
         {
-          id: 'task_001',
-          orderId: 'order_001',
-          departmentId: 'dept_001',
-          chefId: 'chef_001',
-          products: [
-            { productName: 'كباب الدجاج', quantity: 5 },
-            { productName: 'فراخ مشوية', quantity: 3 }
-          ],
-          status: 'completed',
-          priority: 'high',
-          assignedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-          startedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-          completedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-          notes: 'تم الإنجاز بجودة عالية'
+          id: '1',
+          name: 'مدير النظام',
+          email: 'admin@branches.com',
+          password: '123456',
+          role: 'admin',
+          isActive: true,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         },
         {
-          id: 'task_002',
-          orderId: 'order_002',
-          departmentId: 'dept_002',
-          chefId: 'chef_002',
-          products: [
-            { productName: 'أرز بخاري', quantity: 8 },
-            { productName: 'سلطة فتوش', quantity: 4 }
-          ],
-          status: 'completed',
-          priority: 'medium',
-          assignedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-          startedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-          completedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString()
-        }
-      ];
-    }
-
-    if (this.orders.length === 0) {
-      // Add sample orders
-      this.orders = [
-        {
-          id: 'order_001',
-          customerId: 'customer_001',
-          products: [{ productId: 'prod_001', quantity: 5 }],
-          totalAmount: 250,
-          status: 'processing',
-          priority: 'high',
-          createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
-          updatedAt: new Date()
+          id: '2',
+          name: 'المدير الفني',
+          email: 'technical@branches.com',
+          password: '123456',
+          role: 'technical',
+          isActive: true,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         },
+      ],
+      branches: [
         {
-          id: 'order_002',
-          customerId: 'customer_002',
-          products: [{ productId: 'prod_002', quantity: 8 }],
-          totalAmount: 400,
-          status: 'processing',
-          priority: 'medium',
-          createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
-          updatedAt: new Date()
-        }
-      ];
+          id: '1',
+          name: 'فرع الرياض الرئيسي',
+          location: 'الرياض، حي النخيل',
+          manager: 'محمد أحمد',
+          phone: '0550123456',
+          email: 'riyadh@branches.com',
+          isActive: true,
+          totalOrders: 156,
+          totalReturns: 12,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      departments: [
+        {
+          id: '1',
+          name: 'قسم الحلويات الشرقية',
+          description: 'إنتاج الحلويات الشرقية التقليدية',
+          chefs: [],
+          status: 'active',
+          totalOrders: 89,
+          totalReturns: 5,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      chefs: [
+        {
+          id: '1',
+          name: 'أحمد محمد',
+          email: 'ahmed.chef@branches.com',
+          phone: '0550123456',
+          specialty: 'حلويات شرقية',
+          experience: 8,
+          status: 'active',
+          completedOrders: 156,
+          avgRating: 4.8,
+          workingHours: '08:00 - 16:00',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      products: [
+        {
+          id: '1',
+          name: 'كنافة نابلسية',
+          code: 'KN001',
+          description: 'كنافة نابلسية طازجة بالجبن',
+          price: 45,
+          image: '/placeholder.svg',
+          category: 'حلويات شرقية',
+          departmentId: '1',
+          stock: 50,
+          isActive: true,
+          totalOrders: 89,
+          totalReturns: 3,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+      orders: [],
+      tasks: [],
+      returns: [],
+      notifications: [],
+
+      // User Management
+      addUser: (userData) => {
+        const newUser: User = {
+          ...userData,
+          id: Date.now().toString(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          users: [...state.users, newUser],
+        }));
+      },
+
+      updateUser: (id, userData) => {
+        set((state) => ({
+          users: state.users.map((user) =>
+            user.id === id
+              ? { ...user, ...userData, updatedAt: new Date().toISOString() }
+              : user
+          ),
+        }));
+      },
+
+      deleteUser: (id) => {
+        set((state) => ({
+          users: state.users.filter((user) => user.id !== id),
+        }));
+      },
+
+      getUsers: () => get().users,
+      getUserById: (id) => get().users.find((user) => user.id === id),
+
+      // Branch Management
+      addBranch: (branchData) => {
+        const newBranch: Branch = {
+          ...branchData,
+          id: Date.now().toString(),
+          totalOrders: 0,
+          totalReturns: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          branches: [...state.branches, newBranch],
+        }));
+      },
+
+      updateBranch: (id, branchData) => {
+        set((state) => ({
+          branches: state.branches.map((branch) =>
+            branch.id === id
+              ? { ...branch, ...branchData, updatedAt: new Date().toISOString() }
+              : branch
+          ),
+        }));
+      },
+
+      deleteBranch: (id) => {
+        set((state) => ({
+          branches: state.branches.filter((branch) => branch.id !== id),
+        }));
+      },
+
+      getBranches: () => get().branches,
+      getBranchById: (id) => get().branches.find((branch) => branch.id === id),
+
+      // Department Management
+      addDepartment: (departmentData) => {
+        const newDepartment: Department = {
+          ...departmentData,
+          id: Date.now().toString(),
+          totalOrders: 0,
+          totalReturns: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          departments: [...state.departments, newDepartment],
+        }));
+      },
+
+      updateDepartment: (id, departmentData) => {
+        set((state) => ({
+          departments: state.departments.map((dept) =>
+            dept.id === id
+              ? { ...dept, ...departmentData, updatedAt: new Date().toISOString() }
+              : dept
+          ),
+        }));
+      },
+
+      deleteDepartment: (id) => {
+        set((state) => ({
+          departments: state.departments.filter((dept) => dept.id !== id),
+        }));
+      },
+
+      getDepartments: () => get().departments,
+      getDepartmentById: (id) => get().departments.find((dept) => dept.id === id),
+
+      assignChefToDepartment: (chefId, departmentId) => {
+        set((state) => ({
+          chefs: state.chefs.map((chef) =>
+            chef.id === chefId
+              ? { ...chef, departmentId, updatedAt: new Date().toISOString() }
+              : chef
+          ),
+          departments: state.departments.map((dept) =>
+            dept.id === departmentId
+              ? {
+                  ...dept,
+                  chefs: [...dept.chefs.filter(id => id !== chefId), chefId],
+                  chefId: dept.chefId || chefId,
+                  updatedAt: new Date().toISOString()
+                }
+              : dept
+          ),
+        }));
+      },
+
+      // Chef Management
+      addChef: (chefData) => {
+        const newChef: Chef = {
+          ...chefData,
+          id: Date.now().toString(),
+          completedOrders: 0,
+          avgRating: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          chefs: [...state.chefs, newChef],
+        }));
+      },
+
+      updateChef: (id, chefData) => {
+        set((state) => ({
+          chefs: state.chefs.map((chef) =>
+            chef.id === id
+              ? { ...chef, ...chefData, updatedAt: new Date().toISOString() }
+              : chef
+          ),
+        }));
+      },
+
+      deleteChef: (id) => {
+        set((state) => ({
+          chefs: state.chefs.filter((chef) => chef.id !== id),
+        }));
+      },
+
+      getChefs: () => get().chefs,
+      getChefById: (id) => get().chefs.find((chef) => chef.id === id),
+
+      // Product Management
+      addProduct: (productData) => {
+        const newProduct: Product = {
+          ...productData,
+          id: Date.now().toString(),
+          totalOrders: 0,
+          totalReturns: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          products: [...state.products, newProduct],
+        }));
+      },
+
+      updateProduct: (id, productData) => {
+        set((state) => ({
+          products: state.products.map((product) =>
+            product.id === id
+              ? { ...product, ...productData, updatedAt: new Date().toISOString() }
+              : product
+          ),
+        }));
+      },
+
+      deleteProduct: (id) => {
+        set((state) => ({
+          products: state.products.filter((product) => product.id !== id),
+        }));
+      },
+
+      getProducts: () => get().products,
+      getProductById: (id) => get().products.find((product) => product.id === id),
+
+      // Order Management
+      addOrder: (orderData) => {
+        const newOrder: Order = {
+          ...orderData,
+          id: `ORD-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          orders: [...state.orders, newOrder],
+        }));
+      },
+
+      updateOrder: (id, orderData) => {
+        set((state) => ({
+          orders: state.orders.map((order) =>
+            order.id === id
+              ? { ...order, ...orderData, updatedAt: new Date().toISOString() }
+              : order
+          ),
+        }));
+      },
+
+      updateOrderStatus: (id, status) => {
+        set((state) => ({
+          orders: state.orders.map((order) =>
+            order.id === id
+              ? { 
+                  ...order, 
+                  status, 
+                  updatedAt: new Date().toISOString(),
+                  deliveredAt: status === 'delivered' ? new Date().toISOString() : order.deliveredAt
+                }
+              : order
+          ),
+        }));
+      },
+
+      deleteOrder: (id) => {
+        set((state) => ({
+          orders: state.orders.filter((order) => order.id !== id),
+        }));
+      },
+
+      getOrders: () => get().orders,
+      getOrderById: (id) => get().orders.find((order) => order.id === id),
+      getOrdersByBranch: (branchId) => get().orders.filter((order) => order.branchId === branchId),
+      getOrdersByStatus: (status) => get().orders.filter((order) => order.status === status),
+
+      // Task Management
+      addTask: (taskData) => {
+        const newTask: Task = {
+          ...taskData,
+          id: `TASK-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          tasks: [...state.tasks, newTask],
+        }));
+      },
+
+      updateTask: (id, taskData) => {
+        set((state) => ({
+          tasks: state.tasks.map((task) =>
+            task.id === id
+              ? { ...task, ...taskData, updatedAt: new Date().toISOString() }
+              : task
+          ),
+        }));
+      },
+
+      updateTaskStatus: (id, status) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          tasks: state.tasks.map((task) =>
+            task.id === id
+              ? { 
+                  ...task, 
+                  status, 
+                  updatedAt: now,
+                  startedAt: status === 'in_progress' && !task.startedAt ? now : task.startedAt,
+                  completedAt: status === 'completed' ? now : task.completedAt,
+                  reviewedAt: status === 'reviewed' ? now : task.reviewedAt,
+                }
+              : task
+          ),
+        }));
+      },
+
+      deleteTask: (id) => {
+        set((state) => ({
+          tasks: state.tasks.filter((task) => task.id !== id),
+        }));
+      },
+
+      getTasks: () => get().tasks,
+      getTaskById: (id) => get().tasks.find((task) => task.id === id),
+      getTasksByChef: (chefId) => get().tasks.filter((task) => task.chefId === chefId),
+      getTasksByStatus: (status) => get().tasks.filter((task) => task.status === status),
+
+      // Return Management
+      addReturn: (returnData) => {
+        const newReturn: Return = {
+          ...returnData,
+          id: `RET-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          returns: [...state.returns, newReturn],
+        }));
+      },
+
+      updateReturn: (id, returnData) => {
+        set((state) => ({
+          returns: state.returns.map((returnItem) =>
+            returnItem.id === id
+              ? { ...returnItem, ...returnData, updatedAt: new Date().toISOString() }
+              : returnItem
+          ),
+        }));
+      },
+
+      updateReturnStatus: (id, status) => {
+        set((state) => ({
+          returns: state.returns.map((returnItem) =>
+            returnItem.id === id
+              ? { 
+                  ...returnItem, 
+                  status, 
+                  updatedAt: new Date().toISOString(),
+                  approvedAt: status === 'approved' ? new Date().toISOString() : returnItem.approvedAt
+                }
+              : returnItem
+          ),
+        }));
+      },
+
+      deleteReturn: (id) => {
+        set((state) => ({
+          returns: state.returns.filter((returnItem) => returnItem.id !== id),
+        }));
+      },
+
+      getReturns: () => get().returns,
+      getReturnById: (id) => get().returns.find((returnItem) => returnItem.id === id),
+      getReturnsByBranch: (branchId) => get().returns.filter((returnItem) => returnItem.branchId === branchId),
+      getReturnsByStatus: (status) => get().returns.filter((returnItem) => returnItem.status === status),
+
+      // Notification Management
+      addNotification: (notificationData) => {
+        const newNotification: Notification = {
+          ...notificationData,
+          id: Date.now().toString(),
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          notifications: [...state.notifications, newNotification],
+        }));
+      },
+
+      markNotificationAsRead: (id) => {
+        set((state) => ({
+          notifications: state.notifications.map((notification) =>
+            notification.id === id
+              ? { ...notification, isRead: true }
+              : notification
+          ),
+        }));
+      },
+
+      getNotifications: (userId) => 
+        get().notifications.filter((notification) => notification.userId === userId),
+
+      getUnreadNotifications: (userId) => 
+        get().notifications.filter((notification) => 
+          notification.userId === userId && !notification.isRead
+        ),
+
+      // Analytics & Reports
+      getDashboardStats: () => {
+        const state = get();
+        return {
+          totalOrders: state.orders.length,
+          totalReturns: state.returns.length,
+          totalBranches: state.branches.filter(b => b.isActive).length,
+          totalChefs: state.chefs.filter(c => c.status === 'active').length,
+          totalProducts: state.products.filter(p => p.isActive).length,
+          pendingOrders: state.orders.filter(o => o.status === 'pending').length,
+          activeChefs: state.chefs.filter(c => c.status === 'active').length,
+        };
+      },
+
+      getBranchStats: (branchId) => {
+        const state = get();
+        const branchOrders = state.orders.filter(o => o.branchId === branchId);
+        const branchReturns = state.returns.filter(r => r.branchId === branchId);
+        const currentMonth = new Date().getMonth();
+        
+        return {
+          totalOrders: branchOrders.length,
+          totalReturns: branchReturns.length,
+          monthlyOrders: branchOrders.filter(o => 
+            new Date(o.createdAt).getMonth() === currentMonth
+          ).length,
+          monthlyReturns: branchReturns.filter(r => 
+            new Date(r.createdAt).getMonth() === currentMonth
+          ).length,
+        };
+      },
+
+      getTopBranches: () => {
+        const state = get();
+        return state.branches
+          .sort((a, b) => b.totalOrders - a.totalOrders)
+          .slice(0, 10);
+      },
+
+      getTopProducts: () => {
+        const state = get();
+        return state.products
+          .sort((a, b) => b.totalOrders - a.totalOrders)
+          .slice(0, 10);
+      },
+
+      getTopDepartments: () => {
+        const state = get();
+        return state.departments
+          .sort((a, b) => b.totalOrders - a.totalOrders)
+          .slice(0, 10);
+      },
+    }),
+    {
+      name: 'aljoudia-store',
+      version: 1,
     }
-
-    this.saveToStorage();
-  };
-
-  private saveToStorage = () => {
-    localStorage.setItem('aljoudiaStore', JSON.stringify({
-      users: this.users,
-      chefs: this.chefs,
-      departments: this.departments,
-      products: this.products,
-      orders: this.orders,
-      tasks: this.tasks,
-      returns: this.returns,
-    }));
-  };
-
-  private loadFromStorage = () => {
-    const storedData = localStorage.getItem('aljoudiaStore');
-    if (storedData) {
-      const { users, chefs, departments, products, orders, tasks, returns } = JSON.parse(storedData);
-      this.users = users || [];
-      this.chefs = chefs || [];
-      this.departments = departments || [];
-      this.products = products || [];
-      this.orders = orders || [];
-      this.tasks = tasks || [];
-      this.returns = returns || [];
-    }
-  };
-  
-  // User methods
-  addUser = (user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): User => {
-    const newUser: User = {
-      ...user,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.users.push(newUser);
-    this.saveToStorage();
-    return newUser;
-  };
-
-  updateUser = (id: string, updates: Partial<Omit<User, 'id' | 'createdAt'>>): User | null => {
-    const index = this.users.findIndex(user => user.id === id);
-    if (index === -1) return null;
-
-    this.users[index] = {
-      ...this.users[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    this.saveToStorage();
-    return this.users[index];
-  };
-
-  deleteUser = (id: string): boolean => {
-    const index = this.users.findIndex(user => user.id === id);
-    if (index === -1) return false;
-
-    this.users.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  };
-
-  // Chef methods
-  addChef = (chef: Omit<Chef, 'id' | 'createdAt' | 'updatedAt'>): Chef => {
-    const newChef: Chef = {
-      ...chef,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.chefs.push(newChef);
-    this.saveToStorage();
-    return newChef;
-  };
-
-  updateChef = (id: string, updates: Partial<Omit<Chef, 'id' | 'createdAt'>>): Chef | null => {
-    const index = this.chefs.findIndex(chef => chef.id === id);
-    if (index === -1) return null;
-
-    this.chefs[index] = {
-      ...this.chefs[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    this.saveToStorage();
-    return this.chefs[index];
-  };
-
-  deleteChef = (id: string): boolean => {
-    const index = this.chefs.findIndex(chef => chef.id === id);
-    if (index === -1) return false;
-
-    this.chefs.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  };
-
-  getChefs = (): Chef[] => {
-    return this.chefs;
-  };
-
-  // Department methods
-  getDepartments(): Department[] {
-    return this.departments;
-  }
-
-  addDepartment(departmentData: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>): Department {
-    const newDepartment: Department = {
-      ...departmentData,
-      id: crypto.randomUUID(),
-      chefs: departmentData.chefs || [],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    
-    this.departments.push(newDepartment);
-    this.saveToStorage();
-    return newDepartment;
-  }
-
-  updateDepartment(id: string, updates: Partial<Omit<Department, 'id' | 'createdAt'>>): Department | null {
-    const index = this.departments.findIndex(d => d.id === id);
-    if (index === -1) return null;
-
-    this.departments[index] = {
-      ...this.departments[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    
-    this.saveToStorage();
-    return this.departments[index];
-  }
-
-  deleteDepartment(id: string): boolean {
-    const index = this.departments.findIndex(d => d.id === id);
-    if (index === -1) return false;
-
-    this.departments.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  }
-
-  assignChefToDepartment(chefId: string, departmentId: string): boolean {
-    const department = this.departments.find(d => d.id === departmentId);
-    if (!department) return false;
-
-    department.chefId = chefId;
-    if (!department.chefs.includes(chefId)) {
-      department.chefs.push(chefId);
-    }
-    department.updatedAt = new Date();
-    
-    this.saveToStorage();
-    return true;
-  }
-
-  // Product methods
-  addProduct = (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Product => {
-    const newProduct: Product = {
-      ...product,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.products.push(newProduct);
-    this.saveToStorage();
-    return newProduct;
-  };
-
-  updateProduct = (id: string, updates: Partial<Omit<Product, 'id' | 'createdAt'>>): Product | null => {
-    const index = this.products.findIndex(product => product.id === id);
-    if (index === -1) return null;
-
-    this.products[index] = {
-      ...this.products[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    this.saveToStorage();
-    return this.products[index];
-  };
-
-  deleteProduct = (id: string): boolean => {
-    const index = this.products.findIndex(product => product.id === id);
-    if (index === -1) return false;
-
-    this.products.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  };
-
-  // Order methods
-  addOrder = (order: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>): Order => {
-    const newOrder: Order = {
-      ...order,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.orders.push(newOrder);
-    this.saveToStorage();
-    return newOrder;
-  };
-
-  updateOrder = (id: string, updates: Partial<Omit<Order, 'id' | 'createdAt'>>): Order | null => {
-    const index = this.orders.findIndex(order => order.id === id);
-    if (index === -1) return null;
-
-    this.orders[index] = {
-      ...this.orders[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    this.saveToStorage();
-    return this.orders[index];
-  };
-
-  updateOrderStatus = (id: string, status: Order['status']): boolean => {
-    const order = this.orders.find(o => o.id === id);
-    if (!order) return false;
-
-    order.status = status;
-    order.updatedAt = new Date();
-    this.saveToStorage();
-    return true;
-  };
-
-  deleteOrder = (id: string): boolean => {
-    const index = this.orders.findIndex(order => order.id === id);
-    if (index === -1) return false;
-
-    this.orders.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  };
-
-  getOrders = (): Order[] => {
-    return this.orders;
-  };
-
-  // Task methods
-  getTasks = (): Task[] => {
-    return this.tasks;
-  };
-
-  addTask = (task: Omit<Task, 'id'>): Task => {
-    const newTask: Task = {
-      ...task,
-      id: crypto.randomUUID()
-    };
-    this.tasks.push(newTask);
-    this.saveToStorage();
-    return newTask;
-  };
-
-  updateTaskStatus = (id: string, status: Task['status'], notes?: string): boolean => {
-    const task = this.tasks.find(t => t.id === id);
-    if (!task) return false;
-
-    task.status = status;
-    if (notes) task.notes = notes;
-
-    const now = new Date().toISOString();
-    if (status === 'in_progress' && !task.startedAt) {
-      task.startedAt = now;
-    } else if (status === 'completed' && !task.completedAt) {
-      task.completedAt = now;
-    } else if (status === 'reviewed' && !task.reviewedAt) {
-      task.reviewedAt = now;
-    }
-
-    this.saveToStorage();
-    return true;
-  };
-
-  // Return methods
-  addReturn = (returnData: Omit<Return, 'id' | 'createdAt' | 'updatedAt'>): Return => {
-    const newReturn: Return = {
-      ...returnData,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.returns.push(newReturn);
-    this.saveToStorage();
-    return newReturn;
-  };
-
-  updateReturn = (id: string, updates: Partial<Omit<Return, 'id' | 'createdAt'>>): Return | null => {
-    const index = this.returns.findIndex(returnItem => returnItem.id === id);
-    if (index === -1) return null;
-
-    this.returns[index] = {
-      ...this.returns[index],
-      ...updates,
-      updatedAt: new Date()
-    };
-    this.saveToStorage();
-    return this.returns[index];
-  };
-
-  deleteReturn = (id: string): boolean => {
-    const index = this.returns.findIndex(returnItem => returnItem.id === id);
-    if (index === -1) return false;
-
-    this.returns.splice(index, 1);
-    this.saveToStorage();
-    return true;
-  };
-
-  getReturns = (): Return[] => {
-    return this.returns;
-  };
-
-  // Reports
-  generateSalesReport = (startDate: Date, endDate: Date): Order[] => {
-    return this.orders.filter(order => {
-      const orderDate = new Date(order.createdAt);
-      return orderDate >= startDate && orderDate <= endDate && order.status === 'completed';
-    });
-  };
-
-  generateInventoryReport = (): Product[] => {
-    return this.products;
-  };
-
-  generateReturnsReport = (startDate: Date, endDate: Date): Return[] => {
-    return this.returns.filter(returnItem => {
-      const returnDate = new Date(returnItem.createdAt);
-      return returnDate >= startDate && returnDate <= endDate;
-    });
-  };
-}
-
-export const aljoudiaStore = new AljoudiaStore();
+  )
+);

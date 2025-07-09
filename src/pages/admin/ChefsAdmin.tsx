@@ -1,75 +1,127 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { ChefHat, Plus, Search, Edit, Trash2, Eye, Phone, Mail, Clock } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { ChefHat, Plus, Search, Edit, Trash2, Eye, Phone, Mail, Clock, User } from 'lucide-react';
+import { aljoudiaStore, type Chef, type Department } from '@/store/aljoudiaStore';
+import { useForm } from 'react-hook-form';
+import { useToast } from '@/hooks/use-toast';
 
 const ChefsAdmin = () => {
+  const [chefs, setChefs] = useState<Chef[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingChef, setEditingChef] = useState<Chef | null>(null);
+  const { toast } = useToast();
 
-  const chefs = [
-    {
-      id: 1,
-      name: 'أحمد محمد',
-      email: 'ahmed.chef@branches.com',
-      phone: '0550123456',
-      specialty: 'حلويات شرقية',
-      experience: 8,
-      branch: 'فرع الرياض الرئيسي',
+  const form = useForm<Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>>({
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      specialty: '',
+      experience: 0,
       status: 'active',
-      completedOrders: 156,
-      avgRating: 4.8,
-      workingHours: '08:00 - 16:00'
+      workingHours: '08:00 - 16:00',
     },
-    {
-      id: 2,
-      name: 'فاطمة أحمد',
-      email: 'fatima.chef@branches.com',
-      phone: '0551234567',
-      specialty: 'كيك وحلويات غربية',
-      experience: 6,
-      branch: 'فرع جدة',
-      status: 'active',
-      completedOrders: 134,
-      avgRating: 4.7,
-      workingHours: '09:00 - 17:00'
-    },
-    {
-      id: 3,
-      name: 'خالد عبدالله',
-      email: 'khalid.chef@branches.com',
-      phone: '0552345678',
-      specialty: 'معمول وحلويات تراثية',
-      experience: 12,
-      branch: 'فرع مكة المكرمة',
-      status: 'on_leave',
-      completedOrders: 289,
-      avgRating: 4.9,
-      workingHours: '07:00 - 15:00'
-    },
-    {
-      id: 4,
-      name: 'عائشة محمد',
-      email: 'aisha.chef@branches.com',
-      phone: '0553456789',
-      specialty: 'شوكولاتة وترافل',
-      experience: 4,
-      branch: 'فرع الدمام',
-      status: 'active',
-      completedOrders: 78,
-      avgRating: 4.5,
-      workingHours: '10:00 - 18:00'
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = () => {
+    setChefs(aljoudiaStore.getChefs());
+    setDepartments(aljoudiaStore.getDepartments());
+  };
+
+  const onSubmit = (data: Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      if (editingChef) {
+        aljoudiaStore.updateChef(editingChef.id, data);
+        toast({
+          title: "تم التحديث بنجاح",
+          description: "تم تحديث بيانات الشيف بنجاح"
+        });
+      } else {
+        aljoudiaStore.addChef(data);
+        toast({
+          title: "تم الإضافة بنجاح",
+          description: "تم إضافة الشيف الجديد بنجاح"
+        });
+      }
+      
+      // Assign chef to department if selected
+      if (data.departmentId) {
+        const newChefId = editingChef?.id || aljoudiaStore.getChefs().slice(-1)[0]?.id;
+        if (newChefId) {
+          aljoudiaStore.assignChefToDepartment(newChefId, data.departmentId);
+        }
+      }
+
+      resetForm();
+      loadData();
+    } catch (error) {
+      toast({
+        title: "خطأ",
+        description: "حدث خطأ أثناء حفظ البيانات",
+        variant: "destructive"
+      });
     }
-  ];
+  };
+
+  const resetForm = () => {
+    form.reset();
+    setEditingChef(null);
+    setIsDialogOpen(false);
+  };
+
+  const handleEdit = (chef: Chef) => {
+    setEditingChef(chef);
+    form.reset({
+      name: chef.name,
+      email: chef.email,
+      phone: chef.phone,
+      specialty: chef.specialty,
+      experience: chef.experience,
+      departmentId: chef.departmentId,
+      status: chef.status,
+      workingHours: chef.workingHours,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (chefId: string) => {
+    if (confirm('هل أنت متأكد من حذف هذا الشيف؟')) {
+      try {
+        aljoudiaStore.deleteChef(chefId);
+        loadData();
+        toast({
+          title: "تم الحذف بنجاح",
+          description: "تم حذف الشيف بنجاح"
+        });
+      } catch (error) {
+        toast({
+          title: "خطأ",
+          description: "حدث خطأ أثناء حذف الشيف",
+          variant: "destructive"
+        });
+      }
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     const statusMap = {
       active: { label: 'نشط', className: 'bg-green-100 text-green-800' },
-      on_leave: { label: 'في إجازة', className: 'bg-yellow-100 text-yellow-800' },
-      inactive: { label: 'غير نشط', className: 'bg-red-100 text-red-800' }
+      inactive: { label: 'غير نشط', className: 'bg-red-100 text-red-800' },
+      on_leave: { label: 'في إجازة', className: 'bg-yellow-100 text-yellow-800' }
     };
     return statusMap[status as keyof typeof statusMap] || statusMap.active;
   };
@@ -80,10 +132,16 @@ const ChefsAdmin = () => {
     return { label: 'مبتدئ', className: 'bg-orange-100 text-orange-800' };
   };
 
+  const getDepartmentName = (departmentId?: string) => {
+    if (!departmentId) return 'غير محدد';
+    const department = departments.find(d => d.id === departmentId);
+    return department?.name || 'غير موجود';
+  };
+
   const filteredChefs = chefs.filter(chef =>
     chef.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     chef.specialty.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    chef.branch.toLowerCase().includes(searchTerm.toLowerCase())
+    chef.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -141,7 +199,7 @@ const ChefsAdmin = () => {
                 <div>
                   <p className="text-sm text-gray-600">متوسط التقييم</p>
                   <p className="text-2xl font-bold text-yellow-600">
-                    {(chefs.reduce((sum, c) => sum + c.avgRating, 0) / chefs.length).toFixed(1)}
+                    {chefs.length > 0 ? (chefs.reduce((sum, c) => sum + c.avgRating, 0) / chefs.length).toFixed(1) : '0.0'}
                   </p>
                 </div>
                 <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
@@ -167,10 +225,174 @@ const ChefsAdmin = () => {
                   />
                 </div>
               </div>
-              <Button className="bg-emerald-600 hover:bg-emerald-700">
-                <Plus className="w-4 h-4 ml-2" />
-                إضافة شيف جديد
-              </Button>
+
+              {/* Dialog for adding/editing chefs */}
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-emerald-600 hover:bg-emerald-700">
+                    <Plus className="w-4 h-4 ml-2" />
+                    إضافة شيف جديد
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>
+                      {editingChef ? 'تعديل الشيف' : 'إضافة شيف جديد'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>اسم الشيف</FormLabel>
+                            <FormControl>
+                              <Input placeholder="أدخل اسم الشيف" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>البريد الإلكتروني</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="chef@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>رقم الهاتف</FormLabel>
+                            <FormControl>
+                              <Input placeholder="05xxxxxxxx" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="specialty"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>التخصص</FormLabel>
+                            <FormControl>
+                              <Input placeholder="مثال: حلويات شرقية" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="experience"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>سنوات الخبرة</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                placeholder="0" 
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="departmentId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>القسم</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="اختر القسم" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="">بدون قسم</SelectItem>
+                                {departments.filter(dept => dept.status === 'active').map((dept) => (
+                                  <SelectItem key={dept.id} value={dept.id}>
+                                    {dept.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="workingHours"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>ساعات العمل</FormLabel>
+                            <FormControl>
+                              <Input placeholder="08:00 - 16:00" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="status"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>الحالة</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="active">نشط</SelectItem>
+                                <SelectItem value="inactive">غير نشط</SelectItem>
+                                <SelectItem value="on_leave">في إجازة</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="flex gap-2 pt-4">
+                        <Button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700">
+                          {editingChef ? 'تحديث' : 'إضافة'}
+                        </Button>
+                        <Button type="button" variant="outline" onClick={resetForm}>
+                          إلغاء
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
             </div>
           </CardHeader>
           
@@ -214,6 +436,10 @@ const ChefsAdmin = () => {
                         <Clock className="w-4 h-4" />
                         <span>{chef.workingHours}</span>
                       </div>
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <User className="w-4 h-4" />
+                        <span>القسم: {getDepartmentName(chef.departmentId)}</span>
+                      </div>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4 py-3 border-t border-gray-100">
@@ -233,7 +459,6 @@ const ChefsAdmin = () => {
                         <span className="text-yellow-500">⭐</span>
                         <span className="text-sm text-gray-600">متوسط التقييم</span>
                       </div>
-                      <p className="text-xs text-gray-600 mt-1">{chef.branch}</p>
                     </div>
                     
                     <div className="flex gap-2 pt-3 border-t border-gray-100">
@@ -241,11 +466,21 @@ const ChefsAdmin = () => {
                         <Eye className="w-4 h-4 ml-1" />
                         عرض التفاصيل
                       </Button>
-                      <Button variant="outline" size="sm" className="flex-1">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1"
+                        onClick={() => handleEdit(chef)}
+                      >
                         <Edit className="w-4 h-4 ml-1" />
                         تعديل
                       </Button>
-                      <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => handleDelete(chef.id)}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
@@ -253,6 +488,18 @@ const ChefsAdmin = () => {
                 </Card>
               ))}
             </div>
+
+            {filteredChefs.length === 0 && (
+              <div className="text-center py-12">
+                <ChefHat className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد شيفات</h3>
+                <p className="text-gray-600 mb-4">لم يتم العثور على شيفات تطابق البحث المحدد</p>
+                <Button onClick={() => setIsDialogOpen(true)} className="bg-emerald-600 hover:bg-emerald-700">
+                  <Plus className="w-4 h-4 ml-2" />
+                  إضافة شيف جديد
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
