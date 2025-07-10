@@ -217,6 +217,9 @@ interface AljoudiaActions {
   deleteNotification: (id: string) => void;
   getNotifications: () => Notification[];
   getUnreadNotifications: () => Notification[];
+
+  // Initialize data
+  initializeData: () => void;
 }
 
 type AljoudiaStore = AljoudiaState & AljoudiaActions;
@@ -566,6 +569,193 @@ export const aljoudiaStore = create<AljoudiaStore>()(
       getNotifications: () => get().notifications,
 
       getUnreadNotifications: () => get().notifications.filter((notification) => !notification.isRead),
+
+      // Initialize sample data
+      initializeData: () => {
+        const state = get();
+        
+        // Initialize departments first
+        if (state.departments.length === 0) {
+          const sampleDepartments = [
+            {
+              name: 'قسم الكيك',
+              description: 'قسم متخصص في صنع الكيك والحلويات الفاخرة',
+              chefs: [],
+              status: 'active' as const
+            },
+            {
+              name: 'قسم المعجنات',
+              description: 'قسم متخصص في صنع المعجنات والفطائر',
+              chefs: [],
+              status: 'active' as const
+            },
+            {
+              name: 'قسم الحلويات الشرقية',
+              description: 'قسم متخصص في صنع الحلويات الشرقية التقليدية',
+              chefs: [],
+              status: 'active' as const
+            }
+          ];
+
+          sampleDepartments.forEach(dept => state.addDepartment(dept));
+        }
+
+        // Initialize products
+        if (state.products.length === 0) {
+          const departments = state.getDepartments();
+          const cakeDept = departments.find(d => d.name.includes('كيك'));
+          const pastryDept = departments.find(d => d.name.includes('معجنات'));
+          const easternDept = departments.find(d => d.name.includes('شرقية'));
+
+          const sampleProducts = [
+            {
+              name: 'كيك الشوكولاتة الفاخر',
+              code: 'CAKE-001',
+              price: 45,
+              departmentId: cakeDept?.id || '',
+              stock: 20,
+              description: 'كيك شوكولاتة فاخر بطبقات متعددة',
+              isActive: true
+            },
+            {
+              name: 'تارت الفراولة',
+              code: 'TART-001',
+              price: 35,
+              departmentId: cakeDept?.id || '',
+              stock: 15,
+              description: 'تارت مقرمش مع كريمة الفانيليا وفراولة طازجة',
+              isActive: true
+            },
+            {
+              name: 'كنافة نابلسية',
+              code: 'EAST-001',
+              price: 25,
+              departmentId: easternDept?.id || '',
+              stock: 30,
+              description: 'كنافة نابلسية أصلية بالجبن',
+              isActive: true
+            },
+            {
+              name: 'بقلاوة بالفستق',
+              code: 'EAST-002',
+              price: 40,
+              departmentId: easternDept?.id || '',
+              stock: 25,
+              description: 'بقلاوة فاخرة محشوة بالفستق الحلبي',
+              isActive: true
+            }
+          ];
+
+          sampleProducts.forEach(product => state.addProduct(product));
+        }
+
+        // Initialize branches
+        if (state.branches.length === 0) {
+          const sampleBranches = [
+            {
+              name: 'فرع الرياض الرئيسي',
+              location: 'شارع الملك فهد، الرياض',
+              manager: 'أحمد محمد',
+              phone: '+966501234567',
+              email: 'riyadh@aljoudia.com',
+              isActive: true
+            },
+            {
+              name: 'فرع جدة التجاري',
+              location: 'طريق الأمير محمد بن عبدالعزيز، جدة',
+              manager: 'فاطمة أحمد',
+              phone: '+966501234568',
+              email: 'jeddah@aljoudia.com',
+              isActive: true
+            },
+            {
+              name: 'فرع الدمام الشرقي',
+              location: 'شارع الملك عبدالعزيز، الدمام',
+              manager: 'محمد علي',
+              phone: '+966501234569',
+              email: 'dammam@aljoudia.com',
+              isActive: true
+            }
+          ];
+
+          sampleBranches.forEach(branch => state.addBranch(branch));
+        }
+
+        // Initialize chefs
+        if (state.chefs.length === 0) {
+          const departments = state.getDepartments();
+          
+          const sampleChefs = [
+            {
+              name: 'أحمد الشيف',
+              email: 'chef1@aljoudia.com',
+              phone: '+966501111111',
+              specialty: 'كيك وحلويات فاخرة',
+              experience: 8,
+              departmentId: departments.find(d => d.name.includes('كيك'))?.id,
+              status: 'active' as const,
+              workingHours: '8:00 - 16:00'
+            },
+            {
+              name: 'فاطمة الماهرة',
+              email: 'chef2@aljoudia.com',
+              phone: '+966501111112',
+              specialty: 'حلويات شرقية',
+              experience: 12,
+              departmentId: departments.find(d => d.name.includes('شرقية'))?.id,
+              status: 'active' as const,
+              workingHours: '9:00 - 17:00'
+            },
+            {
+              name: 'محمد الخباز',
+              email: 'chef3@aljoudia.com',
+              phone: '+966501111113',
+              specialty: 'معجنات وفطائر',
+              experience: 6,
+              departmentId: departments.find(d => d.name.includes('معجنات'))?.id,
+              status: 'active' as const,
+              workingHours: '6:00 - 14:00'
+            }
+          ];
+
+          sampleChefs.forEach(chef => state.addChef(chef));
+        }
+
+        // Initialize users
+        if (state.users.length === 0) {
+          const branches = state.getBranches();
+          const departments = state.getDepartments();
+          
+          const sampleUsers = [
+            {
+              name: 'مدير النظام',
+              email: 'admin@aljoudia.com',
+              password: 'admin123',
+              role: 'admin' as const,
+              isActive: true
+            },
+            {
+              name: 'المدير الفني',
+              email: 'technical@aljoudia.com',
+              password: 'tech123',
+              role: 'technical' as const,
+              isActive: true
+            },
+            {
+              name: 'مدير فرع الرياض',
+              email: 'riyadh-manager@aljoudia.com',
+              password: 'branch123',
+              role: 'branch' as const,
+              branchId: branches[0]?.id,
+              isActive: true
+            }
+          ];
+
+          sampleUsers.forEach(user => state.addUser(user));
+        }
+
+        console.log('تم تهيئة البيانات النموذجية بنجاح');
+      },
     }),
     {
       name: 'aljoudia-store',
@@ -573,3 +763,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
     }
   )
 );
+
+// Initialize data on store creation
+aljoudiaStore.getState().initializeData();
