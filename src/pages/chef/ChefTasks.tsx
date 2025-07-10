@@ -208,7 +208,7 @@ const ChefTasks = () => {
                     <Icon className={`w-8 h-8 text-${stat.color}-600`} />
                   </div>
                 </CardContent>
-              </div>
+              </Card>
             );
           })}
         </div>
