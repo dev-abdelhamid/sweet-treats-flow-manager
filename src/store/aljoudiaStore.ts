@@ -60,12 +60,11 @@ export interface Chef {
 export interface Product {
   id: string;
   name: string;
-  code: string;
+  category: string;
   price: number;
+  description: string;
   image?: string;
-  departmentId: string;
-  stock: number;
-  description?: string;
+  departmentId?: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -74,58 +73,51 @@ export interface Product {
 export interface Order {
   id: string;
   branchId: string;
-  products: Array<{
+  branchName: string;
+  products: {
     productId: string;
     productName: string;
     quantity: number;
     price: number;
-  }>;
+  }[];
   totalAmount: number;
-  status: 'pending' | 'approved' | 'in_production' | 'ready' | 'delivered' | 'cancelled';
-  priority: 'low' | 'medium' | 'high';
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  requestedDeliveryDate: string;
+  notes?: string;
   createdAt: string;
   updatedAt: string;
-  approvedAt?: string;
-  deliveredAt?: string;
 }
 
 export interface Task {
   id: string;
   orderId: string;
-  chefId: string;
-  departmentId: string;
+  chefId?: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
   priority: 'low' | 'medium' | 'high';
-  products: Array<{
-    productId: string;
-    productName: string;
-    quantity: number;
-  }>;
-  status: 'assigned' | 'in_progress' | 'completed' | 'reviewed';
-  assignedAt: string;
-  startedAt?: string;
-  completedAt?: string;
-  reviewedAt?: string;
+  dueDate: string;
   notes?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Return {
   id: string;
-  orderId: string;
   branchId: string;
   branchName: string;
-  products: Array<{
+  products: {
     productId: string;
     productName: string;
     quantity: number;
     reason: string;
-  }>;
-  totalAmount: number;
-  status: 'pending' | 'approved' | 'rejected' | 'processed' | 'completed';
+  }[];
   reason: string;
+  status: 'pending' | 'approved' | 'processed' | 'completed' | 'rejected';
   notes?: string;
   createdAt: string;
   updatedAt: string;
-  approvedAt?: string;
 }
 
 export interface Notification {
@@ -138,7 +130,8 @@ export interface Notification {
   createdAt: string;
 }
 
-interface AljoudiaState {
+export interface AljoudiaStore {
+  // State
   users: User[];
   branches: Branch[];
   departments: Department[];
@@ -148,81 +141,77 @@ interface AljoudiaState {
   tasks: Task[];
   returns: Return[];
   notifications: Notification[];
-}
+  currentUser: User | null;
+  isAuthenticated: boolean;
 
-interface AljoudiaActions {
-  // User methods
+  // Auth methods
+  login: (email: string, password: string) => User | null;
+  logout: () => void;
+  setCurrentUser: (user: User | null) => void;
+
+  // User CRUD
+  getUsers: () => User[];
   addUser: (userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateUser: (id: string, userData: Partial<User>) => void;
   deleteUser: (id: string) => void;
-  getUsers: () => User[];
-  getUserById: (id: string) => User | undefined;
 
-  // Branch methods
+  // Branch CRUD
+  getBranches: () => Branch[];
   addBranch: (branchData: Omit<Branch, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>) => void;
   updateBranch: (id: string, branchData: Partial<Branch>) => void;
   deleteBranch: (id: string) => void;
-  getBranches: () => Branch[];
-  getBranchById: (id: string) => Branch | undefined;
 
-  // Department methods
+  // Department CRUD
+  getDepartments: () => Department[];
   addDepartment: (departmentData: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateDepartment: (id: string, departmentData: Partial<Department>) => void;
   deleteDepartment: (id: string) => void;
-  getDepartments: () => Department[];
-  getDepartmentById: (id: string) => Department | undefined;
+  assignChefToDepartment: (chefId: string, departmentId: string) => void;
 
-  // Chef methods
+  // Chef CRUD
+  getChefs: () => Chef[];
   addChef: (chefData: Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>) => void;
   updateChef: (id: string, chefData: Partial<Chef>) => void;
   deleteChef: (id: string) => void;
-  getChefs: () => Chef[];
-  getChefById: (id: string) => Chef | undefined;
-  assignChefToDepartment: (chefId: string, departmentId: string) => void;
 
-  // Product methods
+  // Product CRUD
+  getProducts: () => Product[];
   addProduct: (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateProduct: (id: string, productData: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
-  getProducts: () => Product[];
-  getProductById: (id: string) => Product | undefined;
 
-  // Order methods
+  // Order CRUD
+  getOrders: () => Order[];
   addOrder: (orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateOrder: (id: string, orderData: Partial<Order>) => void;
   updateOrderStatus: (id: string, status: Order['status']) => void;
   deleteOrder: (id: string) => void;
-  getOrders: () => Order[];
-  getOrderById: (id: string) => Order | undefined;
 
-  // Task methods
-  addTask: (taskData: Omit<Task, 'id'>) => void;
-  updateTask: (id: string, taskData: Partial<Task>) => void;
-  updateTaskStatus: (id: string, status: Task['status'], notes?: string) => void;
-  deleteTask: (id: string) => void;
+  // Task CRUD
   getTasks: () => Task[];
-  getTaskById: (id: string) => Task | undefined;
+  addTask: (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateTask: (id: string, taskData: Partial<Task>) => void;
+  updateTaskStatus: (id: string, status: Task['status']) => void;
+  deleteTask: (id: string) => void;
 
-  // Return methods
+  // Return CRUD
+  getReturns: () => Return[];
   addReturn: (returnData: Omit<Return, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateReturn: (id: string, returnData: Partial<Return>) => void;
   updateReturnStatus: (id: string, status: Return['status']) => void;
   deleteReturn: (id: string) => void;
-  getReturns: () => Return[];
-  getReturnById: (id: string) => Return | undefined;
 
-  // Notification methods
+  // Notification CRUD
+  getNotifications: () => Notification[];
   addNotification: (notificationData: Omit<Notification, 'id' | 'createdAt'>) => void;
   markNotificationAsRead: (id: string) => void;
   deleteNotification: (id: string) => void;
-  getNotifications: () => Notification[];
-  getUnreadNotifications: () => Notification[];
 
-  // Initialize data
-  initializeData: () => void;
+  // Utility methods
+  initializeSampleData: () => void;
 }
 
-type AljoudiaStore = AljoudiaState & AljoudiaActions;
+const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
 
 export const aljoudiaStore = create<AljoudiaStore>()(
   persist(
@@ -237,532 +226,550 @@ export const aljoudiaStore = create<AljoudiaStore>()(
       tasks: [],
       returns: [],
       notifications: [],
+      currentUser: null,
+      isAuthenticated: false,
 
-      // User methods
+      // Auth methods
+      login: (email: string, password: string) => {
+        const user = get().users.find(u => u.email === email && u.password === password && u.isActive);
+        if (user) {
+          set({ currentUser: user, isAuthenticated: true });
+          return user;
+        }
+        return null;
+      },
+
+      logout: () => {
+        set({ currentUser: null, isAuthenticated: false });
+      },
+
+      setCurrentUser: (user: User | null) => {
+        set({ currentUser: user, isAuthenticated: !!user });
+      },
+
+      // User CRUD
+      getUsers: () => get().users,
+
       addUser: (userData) => {
-        const now = new Date().toISOString();
         const newUser: User = {
           ...userData,
-          id: `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: now,
-          updatedAt: now,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ users: [...state.users, newUser] }));
+        set(state => ({ users: [...state.users, newUser] }));
       },
 
       updateUser: (id, userData) => {
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === id ? { ...user, ...userData, updatedAt: new Date().toISOString() } : user
-          ),
+        set(state => ({
+          users: state.users.map(user =>
+            user.id === id
+              ? { ...user, ...userData, updatedAt: new Date().toISOString() }
+              : user
+          )
         }));
       },
 
       deleteUser: (id) => {
-        set((state) => ({ users: state.users.filter((user) => user.id !== id) }));
+        set(state => ({ users: state.users.filter(user => user.id !== id) }));
       },
 
-      getUsers: () => get().users,
+      // Branch CRUD
+      getBranches: () => get().branches,
 
-      getUserById: (id) => get().users.find((user) => user.id === id),
-
-      // Branch methods
       addBranch: (branchData) => {
-        const now = new Date().toISOString();
         const newBranch: Branch = {
           ...branchData,
-          id: `branch_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: generateId(),
           totalOrders: 0,
           totalReturns: 0,
-          createdAt: now,
-          updatedAt: now,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ branches: [...state.branches, newBranch] }));
+        set(state => ({ branches: [...state.branches, newBranch] }));
       },
 
       updateBranch: (id, branchData) => {
-        set((state) => ({
-          branches: state.branches.map((branch) =>
-            branch.id === id ? { ...branch, ...branchData, updatedAt: new Date().toISOString() } : branch
-          ),
+        set(state => ({
+          branches: state.branches.map(branch =>
+            branch.id === id
+              ? { ...branch, ...branchData, updatedAt: new Date().toISOString() }
+              : branch
+          )
         }));
       },
 
       deleteBranch: (id) => {
-        set((state) => ({ branches: state.branches.filter((branch) => branch.id !== id) }));
+        set(state => ({ branches: state.branches.filter(branch => branch.id !== id) }));
       },
 
-      getBranches: () => get().branches,
+      // Department CRUD
+      getDepartments: () => get().departments,
 
-      getBranchById: (id) => get().branches.find((branch) => branch.id === id),
-
-      // Department methods
       addDepartment: (departmentData) => {
-        const now = new Date().toISOString();
         const newDepartment: Department = {
           ...departmentData,
-          id: `dept_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: now,
-          updatedAt: now,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ departments: [...state.departments, newDepartment] }));
+        set(state => ({ departments: [...state.departments, newDepartment] }));
       },
 
       updateDepartment: (id, departmentData) => {
-        set((state) => ({
-          departments: state.departments.map((dept) =>
-            dept.id === id ? { ...dept, ...departmentData, updatedAt: new Date().toISOString() } : dept
-          ),
+        set(state => ({
+          departments: state.departments.map(dept =>
+            dept.id === id
+              ? { ...dept, ...departmentData, updatedAt: new Date().toISOString() }
+              : dept
+          )
         }));
       },
 
       deleteDepartment: (id) => {
-        set((state) => ({ departments: state.departments.filter((dept) => dept.id !== id) }));
+        set(state => ({ departments: state.departments.filter(dept => dept.id !== id) }));
       },
 
-      getDepartments: () => get().departments,
+      assignChefToDepartment: (chefId, departmentId) => {
+        // Update chef's department
+        set(state => ({
+          chefs: state.chefs.map(chef =>
+            chef.id === chefId
+              ? { ...chef, departmentId, updatedAt: new Date().toISOString() }
+              : chef
+          )
+        }));
 
-      getDepartmentById: (id) => get().departments.find((dept) => dept.id === id),
+        // Update department's chef
+        set(state => ({
+          departments: state.departments.map(dept =>
+            dept.id === departmentId
+              ? { 
+                  ...dept, 
+                  chefId,
+                  chefs: dept.chefs.includes(chefId) ? dept.chefs : [...dept.chefs, chefId],
+                  updatedAt: new Date().toISOString() 
+                }
+              : dept
+          )
+        }));
+      },
 
-      // Chef methods
+      // Chef CRUD
+      getChefs: () => get().chefs,
+
       addChef: (chefData) => {
-        const now = new Date().toISOString();
         const newChef: Chef = {
           ...chefData,
-          id: `chef_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: generateId(),
           completedOrders: 0,
-          avgRating: 0,
-          createdAt: now,
-          updatedAt: now,
+          avgRating: 5.0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ chefs: [...state.chefs, newChef] }));
+        set(state => ({ chefs: [...state.chefs, newChef] }));
       },
 
       updateChef: (id, chefData) => {
-        set((state) => ({
-          chefs: state.chefs.map((chef) =>
-            chef.id === id ? { ...chef, ...chefData, updatedAt: new Date().toISOString() } : chef
-          ),
+        set(state => ({
+          chefs: state.chefs.map(chef =>
+            chef.id === id
+              ? { ...chef, ...chefData, updatedAt: new Date().toISOString() }
+              : chef
+          )
         }));
       },
 
       deleteChef: (id) => {
-        set((state) => ({ chefs: state.chefs.filter((chef) => chef.id !== id) }));
+        set(state => ({ chefs: state.chefs.filter(chef => chef.id !== id) }));
       },
 
-      getChefs: () => get().chefs,
+      // Product CRUD
+      getProducts: () => get().products,
 
-      getChefById: (id) => get().chefs.find((chef) => chef.id === id),
-
-      assignChefToDepartment: (chefId, departmentId) => {
-        // Update chef's department
-        set((state) => ({
-          chefs: state.chefs.map((chef) =>
-            chef.id === chefId ? { ...chef, departmentId, updatedAt: new Date().toISOString() } : chef
-          ),
-        }));
-
-        // Update department's chef list
-        set((state) => ({
-          departments: state.departments.map((dept) =>
-            dept.id === departmentId
-              ? {
-                  ...dept,
-                  chefs: dept.chefs.includes(chefId) ? dept.chefs : [...dept.chefs, chefId],
-                  chefId: dept.chefId || chefId,
-                  updatedAt: new Date().toISOString(),
-                }
-              : dept
-          ),
-        }));
-      },
-
-      // Product methods
       addProduct: (productData) => {
-        const now = new Date().toISOString();
         const newProduct: Product = {
           ...productData,
-          id: `prod_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: now,
-          updatedAt: now,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ products: [...state.products, newProduct] }));
+        set(state => ({ products: [...state.products, newProduct] }));
       },
 
       updateProduct: (id, productData) => {
-        set((state) => ({
-          products: state.products.map((product) =>
-            product.id === id ? { ...product, ...productData, updatedAt: new Date().toISOString() } : product
-          ),
+        set(state => ({
+          products: state.products.map(product =>
+            product.id === id
+              ? { ...product, ...productData, updatedAt: new Date().toISOString() }
+              : product
+          )
         }));
       },
 
       deleteProduct: (id) => {
-        set((state) => ({ products: state.products.filter((product) => product.id !== id) }));
+        set(state => ({ products: state.products.filter(product => product.id !== id) }));
       },
 
-      getProducts: () => get().products,
+      // Order CRUD
+      getOrders: () => get().orders,
 
-      getProductById: (id) => get().products.find((product) => product.id === id),
-
-      // Order methods
       addOrder: (orderData) => {
-        const now = new Date().toISOString();
         const newOrder: Order = {
           ...orderData,
-          id: `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: now,
-          updatedAt: now,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ orders: [...state.orders, newOrder] }));
+        set(state => ({ orders: [...state.orders, newOrder] }));
       },
 
       updateOrder: (id, orderData) => {
-        set((state) => ({
-          orders: state.orders.map((order) =>
-            order.id === id ? { ...order, ...orderData, updatedAt: new Date().toISOString() } : order
-          ),
+        set(state => ({
+          orders: state.orders.map(order =>
+            order.id === id
+              ? { ...order, ...orderData, updatedAt: new Date().toISOString() }
+              : order
+          )
         }));
       },
 
       updateOrderStatus: (id, status) => {
-        const updateData: Partial<Order> = { 
-          status, 
-          updatedAt: new Date().toISOString() 
-        };
-        
-        if (status === 'approved') {
-          updateData.approvedAt = new Date().toISOString();
-        } else if (status === 'delivered') {
-          updateData.deliveredAt = new Date().toISOString();
-        }
-
-        set((state) => ({
-          orders: state.orders.map((order) =>
-            order.id === id ? { ...order, ...updateData } : order
-          ),
+        set(state => ({
+          orders: state.orders.map(order =>
+            order.id === id
+              ? { ...order, status, updatedAt: new Date().toISOString() }
+              : order
+          )
         }));
       },
 
       deleteOrder: (id) => {
-        set((state) => ({ orders: state.orders.filter((order) => order.id !== id) }));
+        set(state => ({ orders: state.orders.filter(order => order.id !== id) }));
       },
 
-      getOrders: () => get().orders,
+      // Task CRUD
+      getTasks: () => get().tasks,
 
-      getOrderById: (id) => get().orders.find((order) => order.id === id),
-
-      // Task methods
       addTask: (taskData) => {
         const newTask: Task = {
           ...taskData,
-          id: `task_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ tasks: [...state.tasks, newTask] }));
+        set(state => ({ tasks: [...state.tasks, newTask] }));
       },
 
       updateTask: (id, taskData) => {
-        set((state) => ({
-          tasks: state.tasks.map((task) =>
-            task.id === id ? { ...task, ...taskData } : task
-          ),
+        set(state => ({
+          tasks: state.tasks.map(task =>
+            task.id === id
+              ? { ...task, ...taskData, updatedAt: new Date().toISOString() }
+              : task
+          )
         }));
       },
 
-      updateTaskStatus: (id, status, notes) => {
-        const updateData: Partial<Task> = { status };
-        
-        if (notes) {
-          updateData.notes = notes;
-        }
-        
-        if (status === 'in_progress') {
-          updateData.startedAt = new Date().toISOString();
-        } else if (status === 'completed') {
-          updateData.completedAt = new Date().toISOString();
-        } else if (status === 'reviewed') {
-          updateData.reviewedAt = new Date().toISOString();
-        }
-
-        set((state) => ({
-          tasks: state.tasks.map((task) =>
-            task.id === id ? { ...task, ...updateData } : task
-          ),
+      updateTaskStatus: (id, status) => {
+        set(state => ({
+          tasks: state.tasks.map(task =>
+            task.id === id
+              ? { ...task, status, updatedAt: new Date().toISOString() }
+              : task
+          )
         }));
       },
 
       deleteTask: (id) => {
-        set((state) => ({ tasks: state.tasks.filter((task) => task.id !== id) }));
+        set(state => ({ tasks: state.tasks.filter(task => task.id !== id) }));
       },
 
-      getTasks: () => get().tasks,
+      // Return CRUD
+      getReturns: () => get().returns,
 
-      getTaskById: (id) => get().tasks.find((task) => task.id === id),
-
-      // Return methods
       addReturn: (returnData) => {
-        const now = new Date().toISOString();
         const newReturn: Return = {
           ...returnData,
-          id: `return_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          createdAt: now,
-          updatedAt: now,
+          id: generateId(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
-        set((state) => ({ returns: [...state.returns, newReturn] }));
+        set(state => ({ returns: [...state.returns, newReturn] }));
       },
 
       updateReturn: (id, returnData) => {
-        set((state) => ({
-          returns: state.returns.map((returnItem) =>
-            returnItem.id === id ? { ...returnItem, ...returnData, updatedAt: new Date().toISOString() } : returnItem
-          ),
+        set(state => ({
+          returns: state.returns.map(returnItem =>
+            returnItem.id === id
+              ? { ...returnItem, ...returnData, updatedAt: new Date().toISOString() }
+              : returnItem
+          )
         }));
       },
 
       updateReturnStatus: (id, status) => {
-        const updateData: Partial<Return> = { 
-          status, 
-          updatedAt: new Date().toISOString() 
-        };
-        
-        if (status === 'approved') {
-          updateData.approvedAt = new Date().toISOString();
-        }
-
-        set((state) => ({
-          returns: state.returns.map((returnItem) =>
-            returnItem.id === id ? { ...returnItem, ...updateData } : returnItem
-          ),
+        set(state => ({
+          returns: state.returns.map(returnItem =>
+            returnItem.id === id
+              ? { ...returnItem, status, updatedAt: new Date().toISOString() }
+              : returnItem
+          )
         }));
       },
 
       deleteReturn: (id) => {
-        set((state) => ({ returns: state.returns.filter((returnItem) => returnItem.id !== id) }));
+        set(state => ({ returns: state.returns.filter(returnItem => returnItem.id !== id) }));
       },
 
-      getReturns: () => get().returns,
+      // Notification CRUD
+      getNotifications: () => get().notifications,
 
-      getReturnById: (id) => get().returns.find((returnItem) => returnItem.id === id),
-
-      // Notification methods
       addNotification: (notificationData) => {
         const newNotification: Notification = {
           ...notificationData,
-          id: `notif_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: generateId(),
           createdAt: new Date().toISOString(),
         };
-        set((state) => ({ notifications: [...state.notifications, newNotification] }));
+        set(state => ({ notifications: [...state.notifications, newNotification] }));
       },
 
       markNotificationAsRead: (id) => {
-        set((state) => ({
-          notifications: state.notifications.map((notification) =>
-            notification.id === id ? { ...notification, isRead: true } : notification
-          ),
+        set(state => ({
+          notifications: state.notifications.map(notification =>
+            notification.id === id
+              ? { ...notification, isRead: true }
+              : notification
+          )
         }));
       },
 
       deleteNotification: (id) => {
-        set((state) => ({ notifications: state.notifications.filter((notification) => notification.id !== id) }));
+        set(state => ({ notifications: state.notifications.filter(notification => notification.id !== id) }));
       },
 
-      getNotifications: () => get().notifications,
-
-      getUnreadNotifications: () => get().notifications.filter((notification) => !notification.isRead),
-
       // Initialize sample data
-      initializeData: () => {
-        const state = get();
+      initializeSampleData: () => {
+        const now = new Date().toISOString();
         
-        // Initialize departments first
-        if (state.departments.length === 0) {
-          const sampleDepartments = [
-            {
-              name: 'قسم الكيك',
-              description: 'قسم متخصص في صنع الكيك والحلويات الفاخرة',
-              chefs: [],
-              status: 'active' as const
-            },
-            {
-              name: 'قسم المعجنات',
-              description: 'قسم متخصص في صنع المعجنات والفطائر',
-              chefs: [],
-              status: 'active' as const
-            },
-            {
-              name: 'قسم الحلويات الشرقية',
-              description: 'قسم متخصص في صنع الحلويات الشرقية التقليدية',
-              chefs: [],
-              status: 'active' as const
-            }
-          ];
+        // Sample users
+        const sampleUsers: User[] = [
+          {
+            id: 'user-1',
+            name: 'أحمد محمد',
+            email: 'admin@aljoudia.com',
+            password: '123456',
+            role: 'admin',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'user-2',
+            name: 'سارة علي',
+            email: 'technical@aljoudia.com',
+            password: '123456',
+            role: 'technical',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-          sampleDepartments.forEach(dept => state.addDepartment(dept));
-        }
+        // Sample branches
+        const sampleBranches: Branch[] = [
+          {
+            id: 'branch-1',
+            name: 'فرع الرياض الرئيسي',
+            location: 'الرياض - حي النخيل',
+            manager: 'خالد السعد',
+            phone: '0501234567',
+            email: 'riyadh@aljoudia.com',
+            isActive: true,
+            totalOrders: 150,
+            totalReturns: 5,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'branch-2',
+            name: 'فرع جدة',
+            location: 'جدة - حي الحمراء',
+            manager: 'فاطمة الحربي',
+            phone: '0507654321',
+            email: 'jeddah@aljoudia.com',
+            isActive: true,
+            totalOrders: 120,
+            totalReturns: 3,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-        // Initialize products
-        if (state.products.length === 0) {
-          const departments = state.getDepartments();
-          const cakeDept = departments.find(d => d.name.includes('كيك'));
-          const pastryDept = departments.find(d => d.name.includes('معجنات'));
-          const easternDept = departments.find(d => d.name.includes('شرقية'));
+        // Sample departments
+        const sampleDepartments: Department[] = [
+          {
+            id: 'dept-1',
+            name: 'قسم الكيك',
+            description: 'قسم متخصص في إنتاج جميع أنواع الكيك',
+            chefs: [],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'dept-2',
+            name: 'قسم الحلويات الشرقية',
+            description: 'قسم متخصص في الحلويات الشرقية التقليدية',
+            chefs: [],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-          const sampleProducts = [
-            {
-              name: 'كيك الشوكولاتة الفاخر',
-              code: 'CAKE-001',
-              price: 45,
-              departmentId: cakeDept?.id || '',
-              stock: 20,
-              description: 'كيك شوكولاتة فاخر بطبقات متعددة',
-              isActive: true
-            },
-            {
-              name: 'تارت الفراولة',
-              code: 'TART-001',
-              price: 35,
-              departmentId: cakeDept?.id || '',
-              stock: 15,
-              description: 'تارت مقرمش مع كريمة الفانيليا وفراولة طازجة',
-              isActive: true
-            },
-            {
-              name: 'كنافة نابلسية',
-              code: 'EAST-001',
-              price: 25,
-              departmentId: easternDept?.id || '',
-              stock: 30,
-              description: 'كنافة نابلسية أصلية بالجبن',
-              isActive: true
-            },
-            {
-              name: 'بقلاوة بالفستق',
-              code: 'EAST-002',
-              price: 40,
-              departmentId: easternDept?.id || '',
-              stock: 25,
-              description: 'بقلاوة فاخرة محشوة بالفستق الحلبي',
-              isActive: true
-            }
-          ];
+        // Sample chefs
+        const sampleChefs: Chef[] = [
+          {
+            id: 'chef-1',
+            name: 'محمد الأحمد',
+            email: 'chef1@aljoudia.com',
+            phone: '0501112233',
+            specialty: 'كيك الزفاف',
+            experience: 8,
+            departmentId: 'dept-1',
+            status: 'active',
+            workingHours: '08:00 - 16:00',
+            completedOrders: 45,
+            avgRating: 4.8,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'chef-2',
+            name: 'أمينة الزهراني',
+            email: 'chef2@aljoudia.com',
+            phone: '0509988776',
+            specialty: 'الحلويات الشرقية',
+            experience: 12,
+            departmentId: 'dept-2',
+            status: 'active',
+            workingHours: '07:00 - 15:00',
+            completedOrders: 67,
+            avgRating: 4.9,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-          sampleProducts.forEach(product => state.addProduct(product));
-        }
+        // Sample products
+        const sampleProducts: Product[] = [
+          {
+            id: 'product-1',
+            name: 'كيك الشوكولاتة الفاخر',
+            category: 'كيك',
+            price: 150,
+            description: 'كيك شوكولاتة بطبقات متعددة مع كريمة الزبدة',
+            departmentId: 'dept-1',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'product-2',
+            name: 'بقلاوة مشكلة',
+            category: 'حلويات شرقية',
+            price: 80,
+            description: 'تشكيلة متنوعة من البقلاوة بالمكسرات',
+            departmentId: 'dept-2',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-        // Initialize branches
-        if (state.branches.length === 0) {
-          const sampleBranches = [
-            {
-              name: 'فرع الرياض الرئيسي',
-              location: 'شارع الملك فهد، الرياض',
-              manager: 'أحمد محمد',
-              phone: '+966501234567',
-              email: 'riyadh@aljoudia.com',
-              isActive: true
-            },
-            {
-              name: 'فرع جدة التجاري',
-              location: 'طريق الأمير محمد بن عبدالعزيز، جدة',
-              manager: 'فاطمة أحمد',
-              phone: '+966501234568',
-              email: 'jeddah@aljoudia.com',
-              isActive: true
-            },
-            {
-              name: 'فرع الدمام الشرقي',
-              location: 'شارع الملك عبدالعزيز، الدمام',
-              manager: 'محمد علي',
-              phone: '+966501234569',
-              email: 'dammam@aljoudia.com',
-              isActive: true
-            }
-          ];
+        // Sample orders
+        const sampleOrders: Order[] = [
+          {
+            id: 'order-1',
+            branchId: 'branch-1',
+            branchName: 'فرع الرياض الرئيسي',
+            products: [
+              {
+                productId: 'product-1',
+                productName: 'كيك الشوكولاتة الفاخر',
+                quantity: 2,
+                price: 150,
+              },
+            ],
+            totalAmount: 300,
+            status: 'pending',
+            requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-          sampleBranches.forEach(branch => state.addBranch(branch));
-        }
+        // Sample tasks
+        const sampleTasks: Task[] = [
+          {
+            id: 'task-1',
+            orderId: 'order-1',
+            chefId: 'chef-1',
+            productId: 'product-1',
+            productName: 'كيك الشوكولاتة الفاخر',
+            quantity: 2,
+            status: 'pending',
+            priority: 'high',
+            dueDate: new Date(Date.now() + 86400000).toISOString(),
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-        // Initialize chefs
-        if (state.chefs.length === 0) {
-          const departments = state.getDepartments();
-          
-          const sampleChefs = [
-            {
-              name: 'أحمد الشيف',
-              email: 'chef1@aljoudia.com',
-              phone: '+966501111111',
-              specialty: 'كيك وحلويات فاخرة',
-              experience: 8,
-              departmentId: departments.find(d => d.name.includes('كيك'))?.id,
-              status: 'active' as const,
-              workingHours: '8:00 - 16:00'
-            },
-            {
-              name: 'فاطمة الماهرة',
-              email: 'chef2@aljoudia.com',
-              phone: '+966501111112',
-              specialty: 'حلويات شرقية',
-              experience: 12,
-              departmentId: departments.find(d => d.name.includes('شرقية'))?.id,
-              status: 'active' as const,
-              workingHours: '9:00 - 17:00'
-            },
-            {
-              name: 'محمد الخباز',
-              email: 'chef3@aljoudia.com',
-              phone: '+966501111113',
-              specialty: 'معجنات وفطائر',
-              experience: 6,
-              departmentId: departments.find(d => d.name.includes('معجنات'))?.id,
-              status: 'active' as const,
-              workingHours: '6:00 - 14:00'
-            }
-          ];
+        // Sample returns
+        const sampleReturns: Return[] = [
+          {
+            id: 'return-1',
+            branchId: 'branch-2',
+            branchName: 'فرع جدة',
+            products: [
+              {
+                productId: 'product-2',
+                productName: 'بقلاوة مشكلة',
+                quantity: 1,
+                reason: 'منتج تالف',
+              },
+            ],
+            reason: 'وصول المنتج في حالة تالفة',
+            status: 'pending',
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
 
-          sampleChefs.forEach(chef => state.addChef(chef));
-        }
-
-        // Initialize users
-        if (state.users.length === 0) {
-          const branches = state.getBranches();
-          const departments = state.getDepartments();
-          
-          const sampleUsers = [
-            {
-              name: 'مدير النظام',
-              email: 'admin@aljoudia.com',
-              password: 'admin123',
-              role: 'admin' as const,
-              isActive: true
-            },
-            {
-              name: 'المدير الفني',
-              email: 'technical@aljoudia.com',
-              password: 'tech123',
-              role: 'technical' as const,
-              isActive: true
-            },
-            {
-              name: 'مدير فرع الرياض',
-              email: 'riyadh-manager@aljoudia.com',
-              password: 'branch123',
-              role: 'branch' as const,
-              branchId: branches[0]?.id,
-              isActive: true
-            }
-          ];
-
-          sampleUsers.forEach(user => state.addUser(user));
-        }
+        set({
+          users: sampleUsers,
+          branches: sampleBranches,
+          departments: sampleDepartments,
+          chefs: sampleChefs,
+          products: sampleProducts,
+          orders: sampleOrders,
+          tasks: sampleTasks,
+          returns: sampleReturns,
+          notifications: [],
+        });
 
         console.log('تم تهيئة البيانات النموذجية بنجاح');
       },
     }),
     {
       name: 'aljoudia-store',
-      version: 1,
+      onRehydrateStorage: () => (state) => {
+        if (state && state.users.length === 0) {
+          state.initializeSampleData();
+        }
+      },
     }
   )
 );
-
-// Initialize data on store creation
-aljoudiaStore.getState().initializeData();
