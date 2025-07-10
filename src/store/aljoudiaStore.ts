@@ -94,6 +94,7 @@ export interface Task {
   orderId: string;
   chefId: string;
   departmentId: string;
+  priority: 'low' | 'medium' | 'high';
   products: Array<{
     productId: string;
     productName: string;
