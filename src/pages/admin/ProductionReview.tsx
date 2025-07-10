@@ -14,7 +14,7 @@ import {
   ChefHat,
   AlertTriangle
 } from 'lucide-react';
-import { aljoudiaStore, type Task, type Order } from '@/store/aljoudiaStore';
+import { useAljoudiaStore, type Task, type Order } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
 
 const ProductionReview = () => {
@@ -24,23 +24,25 @@ const ProductionReview = () => {
   const [reviewNotes, setReviewNotes] = useState('');
   const { toast } = useToast();
 
+  const { getTasks, getOrders, updateTaskStatus, updateOrderStatus } = useAljoudiaStore();
+
   useEffect(() => {
     loadData();
   }, []);
 
   const loadData = () => {
-    const allTasks = aljoudiaStore.getTasks();
+    const allTasks = getTasks();
     const completedTasks = allTasks.filter(task => task.status === 'completed');
     setTasks(completedTasks);
     
-    const allOrders = aljoudiaStore.getOrders();
+    const allOrders = getOrders();
     setOrders(allOrders);
   };
 
   const handleApproveTask = (task: Task) => {
     try {
       // Mark task as reviewed
-      aljoudiaStore.updateTaskStatus(task.id, 'reviewed', reviewNotes);
+      updateTaskStatus(task.id, 'reviewed', reviewNotes);
       
       // Check if all tasks for this order are completed and reviewed
       const orderTasks = tasks.filter(t => t.orderId === task.orderId);
@@ -50,7 +52,7 @@ const ProductionReview = () => {
       
       if (allTasksReviewed) {
         // Update order status to ready for delivery
-        aljoudiaStore.updateOrderStatus(task.orderId, 'ready');
+        updateOrderStatus(task.orderId, 'ready');
         
         toast({
           title: "تم اعتماد الإنتاج",
@@ -79,7 +81,7 @@ const ProductionReview = () => {
   const handleRejectTask = (task: Task) => {
     try {
       // Update task back to assigned status with rejection notes
-      aljoudiaStore.updateTaskStatus(task.id, 'assigned', `مرفوض: ${reviewNotes}`);
+      updateTaskStatus(task.id, 'assigned', `مرفوض: ${reviewNotes}`);
       
       toast({
         title: "تم رفض المهمة",
@@ -131,9 +133,9 @@ const ProductionReview = () => {
                 <div>
                   <p className="text-sm text-gray-600">معتمدة اليوم</p>
                   <p className="text-2xl font-bold text-green-600">
-                    {aljoudiaStore.getTasks().filter(t => 
+                    {getTasks().filter(t => 
                       t.status === 'reviewed' && 
-                      new Date(t.reviewedAt || '').toDateString() === new Date().toDateString()
+                      t.reviewedAt && new Date(t.reviewedAt).toDateString() === new Date().toDateString()
                     ).length}
                   </p>
                 </div>
@@ -172,7 +174,7 @@ const ProductionReview = () => {
                       </CardTitle>
                       <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
                         <span>طلب: {task.orderId}</span>
-                        <span>القسم: {task.departmentId}</span>
+                        {task.departmentId && <span>القسم: {task.departmentId}</span>}
                         <span className="flex items-center gap-1">
                           <ChefHat className="w-4 h-4" />
                           شيف: {task.chefId}
@@ -184,7 +186,7 @@ const ProductionReview = () => {
                         <Clock className="w-3 h-3 mr-1" />
                         في انتظار المراجعة
                       </Badge>
-                      {orderDetails && (
+                      {orderDetails && orderDetails.priority && (
                         <Badge 
                           variant={orderDetails.priority === 'high' ? 'destructive' : 'secondary'}
                         >
@@ -201,23 +203,32 @@ const ProductionReview = () => {
                   <div>
                     <h4 className="font-medium mb-2">المنتجات المنجزة:</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {task.products.map((product, index) => (
+                      {task.products ? task.products.map((product, index) => (
                         <div key={index} className="flex justify-between items-center p-3 bg-green-50 rounded">
                           <span className="font-medium">{product.productName}</span>
                           <span className="text-sm text-green-700">
                             الكمية: {product.quantity}
                           </span>
                         </div>
-                      ))}
+                      )) : (
+                        <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                          <span className="font-medium">{task.productName}</span>
+                          <span className="text-sm text-green-700">
+                            الكمية: {task.quantity}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Timing Info */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
-                      <span>تم التكليف: {formatDate(task.assignedAt)}</span>
-                    </div>
+                    {task.assignedAt && (
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        <span>تم التكليف: {formatDate(task.assignedAt)}</span>
+                      </div>
+                    )}
                     {task.startedAt && (
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />

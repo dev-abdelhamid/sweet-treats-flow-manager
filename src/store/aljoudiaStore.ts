@@ -81,7 +81,8 @@ export interface Order {
     price: number;
   }[];
   totalAmount: number;
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready';
+  priority?: 'low' | 'medium' | 'high';
   requestedDeliveryDate: string;
   notes?: string;
   createdAt: string;
@@ -92,13 +93,22 @@ export interface Task {
   id: string;
   orderId: string;
   chefId?: string;
+  departmentId?: string;
   productId: string;
   productName: string;
   quantity: number;
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  products?: {
+    productName: string;
+    quantity: number;
+  }[];
+  status: 'pending' | 'assigned' | 'in_progress' | 'completed' | 'cancelled' | 'reviewed';
   priority: 'low' | 'medium' | 'high';
   dueDate: string;
   notes?: string;
+  assignedAt?: string;
+  startedAt?: string;
+  completedAt?: string;
+  reviewedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -191,7 +201,7 @@ export interface AljoudiaStore {
   getTasks: () => Task[];
   addTask: (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateTask: (id: string, taskData: Partial<Task>) => void;
-  updateTaskStatus: (id: string, status: Task['status']) => void;
+  updateTaskStatus: (id: string, status: Task['status'], notes?: string) => void;
   deleteTask: (id: string) => void;
 
   // Return CRUD
@@ -471,12 +481,29 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         }));
       },
 
-      updateTaskStatus: (id, status) => {
+      updateTaskStatus: (id, status, notes) => {
+        const updateData: Partial<Task> = { 
+          status, 
+          updatedAt: new Date().toISOString()
+        };
+        
+        if (notes) {
+          updateData.notes = notes;
+        }
+        
+        if (status === 'reviewed') {
+          updateData.reviewedAt = new Date().toISOString();
+        } else if (status === 'in_progress') {
+          updateData.startedAt = new Date().toISOString();
+        } else if (status === 'completed') {
+          updateData.completedAt = new Date().toISOString();
+        } else if (status === 'assigned') {
+          updateData.assignedAt = new Date().toISOString();
+        }
+        
         set(state => ({
           tasks: state.tasks.map(task =>
-            task.id === id
-              ? { ...task, status, updatedAt: new Date().toISOString() }
-              : task
+            task.id === id ? { ...task, ...updateData } : task
           )
         }));
       },
@@ -704,6 +731,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             ],
             totalAmount: 300,
             status: 'pending',
+            priority: 'high',
             requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
             createdAt: now,
             updatedAt: now,
@@ -716,12 +744,22 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'task-1',
             orderId: 'order-1',
             chefId: 'chef-1',
+            departmentId: 'dept-1',
             productId: 'product-1',
             productName: 'كيك الشوكولاتة الفاخر',
             quantity: 2,
-            status: 'pending',
+            products: [
+              {
+                productName: 'كيك الشوكولاتة الفاخر',
+                quantity: 2,
+              },
+            ],
+            status: 'completed',
             priority: 'high',
             dueDate: new Date(Date.now() + 86400000).toISOString(),
+            assignedAt: now,
+            startedAt: new Date(Date.now() - 3600000).toISOString(),
+            completedAt: new Date().toISOString(),
             createdAt: now,
             updatedAt: now,
           },
