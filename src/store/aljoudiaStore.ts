@@ -213,7 +213,7 @@ export interface AljoudiaStore {
 
 const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
 
-export const aljoudiaStore = create<AljoudiaStore>()(
+export const useAljoudiaStore = create<AljoudiaStore>()(
   persist(
     (set, get) => ({
       // Initial state
@@ -773,3 +773,6 @@ export const aljoudiaStore = create<AljoudiaStore>()(
     }
   )
 );
+
+// Export the store directly for compatibility
+export const aljoudiaStore = useAljoudiaStore.getState();
