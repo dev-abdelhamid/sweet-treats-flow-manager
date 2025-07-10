@@ -111,6 +111,7 @@ export interface Return {
   id: string;
   orderId: string;
   branchId: string;
+  branchName: string;
   products: Array<{
     productId: string;
     productName: string;
@@ -118,8 +119,9 @@ export interface Return {
     reason: string;
   }>;
   totalAmount: number;
-  status: 'pending' | 'approved' | 'rejected' | 'processed';
+  status: 'pending' | 'approved' | 'rejected' | 'processed' | 'completed';
   reason: string;
+  notes?: string;
   createdAt: string;
   updatedAt: string;
   approvedAt?: string;
@@ -135,8 +137,7 @@ export interface Notification {
   createdAt: string;
 }
 
-interface AljoudiaStore {
-  // State
+interface AljoudiaState {
   users: User[];
   branches: Branch[];
   departments: Department[];
@@ -146,7 +147,9 @@ interface AljoudiaStore {
   tasks: Task[];
   returns: Return[];
   notifications: Notification[];
+}
 
+interface AljoudiaActions {
   // User methods
   addUser: (userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateUser: (id: string, userData: Partial<User>) => void;
@@ -214,6 +217,8 @@ interface AljoudiaStore {
   getNotifications: () => Notification[];
   getUnreadNotifications: () => Notification[];
 }
+
+type AljoudiaStore = AljoudiaState & AljoudiaActions;
 
 export const aljoudiaStore = create<AljoudiaStore>()(
   persist(
