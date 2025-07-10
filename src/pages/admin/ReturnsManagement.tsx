@@ -6,73 +6,71 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { 
   RotateCcw, 
   Search, 
-  Filter, 
   Eye, 
   CheckCircle, 
-  XCircle, 
-  Clock,
-  TrendingDown,
+  XCircle,
   AlertTriangle,
-  Package
+  Package,
+  TrendingDown,
+  FileText,
+  Building2,
+  Calendar
 } from 'lucide-react';
 import { aljoudiaStore, type Return } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
 
 const ReturnsManagement = () => {
   const [returns, setReturns] = useState<Return[]>([]);
-  const [branches, setBranches] = useState<any[]>([]);
-  const [selectedReturn, setSelectedReturn] = useState<Return | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [approvalNotes, setApprovalNotes] = useState('');
+  const [branchFilter, setBranchFilter] = useState('all');
+  const [selectedReturn, setSelectedReturn] = useState<Return | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [reviewNotes, setReviewNotes] = useState('');
   const { toast } = useToast();
 
+  const branches = aljoudiaStore.getBranches();
+  const products = aljoudiaStore.getProducts();
+
   useEffect(() => {
-    loadData();
+    loadReturns();
   }, []);
 
-  const loadData = () => {
+  const loadReturns = () => {
     setReturns(aljoudiaStore.getReturns());
-    setBranches(aljoudiaStore.getBranches());
   };
 
   const handleApproveReturn = (returnId: string) => {
     try {
-      aljoudiaStore.updateReturnStatus(returnId, 'approved');
-      if (approvalNotes) {
-        aljoudiaStore.updateReturn(returnId, { notes: approvalNotes });
-      }
-      
-      // Add notification
       const returnItem = returns.find(r => r.id === returnId);
-      if (returnItem) {
-        aljoudiaStore.addNotification({
-          userId: 'branch-' + returnItem.branchId,
-          title: 'تم اعتماد المرتجع',
-          message: `تم اعتماد طلب المرتجع ${returnId}`,
-          type: 'success',
-          isRead: false,
-        });
-      }
+      if (!returnItem) return;
 
-      loadData();
-      setIsDialogOpen(false);
-      setApprovalNotes('');
-      toast({
-        title: "تم الاعتماد بنجاح",
-        description: "تم اعتماد طلب المرتجع بنجاح"
+      aljoudiaStore.updateReturnStatus(returnId, 'approved');
+      aljoudiaStore.addNotification({
+        userId: returnItem.branchId,
+        title: 'تم اعتماد طلب الإرجاع',
+        message: `تم اعتماد طلب الإرجاع ${returnItem.id}`,
+        type: 'success',
+        isRead: false
       });
+
+      toast({
+        title: "تم اعتماد طلب الإرجاع",
+        description: "تم إشعار الفرع بالاعتماد"
+      });
+
+      loadReturns();
     } catch (error) {
       toast({
         title: "خطأ",
-        description: "حدث خطأ أثناء اعتماد المرتجع",
+        description: "حدث خطأ أثناء اعتماد طلب الإرجاع",
         variant: "destructive"
       });
     }
@@ -80,165 +78,148 @@ const ReturnsManagement = () => {
 
   const handleRejectReturn = (returnId: string) => {
     try {
-      aljoudiaStore.updateReturnStatus(returnId, 'rejected');
-      if (approvalNotes) {
-        aljoudiaStore.updateReturn(returnId, { notes: approvalNotes });
-      }
-
-      // Add notification
       const returnItem = returns.find(r => r.id === returnId);
-      if (returnItem) {
-        aljoudiaStore.addNotification({
-          userId: 'branch-' + returnItem.branchId,
-          title: 'تم رفض المرتجع',
-          message: `تم رفض طلب المرتجع ${returnId}`,
-          type: 'error',
-          isRead: false,
-        });
-      }
+      if (!returnItem) return;
 
-      loadData();
-      setIsDialogOpen(false);
-      setApprovalNotes('');
-      toast({
-        title: "تم الرفض",
-        description: "تم رفض طلب المرتجع"
+      aljoudiaStore.updateReturnStatus(returnId, 'rejected');
+      aljoudiaStore.addNotification({
+        userId: returnItem.branchId,
+        title: 'تم رفض طلب الإرجاع',
+        message: `تم رفض طلب الإرجاع ${returnItem.id}`,
+        type: 'error',
+        isRead: false
       });
+
+      toast({
+        title: "تم رفض طلب الإرجاع",
+        description: "تم إشعار الفرع بالرفض"
+      });
+
+      loadReturns();
     } catch (error) {
       toast({
         title: "خطأ",
-        description: "حدث خطأ أثناء رفض المرتجع",
+        description: "حدث خطأ أثناء رفض طلب الإرجاع",
         variant: "destructive"
       });
     }
   };
 
-  const handleProcessReturn = (returnId: string) => {
-    try {
-      aljoudiaStore.updateReturnStatus(returnId, 'processed');
-      loadData();
-      toast({
-        title: "تم المعالجة",
-        description: "تم معالجة المرتجع بنجاح"
-      });
-    } catch (error) {
-      toast({
-        title: "خطأ",
-        description: "حدث خطأ أثناء معالجة المرتجع",
-        variant: "destructive"
-      });
-    }
+  const handleViewDetails = (returnItem: Return) => {
+    setSelectedReturn(returnItem);
+    setIsDialogOpen(true);
   };
 
   const getStatusBadge = (status: string) => {
     const statusMap = {
       pending: { label: 'في الانتظار', className: 'bg-yellow-100 text-yellow-800' },
-      approved: { label: 'معتمد', className: 'bg-blue-100 text-blue-800' },
-      processed: { label: 'قيد المعالجة', className: 'bg-purple-100 text-purple-800' },
-      completed: { label: 'مكتمل', className: 'bg-green-100 text-green-800' },
-      rejected: { label: 'مرفوض', className: 'bg-red-100 text-red-800' }
+      approved: { label: 'معتمد', className: 'bg-green-100 text-green-800' },
+      rejected: { label: 'مرفوض', className: 'bg-red-100 text-red-800' },
+      processing: { label: 'قيد المعالجة', className: 'bg-blue-100 text-blue-800' }
     };
     return statusMap[status as keyof typeof statusMap] || statusMap.pending;
   };
 
+  const getReasonBadge = (reason: string) => {
+    const reasonMap = {
+      quality: 'مشكلة في الجودة',
+      damaged: 'تلف أثناء النقل',
+      wrong_item: 'منتج خاطئ',
+      expired: 'انتهاء الصلاحية',
+      customer_complaint: 'شكوى العميل',
+      other: 'أسباب أخرى'
+    };
+    return reasonMap[reason as keyof typeof reasonMap] || reason;
+  };
+
   const filteredReturns = returns.filter(returnItem => {
+    const branch = branches.find(b => b.id === returnItem.branchId);
+    const product = products.find(p => p.id === returnItem.productId);
+    
     const matchesSearch = 
       returnItem.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      returnItem.branchName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      returnItem.reason.toLowerCase().includes(searchTerm.toLowerCase());
+      branch?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product?.name.toLowerCase().includes(searchTerm.toLowerCase());
+    
     const matchesStatus = statusFilter === 'all' || returnItem.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesBranch = branchFilter === 'all' || returnItem.branchId === branchFilter;
+    
+    return matchesSearch && matchesStatus && matchesBranch;
   });
 
   const getReturnsByStatus = (status: string) => {
-    return returns.filter(returnItem => returnItem.status === status);
+    return returns.filter(r => r.status === status);
   };
 
-  const getReturnsStats = () => {
-    const totalReturns = returns.length;
-    const pendingReturns = returns.filter(r => r.status === 'pending').length;
-    const approvedReturns = returns.filter(r => r.status === 'approved').length;
-    const processedReturns = returns.filter(r => r.status === 'processed').length;
-    const completedReturns = returns.filter(r => r.status === 'completed').length;
-    
-    return { totalReturns, pendingReturns, approvedReturns, processedReturns, completedReturns };
+  const getTotalValue = (status?: string) => {
+    const targetReturns = status ? getReturnsByStatus(status) : returns;
+    return targetReturns.reduce((sum, r) => {
+      const product = products.find(p => p.id === r.productId);
+      return sum + (product ? product.price * r.quantity : 0);
+    }, 0);
   };
 
-  const stats = getReturnsStats();
+  const stats = [
+    {
+      title: 'إجمالي المرتجعات',
+      value: returns.length,
+      subValue: `${getTotalValue()} ر.س`,
+      icon: RotateCcw,
+      color: 'blue'
+    },
+    {
+      title: 'في الانتظار',
+      value: getReturnsByStatus('pending').length,
+      subValue: `${getTotalValue('pending')} ر.س`,
+      icon: AlertTriangle,
+      color: 'yellow'
+    },
+    {
+      title: 'معتمدة',
+      value: getReturnsByStatus('approved').length,
+      subValue: `${getTotalValue('approved')} ر.س`,
+      icon: CheckCircle,
+      color: 'green'
+    },
+    {
+      title: 'مرفوضة',
+      value: getReturnsByStatus('rejected').length,
+      subValue: `${getTotalValue('rejected')} ر.س`,
+      icon: XCircle,
+      color: 'red'
+    }
+  ];
 
   return (
-    <DashboardLayout title="إدارة المرتجعات" subtitle="متابعة ومعالجة طلبات المرتجعات من الفروع">
-      <div className="space-y-6">
-        {/* الإحصائيات السريعة */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">إجمالي المرتجعات</p>
-                  <p className="text-2xl font-bold text-emerald-600">{stats.totalReturns}</p>
-                </div>
-                <RotateCcw className="w-8 h-8 text-emerald-600" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">في الانتظار</p>
-                  <p className="text-2xl font-bold text-yellow-600">{stats.pendingReturns}</p>
-                </div>
-                <Clock className="w-8 h-8 text-yellow-600" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">معتمدة</p>
-                  <p className="text-2xl font-bold text-blue-600">{stats.approvedReturns}</p>
-                </div>
-                <CheckCircle className="w-8 h-8 text-blue-600" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">قيد المعالجة</p>
-                  <p className="text-2xl font-bold text-purple-600">{stats.processedReturns}</p>
-                </div>
-                <Package className="w-8 h-8 text-purple-600" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">مكتملة</p>
-                  <p className="text-2xl font-bold text-green-600">{stats.completedReturns}</p>
-                </div>
-                <TrendingDown className="w-8 h-8 text-green-600" />
-              </div>
-            </CardContent>
-          </Card>
+    <DashboardLayout title="إدارة المرتجعات" subtitle="متابعة ومعالجة طلبات الإرجاع من الفروع">
+      <div className="space-y-6" dir="rtl">
+        {/* الإحصائيات */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={index}>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">{stat.title}</p>
+                      <p className={`text-2xl font-bold text-${stat.color}-600`}>{stat.value}</p>
+                      <p className="text-xs text-gray-500">{stat.subValue}</p>
+                    </div>
+                    <Icon className={`w-8 h-8 text-${stat.color}-600`} />
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="all">جميع المرتجعات</TabsTrigger>
             <TabsTrigger value="pending">في الانتظار</TabsTrigger>
+            <TabsTrigger value="processing">قيد المعالجة</TabsTrigger>
             <TabsTrigger value="approved">معتمدة</TabsTrigger>
-            <TabsTrigger value="processed">قيد المعالجة</TabsTrigger>
-            <TabsTrigger value="completed">مكتملة</TabsTrigger>
             <TabsTrigger value="rejected">مرفوضة</TabsTrigger>
           </TabsList>
 
@@ -248,29 +229,41 @@ const ReturnsManagement = () => {
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
                   <div className="flex-1">
                     <div className="relative">
-                      <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <Input
                         placeholder="البحث في المرتجعات..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pr-10"
+                        className="pl-10"
                       />
                     </div>
                   </div>
                   
                   <div className="flex gap-2">
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    >
-                      <option value="all">جميع الحالات</option>
-                      <option value="pending">في الانتظار</option>
-                      <option value="approved">معتمد</option>
-                      <option value="processed">قيد المعالجة</option>
-                      <option value="completed">مكتمل</option>
-                      <option value="rejected">مرفوض</option>
-                    </select>
+                    <Select value={branchFilter} onValueChange={setBranchFilter}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue placeholder="جميع الفروع" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">جميع الفروع</SelectItem>
+                        {branches.map(branch => (
+                          <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue placeholder="جميع الحالات" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">جميع الحالات</SelectItem>
+                        <SelectItem value="pending">في الانتظار</SelectItem>
+                        <SelectItem value="processing">قيد المعالجة</SelectItem>
+                        <SelectItem value="approved">معتمد</SelectItem>
+                        <SelectItem value="rejected">مرفوض</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </CardHeader>
@@ -281,147 +274,72 @@ const ReturnsManagement = () => {
                     <TableRow>
                       <TableHead className="text-right">رقم المرتجع</TableHead>
                       <TableHead className="text-right">الفرع</TableHead>
-                      <TableHead className="text-right">المنتجات</TableHead>
+                      <TableHead className="text-right">المنتج</TableHead>
+                      <TableHead className="text-right">الكمية</TableHead>
                       <TableHead className="text-right">السبب</TableHead>
+                      <TableHead className="text-right">التاريخ</TableHead>
                       <TableHead className="text-right">الحالة</TableHead>
-                      <TableHead className="text-right">تاريخ الطلب</TableHead>
                       <TableHead className="text-center">الإجراءات</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredReturns.map((returnItem) => (
-                      <TableRow key={returnItem.id}>
-                        <TableCell className="font-medium">{returnItem.id}</TableCell>
-                        <TableCell>{returnItem.branchName}</TableCell>
-                        <TableCell>
-                          <div className="max-w-xs">
-                            {returnItem.products.map((product, index) => (
-                              <div key={index} className="text-sm">
-                                {product.productName} (الكمية: {product.quantity})
-                              </div>
-                            ))}
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate">{returnItem.reason}</TableCell>
-                        <TableCell>
-                          <Badge className={getStatusBadge(returnItem.status).className}>
-                            {getStatusBadge(returnItem.status).label}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-gray-500">
-                          {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2 justify-center">
-                            <Dialog open={isDialogOpen && selectedReturn?.id === returnItem.id} 
-                                    onOpenChange={(open) => {
-                                      setIsDialogOpen(open);
-                                      if (open) setSelectedReturn(returnItem);
-                                    }}>
-                              <DialogTrigger asChild>
-                                <Button variant="outline" size="sm">
-                                  <Eye className="w-4 h-4" />
-                                </Button>
-                              </DialogTrigger>
-                              <DialogContent className="max-w-2xl">
-                                <DialogHeader>
-                                  <DialogTitle>تفاصيل المرتجع {returnItem.id}</DialogTitle>
-                                </DialogHeader>
-                                
-                                <div className="space-y-4">
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-700">الفرع</label>
-                                      <p className="text-sm text-gray-900">{returnItem.branchName}</p>
-                                    </div>
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-700">تاريخ الطلب</label>
-                                      <p className="text-sm text-gray-900">
-                                        {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  <div>
-                                    <label className="text-sm font-medium text-gray-700">المنتجات المرتجعة</label>
-                                    <div className="mt-2 space-y-2">
-                                      {returnItem.products.map((product, index) => (
-                                        <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                          <span>{product.productName}</span>
-                                          <div className="text-sm text-gray-600">
-                                            <span>الكمية: {product.quantity}</span>
-                                            <span className="mx-2">|</span>
-                                            <span>السبب: {product.reason}</span>
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  <div>
-                                    <label className="text-sm font-medium text-gray-700">سبب الإرجاع</label>
-                                    <p className="text-sm text-gray-900 mt-1">{returnItem.reason}</p>
-                                  </div>
-
-                                  {returnItem.notes && (
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-700">ملاحظات</label>
-                                      <p className="text-sm text-gray-900 mt-1">{returnItem.notes}</p>
-                                    </div>
-                                  )}
-
-                                  {returnItem.status === 'pending' && (
-                                    <div>
-                                      <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        ملاحظات الاعتماد/الرفض
-                                      </label>
-                                      <Textarea
-                                        value={approvalNotes}
-                                        onChange={(e) => setApprovalNotes(e.target.value)}
-                                        placeholder="أضف ملاحظات (اختياري)"
-                                        rows={3}
-                                      />
-                                    </div>
-                                  )}
-
-                                  <div className="flex gap-2 pt-4 border-t">
-                                    {returnItem.status === 'pending' && (
-                                      <>
-                                        <Button
-                                          onClick={() => handleApproveReturn(returnItem.id)}
-                                          className="bg-green-600 hover:bg-green-700 flex-1"
-                                        >
-                                          <CheckCircle className="w-4 h-4 ml-2" />
-                                          اعتماد المرتجع
-                                        </Button>
-                                        <Button
-                                          onClick={() => handleRejectReturn(returnItem.id)}
-                                          variant="destructive"
-                                          className="flex-1"
-                                        >
-                                          <XCircle className="w-4 h-4 ml-2" />
-                                          رفض المرتجع
-                                        </Button>
-                                      </>
-                                    )}
-                                    
-                                    {returnItem.status === 'approved' && (
-                                      <Button
-                                        onClick={() => handleProcessReturn(returnItem.id)}
-                                        className="bg-purple-600 hover:bg-purple-700 flex-1"
-                                      >
-                                        <Package className="w-4 h-4 ml-2" />
-                                        بدء المعالجة
-                                      </Button>
-                                    )}
-                                  </div>
-                                </div>
-                              </DialogContent>
-                            </Dialog>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {filteredReturns.map((returnItem) => {
+                      const branch = branches.find(b => b.id === returnItem.branchId);
+                      const product = products.find(p => p.id === returnItem.productId);
+                      
+                      return (
+                        <TableRow key={returnItem.id}>
+                          <TableCell className="font-medium">{returnItem.id}</TableCell>
+                          <TableCell>{branch?.name}</TableCell>
+                          <TableCell>{product?.name}</TableCell>
+                          <TableCell>{returnItem.quantity}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">
+                              {getReasonBadge(returnItem.reason)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusBadge(returnItem.status).className}>
+                              {getStatusBadge(returnItem.status).label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex justify-center gap-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleViewDetails(returnItem)}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                              
+                              {returnItem.status === 'pending' && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    className="bg-green-600 hover:bg-green-700"
+                                    onClick={() => handleApproveReturn(returnItem.id)}
+                                  >
+                                    <CheckCircle className="w-4 h-4" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-red-600 hover:text-red-700"
+                                    onClick={() => handleRejectReturn(returnItem.id)}
+                                  >
+                                    <XCircle className="w-4 h-4" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
 
@@ -429,7 +347,7 @@ const ReturnsManagement = () => {
                   <div className="text-center py-12">
                     <RotateCcw className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد مرتجعات</h3>
-                    <p className="text-gray-600">لم يتم العثور على مرتجعات تطابق البحث المحدد</p>
+                    <p className="text-gray-600">لم يتم العثور على مرتجعات تطابق البحث الحالي</p>
                   </div>
                 )}
               </CardContent>
@@ -437,7 +355,7 @@ const ReturnsManagement = () => {
           </TabsContent>
 
           {/* باقي التبويبات */}
-          {['pending', 'approved', 'processed', 'completed', 'rejected'].map(status => (
+          {['pending', 'processing', 'approved', 'rejected'].map(status => (
             <TabsContent key={status} value={status} className="space-y-4">
               <Card>
                 <CardContent className="p-6">
@@ -446,39 +364,47 @@ const ReturnsManagement = () => {
                       <TableRow>
                         <TableHead className="text-right">رقم المرتجع</TableHead>
                         <TableHead className="text-right">الفرع</TableHead>
-                        <TableHead className="text-right">المنتجات</TableHead>
+                        <TableHead className="text-right">المنتج</TableHead>
+                        <TableHead className="text-right">الكمية</TableHead>
                         <TableHead className="text-right">السبب</TableHead>
-                        <TableHead className="text-right">تاريخ الطلب</TableHead>
+                        <TableHead className="text-right">التاريخ</TableHead>
                         <TableHead className="text-center">الإجراءات</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {getReturnsByStatus(status).map((returnItem) => (
-                        <TableRow key={returnItem.id}>
-                          <TableCell className="font-medium">{returnItem.id}</TableCell>
-                          <TableCell>{returnItem.branchName}</TableCell>
-                          <TableCell>
-                            <div className="max-w-xs">
-                              {returnItem.products.map((product, index) => (
-                                <div key={index} className="text-sm">
-                                  {product.productName} (الكمية: {product.quantity})
-                                </div>
-                              ))}
-                            </div>
-                          </TableCell>
-                          <TableCell className="max-w-xs truncate">{returnItem.reason}</TableCell>
-                          <TableCell className="text-gray-500">
-                            {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-2 justify-center">
-                              <Button variant="outline" size="sm">
-                                <Eye className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {getReturnsByStatus(status).map((returnItem) => {
+                        const branch = branches.find(b => b.id === returnItem.branchId);
+                        const product = products.find(p => p.id === returnItem.productId);
+                        
+                        return (
+                          <TableRow key={returnItem.id}>
+                            <TableCell className="font-medium">{returnItem.id}</TableCell>
+                            <TableCell>{branch?.name}</TableCell>
+                            <TableCell>{product?.name}</TableCell>
+                            <TableCell>{returnItem.quantity}</TableCell>
+                            <TableCell>
+                              <Badge variant="outline">
+                                {getReasonBadge(returnItem.reason)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex justify-center">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleViewDetails(returnItem)}
+                                >
+                                  <Eye className="w-4 h-4 ml-1" />
+                                  عرض
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </CardContent>
@@ -486,6 +412,93 @@ const ReturnsManagement = () => {
             </TabsContent>
           ))}
         </Tabs>
+
+        {/* نافذة تفاصيل المرتجع */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="max-w-2xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle>تفاصيل المرتجع</DialogTitle>
+            </DialogHeader>
+            
+            {selectedReturn && (
+              <div className="space-y-6">
+                {/* معلومات أساسية */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">رقم المرتجع:</label>
+                    <p className="text-lg font-semibold">{selectedReturn.id}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">الحالة:</label>
+                    <Badge className={getStatusBadge(selectedReturn.status).className}>
+                      {getStatusBadge(selectedReturn.status).label}
+                    </Badge>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">الفرع:</label>
+                    <p>{branches.find(b => b.id === selectedReturn.branchId)?.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">التاريخ:</label>
+                    <p>{new Date(selectedReturn.createdAt).toLocaleDateString('ar-SA')}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">المنتج:</label>
+                    <p>{products.find(p => p.id === selectedReturn.productId)?.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">الكمية:</label>
+                    <p className="text-lg font-semibold">{selectedReturn.quantity}</p>
+                  </div>
+                </div>
+
+                {/* السبب والملاحظات */}
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">سبب الإرجاع:</label>
+                    <Badge variant="outline" className="mt-1">
+                      {getReasonBadge(selectedReturn.reason)}
+                    </Badge>
+                  </div>
+                  
+                  {selectedReturn.notes && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-700">ملاحظات الفرع:</label>
+                      <p className="mt-1 p-3 bg-gray-50 rounded-lg">{selectedReturn.notes}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* إجراءات */}
+                {selectedReturn.status === 'pending' && (
+                  <div className="flex gap-4 pt-4 border-t">
+                    <Button
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                      onClick={() => {
+                        handleApproveReturn(selectedReturn.id);
+                        setIsDialogOpen(false);
+                      }}
+                    >
+                      <CheckCircle className="w-4 h-4 ml-2" />
+                      اعتماد المرتجع
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      variant="outline"
+                      onClick={() => {
+                        handleRejectReturn(selectedReturn.id);
+                        setIsDialogOpen(false);
+                      }}
+                    >
+                      <XCircle className="w-4 h-4 ml-2" />
+                      رفض المرتجع
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
   );
