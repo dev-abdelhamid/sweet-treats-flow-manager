@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -36,7 +35,7 @@ export interface Department {
   description: string;
   chefId?: string;
   chefs: string[];
-  status: 'active' | 'inactive';
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -46,7 +45,7 @@ export interface Chef {
   name: string;
   email: string;
   phone: string;
-  specialty: string;
+  specialization: string;
   experience: number;
   departmentId?: string;
   status: 'active' | 'inactive' | 'on_leave';
@@ -65,6 +64,7 @@ export interface Product {
   description: string;
   image?: string;
   departmentId?: string;
+  unit: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -81,7 +81,7 @@ export interface Order {
     price: number;
   }[];
   totalAmount: number;
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready';
+  status: 'pending' | 'approved' | 'in_progress' | 'completed' | 'cancelled' | 'ready' | 'ready_for_delivery';
   priority?: 'low' | 'medium' | 'high';
   requestedDeliveryDate: string;
   notes?: string;
@@ -97,6 +97,7 @@ export interface Task {
   productId: string;
   productName: string;
   quantity: number;
+  assignedTo?: string;
   products?: {
     productName: string;
     quantity: number;
@@ -117,12 +118,9 @@ export interface Return {
   id: string;
   branchId: string;
   branchName: string;
-  products: {
-    productId: string;
-    productName: string;
-    quantity: number;
-    reason: string;
-  }[];
+  productId: string;
+  productName: string;
+  quantity: number;
   reason: string;
   status: 'pending' | 'approved' | 'processed' | 'completed' | 'rejected';
   notes?: string;
@@ -320,6 +318,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         const newDepartment: Department = {
           ...departmentData,
           id: generateId(),
+          chefs: [],
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -640,7 +639,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'قسم الكيك',
             description: 'قسم متخصص في إنتاج جميع أنواع الكيك',
             chefs: [],
-            status: 'active',
+            isActive: true,
             createdAt: now,
             updatedAt: now,
           },
@@ -649,7 +648,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'قسم الحلويات الشرقية',
             description: 'قسم متخصص في الحلويات الشرقية التقليدية',
             chefs: [],
-            status: 'active',
+            isActive: true,
             createdAt: now,
             updatedAt: now,
           },
@@ -662,7 +661,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'محمد الأحمد',
             email: 'chef1@aljoudia.com',
             phone: '0501112233',
-            specialty: 'كيك الزفاف',
+            specialization: 'كيك الزفاف',
             experience: 8,
             departmentId: 'dept-1',
             status: 'active',
@@ -677,7 +676,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'أمينة الزهراني',
             email: 'chef2@aljoudia.com',
             phone: '0509988776',
-            specialty: 'الحلويات الشرقية',
+            specialization: 'الحلويات الشرقية',
             experience: 12,
             departmentId: 'dept-2',
             status: 'active',
@@ -698,6 +697,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             price: 150,
             description: 'كيك شوكولاتة بطبقات متعددة مع كريمة الزبدة',
             departmentId: 'dept-1',
+            unit: 'قطعة',
             isActive: true,
             createdAt: now,
             updatedAt: now,
@@ -709,6 +709,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             price: 80,
             description: 'تشكيلة متنوعة من البقلاوة بالمكسرات',
             departmentId: 'dept-2',
+            unit: 'كيلو',
             isActive: true,
             createdAt: now,
             updatedAt: now,
@@ -748,6 +749,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             productId: 'product-1',
             productName: 'كيك الشوكولاتة الفاخر',
             quantity: 2,
+            assignedTo: 'chef-1',
             products: [
               {
                 productName: 'كيك الشوكولاتة الفاخر',
@@ -771,15 +773,10 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'return-1',
             branchId: 'branch-2',
             branchName: 'فرع جدة',
-            products: [
-              {
-                productId: 'product-2',
-                productName: 'بقلاوة مشكلة',
-                quantity: 1,
-                reason: 'منتج تالف',
-              },
-            ],
-            reason: 'وصول المنتج في حالة تالفة',
+            productId: 'product-2',
+            productName: 'بقلاوة مشكلة',
+            quantity: 1,
+            reason: 'منتج تالف',
             status: 'pending',
             createdAt: now,
             updatedAt: now,
