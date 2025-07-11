@@ -1,4 +1,3 @@
-
 export type UserRole = 'admin' | 'branch' | 'chef' | 'production';
 
 export interface User {
@@ -96,10 +95,14 @@ export interface Task {
   quantity: number;
   departmentId: string;
   assignedTo: string;
+  chefId?: string;
   status: 'assigned' | 'in_progress' | 'reviewed' | 'completed';
   priority: 'low' | 'medium' | 'high';
   startTime?: string;
   endTime?: string;
+  startedAt?: string;
+  assignedAt?: string;
+  reviewedAt?: string;
   duration?: number;
   notes?: string;
   dueDate?: string;
@@ -773,4 +776,3 @@ class AljoudiaStore {
 }
 
 export const aljoudiaStore = new AljoudiaStore();
-export type { Order, Task, Product, Department, Branch, Chef, Sale, Return, Inventory, Notification, User };
