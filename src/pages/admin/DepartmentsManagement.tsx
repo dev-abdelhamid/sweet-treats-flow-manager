@@ -62,7 +62,8 @@ const DepartmentsManagement = () => {
         aljoudiaStore.addDepartment({
           name: formData.name,
           description: formData.description,
-          isActive: formData.isActive
+          isActive: formData.isActive,
+          chefs: []
         });
         toast({
           title: "تم إضافة القسم بنجاح",
