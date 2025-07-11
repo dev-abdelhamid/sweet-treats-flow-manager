@@ -1,5 +1,5 @@
 
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import Login from '@/pages/Login';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -45,43 +45,43 @@ function App() {
           <Route path="/" element={<Navigate to="/login" />} />
           
           {/* Admin Routes */}
-          <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']} />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="products" element={<ProductsAdmin />} />
-            <Route path="branches" element={<BranchesAdmin />} />
-            <Route path="chefs" element={<ChefsAdmin />} />
-            <Route path="departments" element={<DepartmentsManagement />} />
-            <Route path="orders" element={<OrdersAdmin />} />
-            <Route path="sales" element={<SalesAdmin />} />
-            <Route path="returns" element={<ReturnsManagement />} />
-            <Route path="inventory" element={<InventoryAdmin />} />
-            <Route path="reports/sales" element={<ReportsSales />} />
-            <Route path="reports/returns" element={<ReportsReturns />} />
+          <Route element={<ProtectedRoute allowedRoles={['admin']}><Outlet /></ProtectedRoute>}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/products" element={<ProductsAdmin />} />
+            <Route path="/admin/branches" element={<BranchesAdmin />} />
+            <Route path="/admin/chefs" element={<ChefsAdmin />} />
+            <Route path="/admin/departments" element={<DepartmentsManagement />} />
+            <Route path="/admin/orders" element={<OrdersAdmin />} />
+            <Route path="/admin/sales" element={<SalesAdmin />} />
+            <Route path="/admin/returns" element={<ReturnsManagement />} />
+            <Route path="/admin/inventory" element={<InventoryAdmin />} />
+            <Route path="/admin/reports/sales" element={<ReportsSales />} />
+            <Route path="/admin/reports/returns" element={<ReportsReturns />} />
           </Route>
 
           {/* Branch Routes */}
-          <Route path="/branch" element={<ProtectedRoute allowedRoles={['branch']} />}>
-            <Route index element={<BranchDashboard />} />
-            <Route path="create-order" element={<CreateOrder />} />
-            <Route path="new-orders" element={<NewOrders />} />
-            <Route path="daily-sales" element={<DailySales />} />
-            <Route path="sales-registration" element={<SalesRegistration />} />
-            <Route path="returns" element={<BranchReturns />} />
-            <Route path="inventory" element={<InventoryManagement />} />
+          <Route element={<ProtectedRoute allowedRoles={['branch']}><Outlet /></ProtectedRoute>}>
+            <Route path="/branch" element={<BranchDashboard />} />
+            <Route path="/branch/create-order" element={<CreateOrder />} />
+            <Route path="/branch/new-orders" element={<NewOrders />} />
+            <Route path="/branch/daily-sales" element={<DailySales />} />
+            <Route path="/branch/sales-registration" element={<SalesRegistration />} />
+            <Route path="/branch/returns" element={<BranchReturns />} />
+            <Route path="/branch/inventory" element={<InventoryManagement />} />
           </Route>
 
           {/* Chef Routes */}
-          <Route path="/chef" element={<ProtectedRoute allowedRoles={['chef']} />}>
-            <Route index element={<ChefDashboard />} />
-            <Route path="tasks" element={<ChefTasks />} />
+          <Route element={<ProtectedRoute allowedRoles={['chef']}><Outlet /></ProtectedRoute>}>
+            <Route path="/chef" element={<ChefDashboard />} />
+            <Route path="/chef/tasks" element={<ChefTasks />} />
           </Route>
 
           {/* Production Routes */}
-          <Route path="/production" element={<ProtectedRoute allowedRoles={['production']} />}>
-            <Route index element={<ProductionDashboard />} />
-            <Route path="orders" element={<ProductionOrders />} />
-            <Route path="returns" element={<ProductionReturns />} />
-            <Route path="inventory" element={<ProductionInventory />} />
+          <Route element={<ProtectedRoute allowedRoles={['production']}><Outlet /></ProtectedRoute>}>
+            <Route path="/production" element={<ProductionDashboard />} />
+            <Route path="/production/orders" element={<ProductionOrders />} />
+            <Route path="/production/returns" element={<ProductionReturns />} />
+            <Route path="/production/inventory" element={<ProductionInventory />} />
           </Route>
         </Routes>
         <Toaster />

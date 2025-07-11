@@ -33,13 +33,13 @@ const BranchesAdmin = () => {
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<Omit<Branch, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>>({
+  const form = useForm<Omit<Branch, 'id' | 'createdAt' | 'updatedAt'>>({
     defaultValues: {
       name: '',
-      location: '',
-      manager: '',
+      code: '',
+      address: '',
       phone: '',
-      email: '',
+      managerName: '',
       isActive: true,
     },
   });
@@ -52,7 +52,7 @@ const BranchesAdmin = () => {
     setBranches(aljoudiaStore.getBranches());
   };
 
-  const onSubmit = (data: Omit<Branch, 'id' | 'totalOrders' | 'totalReturns' | 'createdAt' | 'updatedAt'>) => {
+  const onSubmit = (data: Omit<Branch, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
       if (editingBranch) {
         aljoudiaStore.updateBranch(editingBranch.id, data);
@@ -63,15 +63,19 @@ const BranchesAdmin = () => {
       } else {
         aljoudiaStore.addBranch(data);
         
-        // Create user account for the branch
-        aljoudiaStore.addUser({
-          name: data.manager,
-          email: data.email,
-          password: '123456', // Default password
-          role: 'branch',
-          branchId: aljoudiaStore.getBranches().slice(-1)[0]?.id,
-          isActive: true,
-        });
+        // Create user account for the branch manager
+        const newBranchId = aljoudiaStore.getBranches().slice(-1)[0]?.id;
+        if (newBranchId) {
+          aljoudiaStore.addUser({
+            name: data.managerName,
+            username: data.code + '_manager',
+            email: `${data.code}@aljoudia.com`,
+            password: '123456', // Default password
+            role: 'branch',
+            branchId: newBranchId,
+            isActive: true,
+          });
+        }
 
         toast({
           title: "تم الإضافة بنجاح",
@@ -100,10 +104,10 @@ const BranchesAdmin = () => {
     setEditingBranch(branch);
     form.reset({
       name: branch.name,
-      location: branch.location,
-      manager: branch.manager,
+      code: branch.code,
+      address: branch.address,
       phone: branch.phone,
-      email: branch.email,
+      managerName: branch.managerName,
       isActive: branch.isActive,
     });
     setIsDialogOpen(true);
@@ -141,16 +145,19 @@ const BranchesAdmin = () => {
 
   const filteredBranches = branches.filter(branch =>
     branch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    branch.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    branch.manager.toLowerCase().includes(searchTerm.toLowerCase())
+    branch.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    branch.managerName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getBranchStats = () => {
+    const orders = aljoudiaStore.getOrders();
+    const returns = aljoudiaStore.getReturns();
+    
     return {
       totalBranches: branches.length,
       activeBranches: branches.filter(b => b.isActive).length,
-      totalOrders: branches.reduce((sum, b) => sum + b.totalOrders, 0),
-      totalReturns: branches.reduce((sum, b) => sum + b.totalReturns, 0),
+      totalOrders: orders.length,
+      totalReturns: returns.length,
     };
   };
 
@@ -261,10 +268,24 @@ const BranchesAdmin = () => {
 
                       <FormField
                         control={form.control}
-                        name="location"
+                        name="code"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>الموقع</FormLabel>
+                            <FormLabel>كود الفرع</FormLabel>
+                            <FormControl>
+                              <Input placeholder="مثال: RYD001" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="address"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>العنوان</FormLabel>
                             <FormControl>
                               <Input placeholder="العنوان التفصيلي للفرع" {...field} />
                             </FormControl>
@@ -275,7 +296,7 @@ const BranchesAdmin = () => {
 
                       <FormField
                         control={form.control}
-                        name="manager"
+                        name="managerName"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>اسم المدير</FormLabel>
@@ -295,20 +316,6 @@ const BranchesAdmin = () => {
                             <FormLabel>رقم الهاتف</FormLabel>
                             <FormControl>
                               <Input placeholder="05xxxxxxxx" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>البريد الإلكتروني</FormLabel>
-                            <FormControl>
-                              <Input type="email" placeholder="branch@example.com" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -335,10 +342,10 @@ const BranchesAdmin = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-right">اسم الفرع</TableHead>
-                  <TableHead className="text-right">الموقع</TableHead>
+                  <TableHead className="text-right">الكود</TableHead>
+                  <TableHead className="text-right">العنوان</TableHead>
                   <TableHead className="text-right">المدير</TableHead>
-                  <TableHead className="text-right">التواصل</TableHead>
-                  <TableHead className="text-right">إحصائيات</TableHead>
+                  <TableHead className="text-right">الهاتف</TableHead>
                   <TableHead className="text-right">الحالة</TableHead>
                   <TableHead className="text-right">تاريخ الإنشاء</TableHead>
                   <TableHead className="text-center">الإجراءات</TableHead>
@@ -349,39 +356,24 @@ const BranchesAdmin = () => {
                   <TableRow key={branch.id}>
                     <TableCell className="font-medium">{branch.name}</TableCell>
                     <TableCell>
+                      <Badge variant="outline">{branch.code}</Badge>
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-gray-400" />
-                        <span className="max-w-xs truncate">{branch.location}</span>
+                        <span className="max-w-xs truncate">{branch.address}</span>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <User className="w-4 h-4 text-gray-400" />
-                        {branch.manager}
+                        {branch.managerName}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-3 h-3 text-gray-400" />
-                          {branch.phone}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Mail className="w-3 h-3 text-gray-400" />
-                          {branch.email}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className="w-3 h-3 text-blue-500" />
-                          <span>{branch.totalOrders} طلب</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <TrendingDown className="w-3 h-3 text-orange-500" />
-                          <span>{branch.totalReturns} مرتجع</span>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-gray-400" />
+                        {branch.phone}
                       </div>
                     </TableCell>
                     <TableCell>
