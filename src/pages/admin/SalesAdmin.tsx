@@ -31,10 +31,10 @@ const SalesAdmin = () => {
     getBranchName(sale.branchId).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const totalSales = sales.reduce((sum, sale) => sum + sale.amount, 0);
+  const totalSales = sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
   const todaySales = sales.filter(sale => 
-    new Date(sale.date).toDateString() === new Date().toDateString()
-  ).reduce((sum, sale) => sum + sale.amount, 0);
+    new Date(sale.createdAt).toDateString() === new Date().toDateString()
+  ).reduce((sum, sale) => sum + sale.totalAmount, 0);
 
   return (
     <DashboardLayout title="إدارة المبيعات" subtitle="عرض وإدارة جميع المبيعات">
@@ -121,9 +121,9 @@ const SalesAdmin = () => {
                     <TableCell className="font-medium">
                       {getBranchName(sale.branchId)}
                     </TableCell>
-                    <TableCell>{sale.amount} ر.س</TableCell>
+                    <TableCell>{sale.totalAmount} ر.س</TableCell>
                     <TableCell>
-                      {new Date(sale.date).toLocaleDateString('ar-SA')}
+                      {new Date(sale.createdAt).toLocaleDateString('ar-SA')}
                     </TableCell>
                     <TableCell>
                       <Badge className="bg-green-100 text-green-800">

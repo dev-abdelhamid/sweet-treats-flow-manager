@@ -6,10 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, Package, AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
-import { aljoudiaStore, type InventoryItem, type Product } from '@/store/aljoudiaStore';
+import { aljoudiaStore, type Inventory, type Product } from '@/store/aljoudiaStore';
 
 const ProductionInventory = () => {
-  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [inventory, setInventory] = useState<Inventory[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -37,8 +37,8 @@ const ProductionInventory = () => {
     getProductCategory(item.productId).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const lowStockItems = inventory.filter(item => item.quantity < 10);
-  const totalItems = inventory.reduce((sum, item) => sum + item.quantity, 0);
+  const lowStockItems = inventory.filter(item => item.currentStock < 10);
+  const totalItems = inventory.reduce((sum, item) => sum + item.currentStock, 0);
   const averageStock = inventory.length > 0 ? Math.round(totalItems / inventory.length) : 0;
 
   const getStockStatus = (quantity: number) => {
@@ -133,7 +133,7 @@ const ProductionInventory = () => {
               </TableHeader>
               <TableBody>
                 {filteredInventory.map((item) => {
-                  const stockStatus = getStockStatus(item.quantity);
+                  const stockStatus = getStockStatus(item.currentStock);
                   const StatusIcon = stockStatus.icon;
                   
                   return (
@@ -146,10 +146,10 @@ const ProductionInventory = () => {
                       </TableCell>
                       <TableCell>
                         <span className={`font-bold ${
-                          item.quantity < 10 ? 'text-red-600' : 
-                          item.quantity < 50 ? 'text-yellow-600' : 'text-green-600'
+                          item.currentStock < 10 ? 'text-red-600' : 
+                          item.currentStock < 50 ? 'text-yellow-600' : 'text-green-600'
                         }`}>
-                          {item.quantity}
+                          {item.currentStock}
                         </span>
                       </TableCell>
                       <TableCell>

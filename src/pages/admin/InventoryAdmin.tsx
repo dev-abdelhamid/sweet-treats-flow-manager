@@ -6,10 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, Package, AlertTriangle, TrendingUp, TrendingDown } from 'lucide-react';
-import { aljoudiaStore, type InventoryItem, type Product } from '@/store/aljoudiaStore';
+import { aljoudiaStore, type Inventory, type Product } from '@/store/aljoudiaStore';
 
 const InventoryAdmin = () => {
-  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [inventory, setInventory] = useState<Inventory[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -31,8 +31,8 @@ const InventoryAdmin = () => {
     getProductName(item.productId).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const lowStockItems = inventory.filter(item => item.quantity < 10);
-  const totalItems = inventory.reduce((sum, item) => sum + item.quantity, 0);
+  const lowStockItems = inventory.filter(item => item.currentStock < 10);
+  const totalItems = inventory.reduce((sum, item) => sum + item.currentStock, 0);
 
   return (
     <DashboardLayout title="إدارة المخزون" subtitle="عرض ومراقبة جميع المخزون">
@@ -121,19 +121,19 @@ const InventoryAdmin = () => {
                     <TableCell className="font-medium">
                       {getProductName(item.productId)}
                     </TableCell>
-                    <TableCell>{item.quantity}</TableCell>
+                    <TableCell>{item.currentStock}</TableCell>
                     <TableCell>
                       {new Date(item.updatedAt).toLocaleDateString('ar-SA')}
                     </TableCell>
                     <TableCell>
                       <Badge className={
-                        item.quantity < 10 
+                        item.currentStock < 10 
                           ? 'bg-red-100 text-red-800'
-                          : item.quantity < 50
+                          : item.currentStock < 50
                           ? 'bg-yellow-100 text-yellow-800'
                           : 'bg-green-100 text-green-800'
                       }>
-                        {item.quantity < 10 ? 'مخزون قليل' : item.quantity < 50 ? 'مخزون متوسط' : 'مخزون جيد'}
+                        {item.currentStock < 10 ? 'مخزون قليل' : item.currentStock < 50 ? 'مخزون متوسط' : 'مخزون جيد'}
                       </Badge>
                     </TableCell>
                   </TableRow>

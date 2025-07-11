@@ -34,11 +34,10 @@ const ProductionOrders = () => {
       // Create task for chef
       const order = orders.find(o => o.id === orderId);
       if (order) {
-        // Find appropriate department and chef
         const departments = aljoudiaStore.getDepartments();
         const chefs = aljoudiaStore.getChefs();
         
-        order.items.forEach(item => {
+        order.products.forEach(item => {
           const product = products.find(p => p.id === item.productId);
           if (product && product.departmentId) {
             const availableChef = chefs.find(c => 
@@ -49,13 +48,12 @@ const ProductionOrders = () => {
               aljoudiaStore.addTask({
                 orderId: orderId,
                 productId: item.productId,
+                productName: item.productName,
                 assignedTo: availableChef.id,
                 departmentId: product.departmentId,
                 quantity: item.quantity,
-                status: 'pending',
+                status: 'assigned',
                 priority: 'medium',
-                estimatedTime: 120, // 2 hours default
-                description: `إنتاج ${item.quantity} من ${product.name}`,
               });
             }
           }
@@ -79,7 +77,7 @@ const ProductionOrders = () => {
 
   const handleRejectOrder = (orderId: string) => {
     try {
-      aljoudiaStore.updateOrderStatus(orderId, 'rejected');
+      aljoudiaStore.updateOrderStatus(orderId, 'cancelled');
       toast({
         title: "تم رفض الطلب",
         description: "تم رفض الطلب وإشعار الفرع"
@@ -108,19 +106,18 @@ const ProductionOrders = () => {
     const statusMap = {
       pending: { label: 'قيد المراجعة', className: 'bg-yellow-100 text-yellow-800', icon: Clock },
       approved: { label: 'موافق عليه', className: 'bg-green-100 text-green-800', icon: CheckCircle },
-      rejected: { label: 'مرفوض', className: 'bg-red-100 text-red-800', icon: AlertCircle },
+      cancelled: { label: 'مرفوض', className: 'bg-red-100 text-red-800', icon: AlertCircle },
       in_progress: { label: 'قيد التنفيذ', className: 'bg-blue-100 text-blue-800', icon: Package },
       completed: { label: 'مكتمل', className: 'bg-green-100 text-green-800', icon: CheckCircle },
       ready_for_delivery: { label: 'جاهز للتسليم', className: 'bg-purple-100 text-purple-800', icon: Package },
-      delivered: { label: 'تم التسليم', className: 'bg-gray-100 text-gray-800', icon: CheckCircle },
-      cancelled: { label: 'ملغي', className: 'bg-red-100 text-red-800', icon: AlertCircle }
+      delivered: { label: 'تم التسليم', className: 'bg-gray-100 text-gray-800', icon: CheckCircle }
     };
     return statusMap[status as keyof typeof statusMap] || statusMap.pending;
   };
 
   const filteredOrders = orders.filter(order =>
     getBranchName(order.branchId).toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.items.some(item => 
+    order.products.some(item => 
       getProductName(item.productId).toLowerCase().includes(searchTerm.toLowerCase())
     )
   );
@@ -221,7 +218,7 @@ const ProductionOrders = () => {
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          {order.items.map((item, index) => (
+                          {order.products.map((item, index) => (
                             <div key={index} className="text-sm">
                               {getProductName(item.productId)} - الكمية: {item.quantity}
                             </div>
@@ -229,7 +226,7 @@ const ProductionOrders = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {new Date(order.orderDate).toLocaleDateString('ar-SA')}
+                        {new Date(order.createdAt).toLocaleDateString('ar-SA')}
                       </TableCell>
                       <TableCell>
                         <Badge className={status.className}>

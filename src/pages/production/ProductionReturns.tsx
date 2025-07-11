@@ -192,7 +192,7 @@ const ProductionReturns = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {new Date(returnItem.requestDate).toLocaleDateString('ar-SA')}
+                        {new Date(returnItem.createdAt).toLocaleDateString('ar-SA')}
                       </TableCell>
                       <TableCell>
                         <Badge className={status.className}>
