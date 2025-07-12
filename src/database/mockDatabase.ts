@@ -1,4 +1,3 @@
-
 // قاعدة بيانات محلية مؤقتة لمحاكاة العمليات
 // يمكن استبدالها بقاعدة بيانات حقيقية لاحقاً
 
@@ -206,13 +205,16 @@ class MockDatabase {
   }
 
   // طرق CRUD عامة
-  create<T extends { id: string }>(collection: T[], item: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): T {
+  create<T extends { id: string; createdAt: string; updatedAt: string }>(
+    collection: T[], 
+    item: Omit<T, 'id' | 'createdAt' | 'updatedAt'>
+  ): T {
     const newItem = {
       ...item,
       id: this.generateId(),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    } as T;
+    } as unknown as T;
     
     collection.push(newItem);
     return newItem;
