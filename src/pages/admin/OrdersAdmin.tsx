@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ShoppingCart, Clock, CheckCircle, XCircle, Filter, Search, Eye, Timer, User } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ShoppingCart, Clock, CheckCircle, XCircle, Filter, Search, Eye, Timer, User, Plus } from 'lucide-react';
 import { orderService, workflowService, dashboardService } from '@/services';
 import { Order } from '@/store/aljoudiaStore';
 import { toast } from 'sonner';
@@ -235,88 +236,93 @@ const OrdersAdmin = () => {
               </CardHeader>
               
               <CardContent>
-                <div className="space-y-4">
-                  {filteredOrders.map((order) => (
-                    <Card key={order.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex flex-col lg:flex-row justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="font-medium text-lg">{order.id}</h3>
-                              <Badge className={getStatusBadge(order.status).className}>
-                                {getStatusBadge(order.status).label}
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>رقم الطلب</TableHead>
+                      <TableHead>الفرع</TableHead>
+                      <TableHead>المنتجات</TableHead>
+                      <TableHead>الحالة</TableHead>
+                      <TableHead>الأولوية</TableHead>
+                      <TableHead>المبلغ الإجمالي</TableHead>
+                      <TableHead>تاريخ الإنشاء</TableHead>
+                      <TableHead>الإجراءات</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredOrders.map((order) => (
+                      <TableRow key={order.id}>
+                        <TableCell className="font-medium">{order.id}</TableCell>
+                        <TableCell>{order.branchName}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {order.products.slice(0, 2).map((product, index) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {product.productName} × {product.quantity}
                               </Badge>
-                              {order.priority && (
-                                <Badge className={getPriorityBadge(order.priority).className}>
-                                  {getPriorityBadge(order.priority).label}
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                              <p><strong>الفرع:</strong> {order.branchName}</p>
-                              <p><strong>التاريخ:</strong> {new Date(order.createdAt).toLocaleDateString('ar-SA')}</p>
-                              <p><strong>عدد المنتجات:</strong> {order.products.length}</p>
-                              <p><strong>تاريخ التسليم المطلوب:</strong> {new Date(order.requestedDeliveryDate).toLocaleDateString('ar-SA')}</p>
-                            </div>
-                            
-                            <div className="mt-2">
-                              <p className="text-sm text-gray-600"><strong>المنتجات:</strong></p>
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {order.products.map((product, index) => (
-                                  <Badge key={index} variant="outline" className="text-xs">
-                                    {product.productName} × {product.quantity}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
+                            ))}
+                            {order.products.length > 2 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{order.products.length - 2} أكثر
+                              </Badge>
+                            )}
                           </div>
-                          
-                          <div className="flex flex-col justify-between items-end gap-2">
-                            <span className="text-2xl font-bold text-emerald-600">
-                              {order.totalAmount.toLocaleString()} ر.س
-                            </span>
-                            
-                            <div className="flex gap-2">
-                              <Button variant="outline" size="sm">
-                                <Eye className="w-4 h-4 ml-1" />
-                                عرض
-                              </Button>
-                              {order.status === 'pending' && (
-                                <>
-                                  <Button 
-                                    size="sm" 
-                                    className="bg-green-600 hover:bg-green-700"
-                                    onClick={() => handleApproveOrder(order.id)}
-                                  >
-                                    <CheckCircle className="w-4 h-4 ml-1" />
-                                    اعتماد
-                                  </Button>
-                                  <Button 
-                                    variant="outline" 
-                                    size="sm" 
-                                    className="text-red-600 hover:text-red-700"
-                                    onClick={() => handleRejectOrder(order.id)}
-                                  >
-                                    <XCircle className="w-4 h-4 ml-1" />
-                                    رفض
-                                  </Button>
-                                </>
-                              )}
-                            </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={getStatusBadge(order.status).className}>
+                            {getStatusBadge(order.status).label}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {order.priority && (
+                            <Badge className={getPriorityBadge(order.priority).className}>
+                              {getPriorityBadge(order.priority).label}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="font-bold text-emerald-600">
+                          {order.totalAmount.toLocaleString()} ر.س
+                        </TableCell>
+                        <TableCell>
+                          {new Date(order.createdAt).toLocaleDateString('ar-SA')}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            <Button variant="outline" size="sm">
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                            {order.status === 'pending' && (
+                              <>
+                                <Button 
+                                  size="sm" 
+                                  className="bg-green-600 hover:bg-green-700"
+                                  onClick={() => handleApproveOrder(order.id)}
+                                >
+                                  <CheckCircle className="w-4 h-4" />
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={() => handleRejectOrder(order.id)}
+                                >
+                                  <XCircle className="w-4 h-4" />
+                                </Button>
+                              </>
+                            )}
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                  
-                  {filteredOrders.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                      <p>لا توجد طلبات متطابقة مع البحث</p>
-                    </div>
-                  )}
-                </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                
+                {filteredOrders.length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>لا توجد طلبات متطابقة مع البحث</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -326,53 +332,49 @@ const OrdersAdmin = () => {
             <TabsContent key={status} value={status} className="space-y-4">
               <Card>
                 <CardContent className="p-6">
-                  <div className="space-y-4">
-                    {getOrdersByStatus(status).map((order) => (
-                      <Card key={order.id} className="hover:shadow-md transition-shadow">
-                        <CardContent className="p-4">
-                          <div className="flex flex-col lg:flex-row justify-between gap-4">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <h3 className="font-medium text-lg">{order.id}</h3>
-                                <Badge className={getStatusBadge(order.status).className}>
-                                  {getStatusBadge(order.status).label}
-                                </Badge>
-                                {order.priority && (
-                                  <Badge className={getPriorityBadge(order.priority).className}>
-                                    {getPriorityBadge(order.priority).label}
-                                  </Badge>
-                                )}
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                                <p><strong>الفرع:</strong> {order.branchName}</p>
-                                <p><strong>التاريخ:</strong> {new Date(order.createdAt).toLocaleDateString('ar-SA')}</p>
-                                <p><strong>المنتجات:</strong> {order.products.map(p => p.productName).join(', ')}</p>
-                              </div>
-                            </div>
-                            
-                            <div className="flex flex-col justify-between items-end gap-2">
-                              <span className="text-2xl font-bold text-emerald-600">
-                                {order.totalAmount.toLocaleString()} ر.س
-                              </span>
-                              
-                              <Button variant="outline" size="sm">
-                                <Eye className="w-4 h-4 ml-1" />
-                                عرض التفاصيل
-                              </Button>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                    
-                    {getOrdersByStatus(status).length === 0 && (
-                      <div className="text-center py-8 text-gray-500">
-                        <User className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                        <p>لا توجد طلبات في هذه الحالة</p>
-                      </div>
-                    )}
-                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>رقم الطلب</TableHead>
+                        <TableHead>الفرع</TableHead>
+                        <TableHead>المنتجات</TableHead>
+                        <TableHead>المبلغ</TableHead>
+                        <TableHead>التاريخ</TableHead>
+                        <TableHead>الإجراءات</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {getOrdersByStatus(status).map((order) => (
+                        <TableRow key={order.id}>
+                          <TableCell className="font-medium">{order.id}</TableCell>
+                          <TableCell>{order.branchName}</TableCell>
+                          <TableCell>
+                            {order.products.map(p => p.productName).slice(0, 2).join(', ')}
+                            {order.products.length > 2 && ` +${order.products.length - 2} أكثر`}
+                          </TableCell>
+                          <TableCell className="font-bold text-emerald-600">
+                            {order.totalAmount.toLocaleString()} ر.س
+                          </TableCell>
+                          <TableCell>
+                            {new Date(order.createdAt).toLocaleDateString('ar-SA')}
+                          </TableCell>
+                          <TableCell>
+                            <Button variant="outline" size="sm">
+                              <Eye className="w-4 h-4 ml-1" />
+                              عرض
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  
+                  {getOrdersByStatus(status).length === 0 && (
+                    <div className="text-center py-8 text-gray-500">
+                      <User className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                      <p>لا توجد طلبات في هذه الحالة</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
