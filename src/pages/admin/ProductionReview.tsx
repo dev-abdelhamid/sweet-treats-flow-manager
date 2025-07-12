@@ -14,7 +14,7 @@ import {
   ChefHat,
   AlertTriangle
 } from 'lucide-react';
-import { aljoudiaStore, type Task, type Order } from '@/store/aljoudiaStore';
+import { useAljoudiaStore, type Task, type Order } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
 
 const ProductionReview = () => {
@@ -24,23 +24,25 @@ const ProductionReview = () => {
   const [reviewNotes, setReviewNotes] = useState('');
   const { toast } = useToast();
 
+  const { getTasks, getOrders, updateTaskStatus, updateOrderStatus } = useAljoudiaStore();
+
   useEffect(() => {
     loadData();
   }, []);
 
   const loadData = () => {
-    const allTasks = aljoudiaStore.getTasks();
+    const allTasks = getTasks();
     const completedTasks = allTasks.filter(task => task.status === 'completed');
     setTasks(completedTasks);
     
-    const allOrders = aljoudiaStore.getOrders();
+    const allOrders = getOrders();
     setOrders(allOrders);
   };
 
   const handleApproveTask = (task: Task) => {
     try {
       // Mark task as reviewed
-      aljoudiaStore.updateTaskStatus(task.id, 'reviewed');
+      updateTaskStatus(task.id, 'reviewed', reviewNotes);
       
       // Check if all tasks for this order are completed and reviewed
       const orderTasks = tasks.filter(t => t.orderId === task.orderId);
@@ -50,7 +52,7 @@ const ProductionReview = () => {
       
       if (allTasksReviewed) {
         // Update order status to ready for delivery
-        aljoudiaStore.updateOrderStatus(task.orderId, 'ready_for_delivery');
+        updateOrderStatus(task.orderId, 'ready');
         
         toast({
           title: "تم اعتماد الإنتاج",
@@ -79,7 +81,7 @@ const ProductionReview = () => {
   const handleRejectTask = (task: Task) => {
     try {
       // Update task back to assigned status with rejection notes
-      aljoudiaStore.updateTaskStatus(task.id, 'assigned');
+      updateTaskStatus(task.id, 'assigned', `مرفوض: ${reviewNotes}`);
       
       toast({
         title: "تم رفض المهمة",
@@ -131,7 +133,7 @@ const ProductionReview = () => {
                 <div>
                   <p className="text-sm text-gray-600">معتمدة اليوم</p>
                   <p className="text-2xl font-bold text-green-600">
-                    {aljoudiaStore.getTasks().filter(t => 
+                    {getTasks().filter(t => 
                       t.status === 'reviewed' && 
                       t.reviewedAt && new Date(t.reviewedAt).toDateString() === new Date().toDateString()
                     ).length}
@@ -148,7 +150,7 @@ const ProductionReview = () => {
                 <div>
                   <p className="text-sm text-gray-600">إجمالي الإنتاج</p>
                   <p className="text-2xl font-bold text-blue-600">
-                    {orders.filter(o => o.status === 'ready_for_delivery').length}
+                    {orders.filter(o => o.status === 'ready').length}
                   </p>
                 </div>
               </div>
@@ -175,7 +177,7 @@ const ProductionReview = () => {
                         {task.departmentId && <span>القسم: {task.departmentId}</span>}
                         <span className="flex items-center gap-1">
                           <ChefHat className="w-4 h-4" />
-                          شيف: {task.assignedTo}
+                          شيف: {task.chefId}
                         </span>
                       </div>
                     </div>
@@ -197,14 +199,25 @@ const ProductionReview = () => {
                 </CardHeader>
 
                 <CardContent className="space-y-4">
-                  {/* Product */}
+                  {/* Products */}
                   <div>
-                    <h4 className="font-medium mb-2">المنتج المنجز:</h4>
-                    <div className="flex justify-between items-center p-3 bg-green-50 rounded">
-                      <span className="font-medium">{task.productName}</span>
-                      <span className="text-sm text-green-700">
-                        الكمية: {task.quantity}
-                      </span>
+                    <h4 className="font-medium mb-2">المنتجات المنجزة:</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {task.products ? task.products.map((product, index) => (
+                        <div key={index} className="flex justify-between items-center p-3 bg-green-50 rounded">
+                          <span className="font-medium">{product.productName}</span>
+                          <span className="text-sm text-green-700">
+                            الكمية: {product.quantity}
+                          </span>
+                        </div>
+                      )) : (
+                        <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                          <span className="font-medium">{task.productName}</span>
+                          <span className="text-sm text-green-700">
+                            الكمية: {task.quantity}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

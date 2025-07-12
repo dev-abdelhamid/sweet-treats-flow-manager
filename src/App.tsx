@@ -1,91 +1,250 @@
 
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { Toaster } from '@/components/ui/toaster';
-import Login from '@/pages/Login';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import ProtectedRoute from './components/ProtectedRoute';
+import Index from './pages/Index';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Products from './pages/Products';
+import Branches from './pages/Branches';
+import ProductDetails from './pages/ProductDetails';
+import BranchDetails from './pages/BranchDetails';
 
-// Admin pages
-import AdminDashboard from '@/pages/admin/AdminDashboard';
-import ProductsAdmin from '@/pages/admin/ProductsAdmin';
-import BranchesAdmin from '@/pages/admin/BranchesAdmin';
-import ChefsAdmin from '@/pages/admin/ChefsAdmin';
-import DepartmentsManagement from '@/pages/admin/DepartmentsManagement';
-import OrdersAdmin from '@/pages/admin/OrdersAdmin';
-import SalesAdmin from '@/pages/admin/SalesAdmin';
-import ReturnsManagement from '@/pages/admin/ReturnsManagement';
-import InventoryAdmin from '@/pages/admin/InventoryAdmin';
-import ReportsSales from '@/pages/admin/ReportsSales';
-import ReportsReturns from '@/pages/admin/ReportsReturns';
+// Admin Pages
+import AddProduct from './pages/admin/AddProduct';
+import ProductsAdmin from './pages/admin/ProductsAdmin';
+import OrdersAdmin from './pages/admin/OrdersAdmin';
+import BranchesAdmin from './pages/admin/BranchesAdmin';
+import ChefsAdmin from './pages/admin/ChefsAdmin';
+import UsersAdmin from './pages/admin/UsersAdmin';
+import OrderReviewAdmin from './pages/admin/OrderReviewAdmin';
+import ReturnsManagement from './pages/admin/ReturnsManagement';
+import ReportsDaily from './pages/admin/ReportsDaily';
+import ReportsSales from './pages/admin/ReportsSales';
+import ReportsInventory from './pages/admin/ReportsInventory';
+import ReportsReturns from './pages/admin/ReportsReturns';
+import Settings from './pages/admin/Settings';
+import Permissions from './pages/admin/Permissions';
+import BranchSettings from './pages/admin/BranchSettings';
+import ProductionDashboard from './pages/admin/ProductionDashboard';
 
-// Branch pages
-import BranchDashboard from '@/pages/branch/BranchDashboard';
-import CreateOrder from '@/pages/branch/CreateOrder';
-import NewOrders from '@/pages/branch/NewOrders';
-import DailySales from '@/pages/branch/DailySales';
-import SalesRegistration from '@/pages/branch/SalesRegistration';
-import BranchReturns from '@/pages/branch/BranchReturns';
-import InventoryManagement from '@/pages/branch/InventoryManagement';
+// Technical Pages
+import TechnicalDashboard from './pages/technical/TechnicalDashboard';
+import OrderApproval from './pages/technical/OrderApproval';
 
-// Chef pages
-import ChefDashboard from '@/pages/chef/ChefDashboard';
-import ChefTasks from '@/pages/chef/ChefTasks';
+// Chef Pages
+import ChefDashboard from './pages/chef/ChefDashboard';
+import ApprovedOrders from './pages/chef/ApprovedOrders';
+import OrdersManagement from './pages/chef/OrdersManagement';
+import OrdersInProgress from './pages/chef/OrdersInProgress';
+import CompletedOrders from './pages/chef/CompletedOrders';
 
-// Production pages
-import ProductionDashboard from '@/pages/production/ProductionDashboard';
-import ProductionOrders from '@/pages/production/ProductionOrders';
-import ProductionReturns from '@/pages/production/ProductionReturns';
-import ProductionInventory from '@/pages/production/ProductionInventory';
+// Branch Pages
+import BranchDashboard from './pages/branch/BranchDashboard';
+import NewOrders from './pages/branch/NewOrders';
+import Customers from './pages/branch/Customers';
+import OrderTracking from './pages/branch/OrderTracking';
+import InventoryManagement from './pages/branch/InventoryManagement';
+import DailySales from './pages/branch/DailySales';
+
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-50">
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<Navigate to="/login" />} />
-          
-          {/* Admin Routes */}
-          <Route element={<ProtectedRoute allowedRoles={['admin']}><Outlet /></ProtectedRoute>}>
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/products" element={<ProductsAdmin />} />
-            <Route path="/admin/branches" element={<BranchesAdmin />} />
-            <Route path="/admin/chefs" element={<ChefsAdmin />} />
-            <Route path="/admin/departments" element={<DepartmentsManagement />} />
-            <Route path="/admin/orders" element={<OrdersAdmin />} />
-            <Route path="/admin/sales" element={<SalesAdmin />} />
-            <Route path="/admin/returns" element={<ReturnsManagement />} />
-            <Route path="/admin/inventory" element={<InventoryAdmin />} />
-            <Route path="/admin/reports/sales" element={<ReportsSales />} />
-            <Route path="/admin/reports/returns" element={<ReportsReturns />} />
-          </Route>
-
-          {/* Branch Routes */}
-          <Route element={<ProtectedRoute allowedRoles={['branch']}><Outlet /></ProtectedRoute>}>
-            <Route path="/branch" element={<BranchDashboard />} />
-            <Route path="/branch/create-order" element={<CreateOrder />} />
-            <Route path="/branch/new-orders" element={<NewOrders />} />
-            <Route path="/branch/daily-sales" element={<DailySales />} />
-            <Route path="/branch/sales-registration" element={<SalesRegistration />} />
-            <Route path="/branch/returns" element={<BranchReturns />} />
-            <Route path="/branch/inventory" element={<InventoryManagement />} />
-          </Route>
-
-          {/* Chef Routes */}
-          <Route element={<ProtectedRoute allowedRoles={['chef']}><Outlet /></ProtectedRoute>}>
-            <Route path="/chef" element={<ChefDashboard />} />
-            <Route path="/chef/tasks" element={<ChefTasks />} />
-          </Route>
-
-          {/* Production Routes */}
-          <Route element={<ProtectedRoute allowedRoles={['production']}><Outlet /></ProtectedRoute>}>
-            <Route path="/production" element={<ProductionDashboard />} />
-            <Route path="/production/orders" element={<ProductionOrders />} />
-            <Route path="/production/returns" element={<ProductionReturns />} />
-            <Route path="/production/inventory" element={<ProductionInventory />} />
-          </Route>
-        </Routes>
-        <Toaster />
-      </div>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Index />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/products/:id" element={<ProductDetails />} />
+        <Route path="/branches" element={<Branches />} />
+        <Route path="/branches/:id" element={<BranchDetails />} />
+        <Route path="/login" element={<Login />} />
+        
+        {/* Protected Routes */}
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        } />
+        
+        {/* Admin Routes */}
+        <Route path="/admin/production" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ProductionDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/products" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ProductsAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/add-product" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AddProduct />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/orders" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <OrdersAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/branches" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <BranchesAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/chefs" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ChefsAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <UsersAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/order-review" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <OrderReviewAdmin />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/returns-management" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReturnsManagement />
+          </ProtectedRoute>
+        } />
+        
+        {/* Reports Routes */}
+        <Route path="/admin/reports/daily" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsDaily />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/sales" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsSales />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/inventory" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsInventory />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/returns" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsReturns />
+          </ProtectedRoute>
+        } />
+        
+        {/* Settings Routes */}
+        <Route path="/admin/settings" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <Settings />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/permissions" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <Permissions />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/branch-settings" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <BranchSettings />
+          </ProtectedRoute>
+        } />
+        
+        {/* Technical Routes */}
+        <Route path="/technical/dashboard" element={
+          <ProtectedRoute allowedRoles={['technical']}>
+            <TechnicalDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/technical/order-approval" element={
+          <ProtectedRoute allowedRoles={['technical']}>
+            <OrderApproval />
+          </ProtectedRoute>
+        } />
+        
+        {/* Chef Routes */}
+        <Route path="/chef/dashboard" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/orders-management" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <OrdersManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/approved-orders" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ApprovedOrders />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/orders-in-progress" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <OrdersInProgress />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/completed-orders" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <CompletedOrders />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/recipes" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/ingredients" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        
+        {/* Branch Routes */}
+        <Route path="/branch/dashboard" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/new-orders" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <NewOrders />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/order-tracking" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <OrderTracking />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/customers" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <Customers />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/inventory" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <InventoryManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/daily-sales" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <DailySales />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/schedule" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </Router>
   );
 }

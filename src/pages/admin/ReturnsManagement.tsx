@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -131,6 +132,21 @@ const ReturnsManagement = () => {
     return reasonMap[reason as keyof typeof reasonMap] || reason;
   };
 
+  const filteredReturns = returns.filter(returnItem => {
+    const branch = branches.find(b => b.id === returnItem.branchId);
+    const product = products.find(p => p.id === returnItem.productId);
+    
+    const matchesSearch = 
+      returnItem.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      branch?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product?.name.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'all' || returnItem.status === statusFilter;
+    const matchesBranch = branchFilter === 'all' || returnItem.branchId === branchFilter;
+    
+    return matchesSearch && matchesStatus && matchesBranch;
+  });
+
   const getReturnsByStatus = (status: string) => {
     return returns.filter(r => r.status === status);
   };
@@ -138,24 +154,10 @@ const ReturnsManagement = () => {
   const getTotalValue = (status?: string) => {
     const targetReturns = status ? getReturnsByStatus(status) : returns;
     return targetReturns.reduce((sum, r) => {
-      return sum + r.totalAmount;
+      const product = products.find(p => p.id === r.productId);
+      return sum + (product ? product.price * r.quantity : 0);
     }, 0);
   };
-
-  const filteredReturns = returns.filter(returnItem => {
-    const branch = branches.find(b => b.id === returnItem.branchId);
-    const firstProduct = returnItem.products[0];
-    
-    const matchesSearch = 
-      returnItem.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      branch?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (firstProduct && firstProduct.productName.toLowerCase().includes(searchTerm.toLowerCase()));
-    
-    const matchesStatus = statusFilter === 'all' || returnItem.status === statusFilter;
-    const matchesBranch = branchFilter === 'all' || returnItem.branchId === branchFilter;
-    
-    return matchesSearch && matchesStatus && matchesBranch;
-  });
 
   const stats = [
     {
@@ -283,14 +285,14 @@ const ReturnsManagement = () => {
                   <TableBody>
                     {filteredReturns.map((returnItem) => {
                       const branch = branches.find(b => b.id === returnItem.branchId);
-                      const firstProduct = returnItem.products[0];
+                      const product = products.find(p => p.id === returnItem.productId);
                       
                       return (
                         <TableRow key={returnItem.id}>
                           <TableCell className="font-medium">{returnItem.id}</TableCell>
                           <TableCell>{branch?.name}</TableCell>
-                          <TableCell>{firstProduct?.productName || 'غير محدد'}</TableCell>
-                          <TableCell>{firstProduct?.quantity || 0}</TableCell>
+                          <TableCell>{product?.name}</TableCell>
+                          <TableCell>{returnItem.quantity}</TableCell>
                           <TableCell>
                             <Badge variant="outline">
                               {getReasonBadge(returnItem.reason)}
@@ -372,14 +374,14 @@ const ReturnsManagement = () => {
                     <TableBody>
                       {getReturnsByStatus(status).map((returnItem) => {
                         const branch = branches.find(b => b.id === returnItem.branchId);
-                        const firstProduct = returnItem.products[0];
+                        const product = products.find(p => p.id === returnItem.productId);
                         
                         return (
                           <TableRow key={returnItem.id}>
                             <TableCell className="font-medium">{returnItem.id}</TableCell>
                             <TableCell>{branch?.name}</TableCell>
-                            <TableCell>{firstProduct?.productName || 'غير محدد'}</TableCell>
-                            <TableCell>{firstProduct?.quantity || 0}</TableCell>
+                            <TableCell>{product?.name}</TableCell>
+                            <TableCell>{returnItem.quantity}</TableCell>
                             <TableCell>
                               <Badge variant="outline">
                                 {getReasonBadge(returnItem.reason)}
@@ -440,18 +442,13 @@ const ReturnsManagement = () => {
                     <label className="text-sm font-medium text-gray-700">التاريخ:</label>
                     <p>{new Date(selectedReturn.createdAt).toLocaleDateString('ar-SA')}</p>
                   </div>
-                </div>
-
-                {/* المنتجات */}
-                <div>
-                  <label className="text-sm font-medium text-gray-700">المنتجات:</label>
-                  <div className="mt-2 space-y-2">
-                    {selectedReturn.products.map((product, index) => (
-                      <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                        <span>{product.productName}</span>
-                        <span>الكمية: {product.quantity}</span>
-                      </div>
-                    ))}
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">المنتج:</label>
+                    <p>{products.find(p => p.id === selectedReturn.productId)?.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">الكمية:</label>
+                    <p className="text-lg font-semibold">{selectedReturn.quantity}</p>
                   </div>
                 </div>
 

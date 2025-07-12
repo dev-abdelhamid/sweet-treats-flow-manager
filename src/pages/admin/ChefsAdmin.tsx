@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +20,7 @@ const ChefsAdmin = () => {
   const [editingChef, setEditingChef] = useState<Chef | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<Omit<Chef, 'id' | 'createdAt' | 'updatedAt'>>({
+  const form = useForm<Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>>({
     defaultValues: {
       name: '',
       email: '',
@@ -30,8 +29,6 @@ const ChefsAdmin = () => {
       experience: 0,
       status: 'active',
       workingHours: '08:00 - 16:00',
-      completedOrders: 0,
-      avgRating: 5.0,
     },
   });
 
@@ -44,7 +41,7 @@ const ChefsAdmin = () => {
     setDepartments(aljoudiaStore.getDepartments());
   };
 
-  const onSubmit = (data: Omit<Chef, 'id' | 'createdAt' | 'updatedAt'>) => {
+  const onSubmit = (data: Omit<Chef, 'id' | 'completedOrders' | 'avgRating' | 'createdAt' | 'updatedAt'>) => {
     try {
       if (editingChef) {
         aljoudiaStore.updateChef(editingChef.id, data);
@@ -96,8 +93,6 @@ const ChefsAdmin = () => {
       departmentId: chef.departmentId,
       status: chef.status,
       workingHours: chef.workingHours,
-      completedOrders: chef.completedOrders,
-      avgRating: chef.avgRating,
     });
     setIsDialogOpen(true);
   };
