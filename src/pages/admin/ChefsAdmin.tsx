@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,7 +26,7 @@ const ChefsAdmin = () => {
       name: '',
       email: '',
       phone: '',
-      specialization: '',
+      specialty: '',
       experience: 0,
       status: 'active',
       workingHours: '08:00 - 16:00',
@@ -88,7 +89,7 @@ const ChefsAdmin = () => {
       name: chef.name,
       email: chef.email,
       phone: chef.phone,
-      specialization: chef.specialization,
+      specialty: chef.specialty,
       experience: chef.experience,
       departmentId: chef.departmentId,
       status: chef.status,
@@ -139,7 +140,7 @@ const ChefsAdmin = () => {
 
   const filteredChefs = chefs.filter(chef =>
     chef.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    chef.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    chef.specialty.toLowerCase().includes(searchTerm.toLowerCase()) ||
     chef.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -286,7 +287,7 @@ const ChefsAdmin = () => {
 
                       <FormField
                         control={form.control}
-                        name="specialization"
+                        name="specialty"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>التخصص</FormLabel>
@@ -331,7 +332,7 @@ const ChefsAdmin = () => {
                               </FormControl>
                               <SelectContent>
                                 <SelectItem value="">بدون قسم</SelectItem>
-                                {departments.filter(dept => dept.isActive).map((dept) => (
+                                {departments.filter(dept => dept.status === 'active').map((dept) => (
                                   <SelectItem key={dept.id} value={dept.id}>
                                     {dept.name}
                                   </SelectItem>
@@ -407,7 +408,7 @@ const ChefsAdmin = () => {
                         </div>
                         <div>
                           <CardTitle className="text-lg">{chef.name}</CardTitle>
-                          <p className="text-sm text-gray-600">{chef.specialization}</p>
+                          <p className="text-sm text-gray-600">{chef.specialty}</p>
                         </div>
                       </div>
                       <div className="flex flex-col gap-1 items-end">
