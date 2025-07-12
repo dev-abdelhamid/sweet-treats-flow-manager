@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,7 +134,7 @@ const OrdersInProgress = () => {
                         </p>
                         <div className="flex gap-2">
                           {!isRunning ? (
-                            <Button onClick={handleStartTask}>
+                            <Button onClick={() => handleStartTask(task)}>
                               <Play className="w-4 h-4 ml-2" />
                               إستمرار
                             </Button>
