@@ -32,7 +32,7 @@ const TasksAdmin = () => {
     try {
       setLoading(true);
       const [tasksData, metricsData] = await Promise.all([
-        taskService.getTasks(selectedDepartment === 'all' ? undefined : selectedDepartment),
+        taskService.getTasksForReview(selectedDepartment === 'all' ? undefined : selectedDepartment),
         taskService.getProductionMetrics()
       ]);
       
@@ -48,7 +48,13 @@ const TasksAdmin = () => {
 
   const handleAssignTask = async (taskId: string, chefId: string) => {
     try {
-      await taskService.assignTask(taskId, chefId);
+      await taskService.assignTask({
+        taskId,
+        chefId,
+        departmentId: selectedDepartment === 'all' ? 'dept-1' : selectedDepartment,
+        estimatedDuration: 60,
+        priority: 'medium'
+      });
       await loadTasksData();
       toast.success('تم تكليف المهمة بنجاح');
     } catch (error) {
@@ -59,9 +65,12 @@ const TasksAdmin = () => {
 
   const handleStartTask = async (taskId: string) => {
     try {
-      await taskService.startTask(taskId);
-      await loadTasksData();
-      toast.success('تم بدء المهمة');
+      const task = tasks.find(t => t.id === taskId);
+      if (task?.chefId) {
+        await taskService.startTask(taskId, task.chefId);
+        await loadTasksData();
+        toast.success('تم بدء المهمة');
+      }
     } catch (error) {
       toast.error('فشل في بدء المهمة');
       console.error('Error starting task:', error);

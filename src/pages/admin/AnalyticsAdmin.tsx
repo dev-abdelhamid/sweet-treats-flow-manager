@@ -31,13 +31,19 @@ const AnalyticsAdmin = () => {
   const loadAnalyticsData = async () => {
     try {
       setLoading(true);
+      const filters = { 
+        startDate: dateRange.startDate, 
+        endDate: dateRange.endDate, 
+        period: 'monthly' as const 
+      };
+      
       const [revenueData, orderData, returnData, branchData, productData, chefData] = await Promise.all([
-        analyticsService.getRevenueAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate }),
-        analyticsService.getOrderAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate }),
-        analyticsService.getReturnAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate }),
-        analyticsService.getBranchAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate }),
-        analyticsService.getProductAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate }),
-        analyticsService.getChefAnalytics({ startDate: dateRange.startDate, endDate: dateRange.endDate })
+        analyticsService.getRevenueAnalytics(filters),
+        analyticsService.getOrderAnalytics(filters),
+        analyticsService.getReturnAnalytics(filters),
+        analyticsService.getBranchAnalytics(filters),
+        analyticsService.getProductAnalytics(filters),
+        analyticsService.getChefAnalytics(filters)
       ]);
       
       setAnalytics({
