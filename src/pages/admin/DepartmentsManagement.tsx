@@ -209,7 +209,7 @@ const DepartmentsManagement = () => {
                       <SelectValue placeholder="اختر الشيف المسؤول" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">بدون شيف محدد</SelectItem>
+                      <SelectItem value="no-chef">بدون شيف محدد</SelectItem>
                       {chefs.filter(chef => chef.status === 'active').map((chef) => (
                         <SelectItem key={chef.id} value={chef.id}>
                           {chef.name}

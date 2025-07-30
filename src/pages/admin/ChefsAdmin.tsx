@@ -331,7 +331,7 @@ const ChefsAdmin = () => {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="">بدون قسم</SelectItem>
+                                <SelectItem value="no-department">بدون قسم</SelectItem>
                                 {departments.filter(dept => dept.status === 'active').map((dept) => (
                                   <SelectItem key={dept.id} value={dept.id}>
                                     {dept.name}
