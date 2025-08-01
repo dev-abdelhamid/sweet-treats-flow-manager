@@ -1,27 +1,50 @@
-
-import React from 'react';
-import DashboardLayout from '@/components/DashboardLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { 
-  Factory, 
-  Users, 
-  TrendingUp, 
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  Package,
-  ChefHat
-} from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertTriangle, Clock, Users, TrendingUp, CheckCircle, PlayCircle, Factory } from 'lucide-react';
+import { usePermissions } from '@/hooks/usePermissions';
+import { PermissionGuard } from '@/components/PermissionGuard';
+import { workflowService } from '@/services/workflowService';
+import { mockDatabase } from '@/database/mockDatabase';
+import { useToast } from '@/hooks/use-toast';
+import DashboardLayout from '@/components/DashboardLayout';
 
-const ProductionDashboard = () => {
-  const productionStats = [
-    { department: 'كيك', activeOrders: 8, completedToday: 15, efficiency: 94 },
-    { department: 'تارت', activeOrders: 5, completedToday: 12, efficiency: 96 },
-    { department: 'شرقي', activeOrders: 12, completedToday: 18, efficiency: 89 },
-  ];
+export const ProductionDashboard = () => {
+  const { canAccess } = usePermissions();
+  const { toast } = useToast();
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
+  const [orders, setOrders] = useState(mockDatabase.getAllOrders());
+  const [tasks, setTasks] = useState(mockDatabase.getAllTasks());
+
+  const handleAutoAssignTasks = async (orderId: string) => {
+    try {
+      await workflowService.smartTaskDistribution(orderId);
+      toast({
+        title: "تم التوزيع التلقائي",
+        description: "تم توزيع المهام بنجاح",
+      });
+      setTasks(mockDatabase.getAllTasks());
+    } catch (error) {
+      toast({
+        title: "خطأ",
+        description: "فشل في التوزيع التلقائي",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const departments = mockDatabase.getAllDepartments();
+  const chefs = mockDatabase.getAllChefs();
+  const pendingOrders = orders.filter(o => o.status === 'pending');
+  const inProgressTasks = tasks.filter(t => t.status === 'in_progress');
+
+  if (!canAccess.productionDashboard()) {
+    return <div>ليس لديك صلاحية للوصول إلى لوحة الإنتاج</div>;
+  }
 
   return (
     <DashboardLayout 
@@ -29,113 +52,143 @@ const ProductionDashboard = () => {
       subtitle="مراقبة ومتابعة عمليات الإنتاج في جميع الأقسام"
     >
       <div className="space-y-6">
-        {/* إحصائيات عامة */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="border-judia-primary/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-judia-primary">
-                إجمالي الطلبات النشطة
-              </CardTitle>
+        {/* إحصائيات سريعة */}
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">الطلبات المعلقة</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-judia-primary">25</div>
+              <div className="text-2xl font-bold">{pendingOrders.length}</div>
+              <p className="text-xs text-muted-foreground">تحتاج مراجعة</p>
             </CardContent>
           </Card>
-          
-          <Card className="border-green-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-green-700">
-                مكتمل اليوم
-              </CardTitle>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">قيد الإنتاج</CardTitle>
+              <PlayCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-800">45</div>
+              <div className="text-2xl font-bold">{inProgressTasks.length}</div>
+              <p className="text-xs text-muted-foreground">مهمة نشطة</p>
             </CardContent>
           </Card>
-          
-          <Card className="border-orange-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-orange-700">
-                معدل الكفاءة
-              </CardTitle>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">الشيفات النشطة</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-orange-800">93%</div>
+              <div className="text-2xl font-bold">{chefs.filter(c => c.status === 'active').length}</div>
+              <p className="text-xs text-muted-foreground">من إجمالي {chefs.length}</p>
             </CardContent>
           </Card>
-          
-          <Card className="border-red-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-red-700">
-                مشاكل تتطلب تدخل
-              </CardTitle>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">كفاءة الإنتاج</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-800">3</div>
+              <div className="text-2xl font-bold">85%</div>
+              <p className="text-xs text-muted-foreground">معدل الكفاءة العام</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* إحصائيات الأقسام */}
+        {/* أدوات التحكم */}
+        <div className="flex items-center gap-4">
+          <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="اختر القسم" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">جميع الأقسام</SelectItem>
+              {departments.map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  {dept.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <PermissionGuard permission="production.assign_tasks">
+            <Button variant="outline">
+              إعادة توزيع المهام
+            </Button>
+          </PermissionGuard>
+        </div>
+
+        {/* الطلبات المعلقة */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Factory className="w-5 h-5" />
-              أداء الأقسام
-            </CardTitle>
+            <CardTitle>الطلبات المعلقة للمراجعة</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {productionStats.map((dept) => (
-                <div key={dept.department} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex items-center gap-4">
-                    <ChefHat className="w-8 h-8 text-judia-primary" />
-                    <div>
-                      <h3 className="font-semibold">قسم {dept.department}</h3>
-                      <p className="text-sm text-gray-600">
-                        {dept.activeOrders} طلبات نشطة • {dept.completedToday} مكتمل اليوم
-                      </p>
+              {pendingOrders.slice(0, 5).map((order) => (
+                <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">طلب #{order.id.slice(-6)}</span>
+                      <Badge variant={order.priority === 'high' ? 'destructive' : 'secondary'}>
+                        {order.priority || 'عادي'}
+                      </Badge>
                     </div>
+                    <p className="text-sm text-muted-foreground">{order.branchName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {order.products.length} منتج - {order.totalAmount} ر.س
+                    </p>
                   </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-green-600">{dept.efficiency}%</div>
-                    <Progress value={dept.efficiency} className="w-16 mt-1" />
-                  </div>
+                  
+                  <PermissionGuard permission="production.assign_tasks">
+                    <Button 
+                      size="sm" 
+                      onClick={() => handleAutoAssignTasks(order.id)}
+                    >
+                      توزيع تلقائي
+                    </Button>
+                  </PermissionGuard>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
 
-        {/* الطلبات الحديثة */}
-        <Card>
-          <CardHeader>
-            <CardTitle>الطلبات الحديثة</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {[
-                { id: 'ORD-501', branch: 'فرع الرياض', department: 'كيك', status: 'in_progress', time: 'منذ 30 دقيقة' },
-                { id: 'ORD-502', branch: 'فرع جدة', department: 'تارت', status: 'completed', time: 'منذ ساعة' },
-                { id: 'ORD-503', branch: 'فرع الدمام', department: 'شرقي', status: 'pending', time: 'منذ 2 ساعة' },
-              ].map((order) => (
-                <div key={order.id} className="flex items-center justify-between p-3 border rounded">
-                  <div>
-                    <p className="font-medium">{order.id} - {order.branch}</p>
-                    <p className="text-sm text-gray-600">قسم {order.department} • {order.time}</p>
+        {/* إحصائيات الأقسام */}
+        <div className="grid gap-4 md:grid-cols-3">
+          {departments.map((dept) => {
+            const deptTasks = tasks.filter(t => t.departmentId === dept.id);
+            const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+            return (
+              <Card key={dept.id}>
+                <CardHeader>
+                  <CardTitle className="text-base">{dept.name}</CardTitle>
+                  <CardDescription>{dept.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-sm">المهام النشطة</span>
+                      <span className="font-bold">{deptTasks.length}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">الشيفات</span>
+                      <span className="font-bold">{deptChefs.length}</span>
+                    </div>
+                    <Progress 
+                      value={Math.min((deptTasks.length / 10) * 100, 100)} 
+                      className="mt-2"
+                    />
                   </div>
-                  <Badge 
-                    variant={order.status === 'completed' ? 'default' : 
-                            order.status === 'in_progress' ? 'secondary' : 'outline'}
-                  >
-                    {order.status === 'completed' ? 'مكتمل' : 
-                     order.status === 'in_progress' ? 'قيد التنفيذ' : 'في الانتظار'}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       </div>
     </DashboardLayout>
   );
