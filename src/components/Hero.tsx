@@ -1,89 +1,116 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft, Star } from 'lucide-react';
+import { Button } from './ui/button';
 
 const Hero = () => {
   return (
-    <section className="relative bg-gradient-to-br from-orange-50 to-teal-50 min-h-screen flex items-center">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="text-center lg:text-right">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              <span className="text-orange-500">حلويات الأمل</span>
-              <br />
-              طعم لا يُنسى
+    <section className="relative bg-gradient-to-br from-background via-secondary/30 to-accent/20 py-20 md:py-32 overflow-hidden">
+      {/* Decorative elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          {/* Text Content */}
+          <div className="text-center md:text-right space-y-6">
+            <div className="inline-block">
+              <span className="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold">
+                ✨ مخبوزات طازجة يومياً
+              </span>
+            </div>
+            
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground leading-tight">
+              حلويات وكيك
+              <span className="text-primary block mt-2">الجودية</span>
             </h1>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              نقدم أفضل أنواع الكيك والتارت والحلويات الشرقية والغربية
-              بجودة عالية وطعم استثنائي يرضي ذوق عملائنا المميزين
+            
+            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+              نصنع السعادة في كل قطعة حلوى. تجربة لا تُنسى من النكهات الأصيلة والجودة العالية التي تميزنا منذ عقود.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Link 
-                to="/products" 
-                className="bg-orange-500 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-orange-600 transition-colors"
-              >
-                تصفح منتجاتنا
-              </Link>
-              <Link 
-                to="/branches" 
-                className="border-2 border-teal-500 text-teal-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-teal-50 transition-colors"
-              >
-                زوروا فروعنا
-              </Link>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-4">
+              <Button asChild size="lg" className="text-lg shadow-lg hover:shadow-xl transition-all">
+                <Link to="/products">
+                  اكتشف منتجاتنا
+                  <ArrowLeft className="mr-2 h-5 w-5" />
+                </Link>
+              </Button>
+              
+              <Button asChild variant="outline" size="lg" className="text-lg">
+                <Link to="/branches">
+                  فروعنا
+                </Link>
+              </Button>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
+              <div className="text-center md:text-right">
+                <div className="text-3xl font-bold text-primary">15+</div>
+                <div className="text-sm text-muted-foreground mt-1">فرع</div>
+              </div>
+              <div className="text-center md:text-right">
+                <div className="text-3xl font-bold text-primary">500+</div>
+                <div className="text-sm text-muted-foreground mt-1">منتج</div>
+              </div>
+              <div className="text-center md:text-right">
+                <div className="text-3xl font-bold text-primary">50K+</div>
+                <div className="text-sm text-muted-foreground mt-1">عميل سعيد</div>
+              </div>
             </div>
           </div>
-          
-          <div className="relative">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white p-6 rounded-2xl shadow-lg">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    🍰
-                  </div>
-                  <h3 className="font-bold text-gray-900 mb-2">الكيك الفاخر</h3>
-                  <p className="text-sm text-gray-600">تقييم ممتاز من العملاء</p>
-                  <div className="flex justify-center mt-2">
-                    <span className="text-orange-400">⭐⭐⭐⭐⭐</span>
-                  </div>
+
+          {/* Image Grid */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div className="bg-card rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all border border-border">
+                <div className="aspect-square bg-secondary/50 rounded-xl mb-3 flex items-center justify-center text-6xl">
+                  🍰
+                </div>
+                <h3 className="font-semibold text-foreground text-center">كيك الأعراس</h3>
+                <div className="flex justify-center items-center gap-1 mt-2">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
                 </div>
               </div>
-              
-              <div className="bg-white p-6 rounded-2xl shadow-lg mt-8">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    🧁
-                  </div>
-                  <h3 className="font-bold text-gray-900 mb-2">تارت الفواكه الطازجة</h3>
-                  <p className="text-sm text-gray-600">تقييم ممتاز من العملاء</p>
-                  <div className="flex justify-center mt-2">
-                    <span className="text-orange-400">⭐⭐⭐⭐⭐</span>
-                  </div>
+              <div className="bg-card rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all border border-border">
+                <div className="aspect-square bg-secondary/50 rounded-xl mb-3 flex items-center justify-center text-6xl">
+                  🧁
+                </div>
+                <h3 className="font-semibold text-foreground text-center">كب كيك</h3>
+                <div className="flex justify-center items-center gap-1 mt-2">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
                 </div>
               </div>
-              
-              <div className="bg-white p-6 rounded-2xl shadow-lg">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    🍪
-                  </div>
-                  <h3 className="font-bold text-gray-900 mb-2">الماكرون الفرنسي</h3>
-                  <p className="text-sm text-gray-600">تقييم ممتاز من العملاء</p>
-                  <div className="flex justify-center mt-2">
-                    <span className="text-orange-400">⭐⭐⭐⭐⭐</span>
-                  </div>
+            </div>
+            
+            <div className="space-y-4 pt-8">
+              <div className="bg-card rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all border border-border">
+                <div className="aspect-square bg-secondary/50 rounded-xl mb-3 flex items-center justify-center text-6xl">
+                  🥐
+                </div>
+                <h3 className="font-semibold text-foreground text-center">معجنات</h3>
+                <div className="flex justify-center items-center gap-1 mt-2">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
                 </div>
               </div>
-              
-              <div className="bg-white p-6 rounded-2xl shadow-lg mt-8">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    🍫
-                  </div>
-                  <h3 className="font-bold text-gray-900 mb-2">كيك الشوكولاتة الفاخر</h3>
-                  <p className="text-sm text-gray-600">تقييم ممتاز من العملاء</p>
-                  <div className="flex justify-center mt-2">
-                    <span className="text-orange-400">⭐⭐⭐⭐⭐</span>
-                  </div>
+              <div className="bg-card rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all border border-border">
+                <div className="aspect-square bg-secondary/50 rounded-xl mb-3 flex items-center justify-center text-6xl">
+                  🍪
+                </div>
+                <h3 className="font-semibold text-foreground text-center">كوكيز</h3>
+                <div className="flex justify-center items-center gap-1 mt-2">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
                 </div>
               </div>
             </div>
