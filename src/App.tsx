@@ -1,5 +1,6 @@
-
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { Toaster } from '@/components/ui/toaster';
 import ProtectedRoute from './components/ProtectedRoute';
 import Index from './pages/Index';
 import About from './pages/About';
@@ -52,8 +53,10 @@ import NotFound from './pages/NotFound';
 
 function App() {
   return (
-    <Router>
-      <Routes>
+    <LanguageProvider>
+      <Toaster />
+      <Router>
+        <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Index />} />
         <Route path="/about" element={<About />} />
@@ -244,8 +247,9 @@ function App() {
         } />
         
         <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Router>
+        </Routes>
+      </Router>
+    </LanguageProvider>
   );
 }
 
