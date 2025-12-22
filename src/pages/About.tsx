@@ -1,10 +1,14 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
-import { Award, Heart, Users, TrendingUp } from 'lucide-react';
+import Footer from '@/components/Footer';
+import { Award, Heart, Users, TrendingUp, Shield, Star, Factory, Truck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const About = () => {
-  const values = [
+  const { language, dir } = useLanguage();
+
+  const values = language === 'ar' ? [
     {
       icon: Award,
       title: 'الجودة',
@@ -25,62 +29,155 @@ const About = () => {
       title: 'الابتكار',
       description: 'نطور منتجاتنا باستمرار لنقدم الأفضل'
     }
+  ] : [
+    {
+      icon: Award,
+      title: 'Quality',
+      description: 'We are committed to the highest quality standards in every product'
+    },
+    {
+      icon: Heart,
+      title: 'Passion',
+      description: 'We love what we do and craft each piece with love and care'
+    },
+    {
+      icon: Users,
+      title: 'Customers',
+      description: 'Customer satisfaction is our top priority'
+    },
+    {
+      icon: TrendingUp,
+      title: 'Innovation',
+      description: 'We continuously develop our products to offer the best'
+    }
   ];
 
-  const timeline = [
+  const features = language === 'ar' ? [
+    {
+      icon: Factory,
+      title: 'مصنع حديث',
+      description: 'مصنع إنتاج مجهز بأحدث التقنيات والمعدات العالمية'
+    },
+    {
+      icon: Shield,
+      title: 'معايير صارمة',
+      description: 'نتبع أعلى معايير السلامة الغذائية والجودة العالمية'
+    },
+    {
+      icon: Truck,
+      title: 'توزيع متكامل',
+      description: 'شبكة توزيع واسعة تغطي جميع مناطق المملكة'
+    },
+    {
+      icon: Star,
+      title: 'فريق متميز',
+      description: 'نخبة من الشيفات والخبراء المتخصصين في صناعة الحلويات'
+    }
+  ] : [
+    {
+      icon: Factory,
+      title: 'Modern Factory',
+      description: 'Production facility equipped with the latest global technologies'
+    },
+    {
+      icon: Shield,
+      title: 'Strict Standards',
+      description: 'We follow the highest food safety and quality standards'
+    },
+    {
+      icon: Truck,
+      title: 'Integrated Distribution',
+      description: 'Wide distribution network covering all regions of the Kingdom'
+    },
+    {
+      icon: Star,
+      title: 'Distinguished Team',
+      description: 'Elite chefs and specialists in the sweets industry'
+    }
+  ];
+
+  const timeline = language === 'ar' ? [
     { year: '2000', event: 'تأسيس مخبز الجودية الأول في الرياض' },
     { year: '2005', event: 'افتتاح 5 فروع جديدة في مدن مختلفة' },
     { year: '2010', event: 'إطلاق خدمة التوصيل والطلبات المخصصة' },
     { year: '2015', event: 'الوصول إلى 10 فروع وتوسع الإنتاج' },
     { year: '2020', event: 'افتتاح مصنع إنتاج حديث ومتطور' },
     { year: '2024', event: '15 فرع و أكثر من 500 منتج متنوع' }
+  ] : [
+    { year: '2000', event: 'Founded the first Al-Joodia bakery in Riyadh' },
+    { year: '2005', event: 'Opened 5 new branches in different cities' },
+    { year: '2010', event: 'Launched delivery service and custom orders' },
+    { year: '2015', event: 'Reached 10 branches with expanded production' },
+    { year: '2020', event: 'Opened a modern production factory' },
+    { year: '2024', event: '15 branches and over 500 diverse products' }
+  ];
+
+  const stats = language === 'ar' ? [
+    { value: '15+', label: 'فرع' },
+    { value: '500+', label: 'منتج' },
+    { value: '50K+', label: 'عميل سعيد' },
+    { value: '24+', label: 'عام خبرة' }
+  ] : [
+    { value: '15+', label: 'Branches' },
+    { value: '500+', label: 'Products' },
+    { value: '50K+', label: 'Happy Customers' },
+    { value: '24+', label: 'Years Experience' }
   ];
 
   return (
-    <div className="min-h-screen bg-background" dir="rtl">
+    <div className="min-h-screen bg-background" dir={dir}>
       <Navbar />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/10 via-background to-accent/10 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              من نحن
+      <section className="relative bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-24 overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDAsMCwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-50"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="text-center max-w-3xl mx-auto">
+            <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
+              {language === 'ar' ? 'من نحن' : 'About Us'}
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              رحلة بدأت منذ عقدين من الشغف والإبداع في صناعة أجود أنواع الحلويات والمخبوزات
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              {language === 'ar' 
+                ? 'رحلة بدأت منذ عقدين من الشغف والإبداع في صناعة أجود أنواع الحلويات والمخبوزات'
+                : 'A journey that started two decades ago with passion and creativity in making the finest sweets and pastries'}
             </p>
           </div>
         </div>
       </section>
 
       {/* Story Section */}
-      <section className="py-20">
+      <section className="py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl font-bold text-foreground mb-6">
-                قصتنا
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">
+                {language === 'ar' ? 'قصتنا' : 'Our Story'}
               </h2>
-              <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  بدأت قصة مخبز الجودية في عام 2000 بحلم بسيط: تقديم أجود أنواع الحلويات والمخبوزات للعائلات السعودية. ومع مرور السنين، نما هذا الحلم ليصبح سلسلة من المخابز المتميزة في جميع أنحاء المملكة.
+                  {language === 'ar'
+                    ? 'بدأت قصة مخبز الجودية في عام 2000 بحلم بسيط: تقديم أجود أنواع الحلويات والمخبوزات للعائلات السعودية. ومع مرور السنين، نما هذا الحلم ليصبح سلسلة من المخابز المتميزة في جميع أنحاء المملكة.'
+                    : 'The story of Al-Joodia Bakery began in 2000 with a simple dream: to provide the finest sweets and pastries to Saudi families. Over the years, this dream grew into a chain of distinguished bakeries across the Kingdom.'}
                 </p>
                 <p>
-                  نؤمن بأن كل قطعة حلوى تحكي قصة، ونحرص على أن تكون قصتنا مليئة بالجودة والإتقان. نستخدم أجود المكونات ونتبع أفضل الممارسات في الإنتاج لضمان رضا عملائنا.
+                  {language === 'ar'
+                    ? 'نؤمن بأن كل قطعة حلوى تحكي قصة، ونحرص على أن تكون قصتنا مليئة بالجودة والإتقان. نستخدم أجود المكونات ونتبع أفضل الممارسات في الإنتاج لضمان رضا عملائنا.'
+                    : 'We believe every piece of sweet tells a story, and we ensure our story is filled with quality and perfection. We use the finest ingredients and follow the best production practices to ensure customer satisfaction.'}
                 </p>
                 <p>
-                  اليوم، نفخر بخدمة آلاف العائلات يومياً من خلال 15 فرعاً في مختلف المدن، ونواصل رحلتنا نحو التميز والابتكار.
+                  {language === 'ar'
+                    ? 'اليوم، نفخر بخدمة آلاف العائلات يومياً من خلال 15 فرعاً في مختلف المدن، ونواصل رحلتنا نحو التميز والابتكار.'
+                    : 'Today, we are proud to serve thousands of families daily through 15 branches in various cities, and we continue our journey towards excellence and innovation.'}
                 </p>
               </div>
             </div>
             <div className="relative">
-              <div className="aspect-square bg-secondary/50 rounded-2xl flex items-center justify-center text-8xl">
-                🎂
+              <div className="aspect-square bg-gradient-to-br from-primary/10 to-accent/10 rounded-3xl flex items-center justify-center">
+                <span className="text-8xl">🎂</span>
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-primary text-primary-foreground p-6 rounded-xl shadow-lg">
+              <div className="absolute -bottom-6 -left-6 bg-primary text-primary-foreground p-6 rounded-2xl shadow-xl">
                 <div className="text-3xl font-bold">24+</div>
-                <div className="text-sm">عام من الخبرة</div>
+                <div className="text-sm opacity-90">{language === 'ar' ? 'عام من الخبرة' : 'Years of Experience'}</div>
               </div>
             </div>
           </div>
@@ -88,22 +185,22 @@ const About = () => {
       </section>
 
       {/* Values Section */}
-      <section className="py-20 bg-secondary/30">
+      <section className="py-16 bg-secondary/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-12">
-            قيمنا
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground mb-12">
+            {language === 'ar' ? 'قيمنا' : 'Our Values'}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {values.map((value, index) => (
-              <Card key={index} className="border-border hover:shadow-lg transition-all">
+              <Card key={index} className="border-border/50 hover:shadow-lg hover:border-primary/30 transition-all duration-300 group">
                 <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                     <value.icon className="h-8 w-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-bold text-foreground mb-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
                     {value.title}
                   </h3>
-                  <p className="text-muted-foreground">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     {value.description}
                   </p>
                 </CardContent>
@@ -113,31 +210,55 @@ const About = () => {
         </div>
       </section>
 
-      {/* Timeline Section */}
-      <section className="py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-16">
-            رحلتنا عبر السنين
+      {/* Features Section */}
+      <section className="py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground mb-12">
+            {language === 'ar' ? 'ما يميزنا' : 'What Sets Us Apart'}
           </h2>
-          <div className="space-y-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <Card key={index} className="border-border/50 hover:shadow-lg transition-all duration-300">
+                <CardContent className="p-6">
+                  <div className="w-12 h-12 mb-4 rounded-xl bg-accent/10 flex items-center justify-center">
+                    <feature.icon className="h-6 w-6 text-accent-foreground" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {feature.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Timeline Section */}
+      <section className="py-16 bg-gradient-to-br from-primary/5 to-accent/5">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground mb-12">
+            {language === 'ar' ? 'رحلتنا عبر السنين' : 'Our Journey Through the Years'}
+          </h2>
+          <div className="space-y-6">
             {timeline.map((item, index) => (
-              <div key={index} className="flex gap-8 items-start">
-                <div className="flex-shrink-0 w-24 text-left">
-                  <span className="text-2xl font-bold text-primary">{item.year}</span>
+              <div key={index} className="flex gap-6 items-start">
+                <div className="flex-shrink-0 w-20 text-start">
+                  <span className="text-xl font-bold text-primary">{item.year}</span>
                 </div>
-                <div className="flex-grow">
-                  <div className="relative pb-8">
-                    {index < timeline.length - 1 && (
-                      <div className="absolute right-0 top-2 w-0.5 h-full bg-border"></div>
-                    )}
-                    <div className="relative flex items-center gap-4">
-                      <div className="w-4 h-4 rounded-full bg-primary flex-shrink-0"></div>
-                      <Card className="flex-grow border-border">
-                        <CardContent className="p-4">
-                          <p className="text-foreground">{item.event}</p>
-                        </CardContent>
-                      </Card>
-                    </div>
+                <div className="flex-grow relative pb-6">
+                  {index < timeline.length - 1 && (
+                    <div className={`absolute top-3 w-0.5 h-full bg-border ${language === 'ar' ? 'right-0' : 'left-0'}`}></div>
+                  )}
+                  <div className="flex items-center gap-4">
+                    <div className="w-3 h-3 rounded-full bg-primary flex-shrink-0 relative z-10"></div>
+                    <Card className="flex-grow border-border/50 shadow-sm">
+                      <CardContent className="p-4">
+                        <p className="text-foreground">{item.event}</p>
+                      </CardContent>
+                    </Card>
                   </div>
                 </div>
               </div>
@@ -147,71 +268,20 @@ const About = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="py-20 bg-gradient-to-br from-primary/10 to-accent/10">
+      <section className="py-16 bg-primary/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">15+</div>
-              <div className="text-muted-foreground">فرع</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">500+</div>
-              <div className="text-muted-foreground">منتج</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">50K+</div>
-              <div className="text-muted-foreground">عميل سعيد</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">24+</div>
-              <div className="text-muted-foreground">عام خبرة</div>
-            </div>
+            {stats.map((stat, index) => (
+              <div key={index} className="text-center">
+                <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.value}</div>
+                <div className="text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-card border-t border-border py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="text-lg font-bold mb-4 text-foreground">مخبز الجودية</h3>
-              <p className="text-muted-foreground">
-                نقدم أفضل أنواع الحلويات والكيك بجودة عالية وطعم استثنائي
-              </p>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4 text-foreground">روابط سريعة</h4>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><a href="/products" className="hover:text-primary transition-colors">منتجاتنا</a></li>
-                <li><a href="/branches" className="hover:text-primary transition-colors">فروعنا</a></li>
-                <li><a href="/about" className="hover:text-primary transition-colors">من نحن</a></li>
-                <li><a href="/contact" className="hover:text-primary transition-colors">اتصل بنا</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4 text-foreground">خدماتنا</h4>
-              <ul className="space-y-2 text-muted-foreground">
-                <li>كيك الأعراس</li>
-                <li>حلويات المناسبات</li>
-                <li>خدمة التوصيل</li>
-                <li>طلبات مخصصة</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-medium mb-4 text-foreground">تواصل معنا</h4>
-              <div className="space-y-2 text-muted-foreground">
-                <div>📞 +966 11 234 5678</div>
-                <div>✉️ info@aljodia.com</div>
-                <div>📍 الرياض، المملكة العربية السعودية</div>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-border mt-8 pt-8 text-center text-muted-foreground">
-            <p>&copy; 2024 مخبز الجودية. جميع الحقوق محفوظة.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

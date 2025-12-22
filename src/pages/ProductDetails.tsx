@@ -1,71 +1,131 @@
-
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, ShoppingCart, Star } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ShoppingCart, Star, Heart, Clock, Thermometer, Calendar, Leaf, ChevronLeft, ChevronRight, Minus, Plus, MapPin } from 'lucide-react';
 import { productService } from '@/utils/localStorage';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const ProductDetails = () => {
   const { id } = useParams();
+  const { t, language, dir } = useLanguage();
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [isFavorite, setIsFavorite] = useState(false);
+
   const products = productService.getAll();
   const product = products.find(p => p.id === id);
 
+  // صور المنتج (محاكاة معرض الصور)
+  const productImages = product ? [
+    product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
+    'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600',
+    'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600',
+    'https://images.unsplash.com/photo-1587668178277-295251f900ce?w=600',
+  ] : [];
+
+  const ArrowIcon = language === 'ar' ? ArrowRight : ArrowLeft;
+
   if (!product) {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
-        <Card className="p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">المنتج غير موجود</h2>
-          <Link to="/products">
-            <Button className="bg-emerald-500 hover:bg-emerald-600">
-              العودة للمنتجات
-            </Button>
-          </Link>
-        </Card>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        <div className="flex items-center justify-center py-32">
+          <Card className="p-8 text-center border-border/50">
+            <h2 className="text-2xl font-bold text-foreground mb-4">{t('productNotFound')}</h2>
+            <Link to="/products">
+              <Button className="gap-2">
+                <ArrowIcon className="w-4 h-4" />
+                {t('backToProducts')}
+              </Button>
+            </Link>
+          </Card>
+        </div>
+        <Footer />
       </div>
     );
   }
 
+  const relatedProducts = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+
+  const productInfo = language === 'ar' ? [
+    { icon: Clock, label: 'وقت التحضير', value: '2-3 ساعات' },
+    { icon: Calendar, label: 'مدة الصلاحية', value: '3 أيام' },
+    { icon: Thermometer, label: 'درجة الحرارة', value: 'حفظ بارد' },
+    { icon: Leaf, label: 'المكونات', value: 'طبيعية 100%' },
+  ] : [
+    { icon: Clock, label: 'Prep Time', value: '2-3 hours' },
+    { icon: Calendar, label: 'Shelf Life', value: '3 days' },
+    { icon: Thermometer, label: 'Temperature', value: 'Cold Storage' },
+    { icon: Leaf, label: 'Ingredients', value: '100% Natural' },
+  ];
+
+  // فروع متاحة للمنتج (محاكاة)
+  const availableBranches = [
+    { id: '1', name: language === 'ar' ? 'فرع الرياض - العليا' : 'Riyadh - Olaya', stock: 25 },
+    { id: '2', name: language === 'ar' ? 'فرع جدة - الكورنيش' : 'Jeddah - Corniche', stock: 18 },
+    { id: '3', name: language === 'ar' ? 'فرع الدمام - الفيصلية' : 'Dammam - Faisaliah', stock: 12 },
+  ];
+
   return (
-    <div className="min-h-screen bg-stone-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-emerald-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-4">
-            <div className="flex items-center gap-4">
-              <Link to="/products">
-                <Button variant="outline" size="sm" className="border-emerald-200">
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                  العودة للمنتجات
-                </Button>
-              </Link>
-              <h1 className="text-2xl font-bold text-gray-900">تفاصيل المنتج</h1>
-            </div>
+    <div className="min-h-screen bg-background" dir={dir}>
+      <Navbar />
+      
+      {/* Breadcrumb */}
+      <div className="bg-secondary/20 border-b border-border/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Link to="/" className="hover:text-primary transition-colors">{t('home')}</Link>
+            <ChevronRight className="w-4 h-4" />
+            <Link to="/products" className="hover:text-primary transition-colors">{t('products')}</Link>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-foreground font-medium">{product.name}</span>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* صورة المنتج */}
+        <div className="grid lg:grid-cols-2 gap-10">
+          {/* معرض الصور */}
           <div className="space-y-4">
-            <div className="aspect-square rounded-xl overflow-hidden bg-white shadow-lg">
+            <div className="aspect-square rounded-2xl overflow-hidden bg-secondary/20 relative group">
               <img
-                src={product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600'}
+                src={productImages[selectedImage]}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
+              <Badge className="absolute top-4 start-4 bg-primary text-primary-foreground">{t('featured')}</Badge>
+              
+              {/* Navigation Arrows */}
+              <button 
+                onClick={() => setSelectedImage(prev => prev === 0 ? productImages.length - 1 : prev - 1)}
+                className="absolute start-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={() => setSelectedImage(prev => prev === productImages.length - 1 ? 0 : prev + 1)}
+                className="absolute end-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="aspect-square rounded-lg overflow-hidden bg-white shadow-md">
-                  <img
-                    src={product.image || `https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&q=${80 + i}`}
-                    alt={`${product.name} ${i}`}
-                    className="w-full h-full object-cover opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
-                  />
-                </div>
+            
+            {/* Thumbnails */}
+            <div className="grid grid-cols-4 gap-3">
+              {productImages.map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setSelectedImage(i)}
+                  className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
+                    selectedImage === i ? 'border-primary shadow-lg' : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
               ))}
             </div>
           </div>
@@ -73,75 +133,113 @@ const ProductDetails = () => {
           {/* تفاصيل المنتج */}
           <div className="space-y-6">
             <div>
-              <Badge className="bg-emerald-100 text-emerald-800 mb-4">{product.category}</Badge>
-              <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="flex items-center">
+              <Badge variant="outline" className="mb-3 text-primary border-primary/30">{product.category}</Badge>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">{product.name}</h1>
+              
+              {/* Rating */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star key={star} className="w-5 h-5 text-yellow-400 fill-current" />
                   ))}
                 </div>
-                <span className="text-gray-600">(4.9) - 125 تقييم</span>
+                <span className="text-muted-foreground">(4.9) - 125 {t('rating')}</span>
               </div>
-              <p className="text-gray-600 leading-relaxed mb-6">{product.description}</p>
+              
+              <p className="text-muted-foreground leading-relaxed">{product.description}</p>
             </div>
 
-            <Card>
+            {/* Price & Quantity */}
+            <Card className="border-border/50">
               <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-bold text-emerald-600">{product.price} ر.س</span>
-                  <span className="text-gray-600">للوحدة ({product.unit})</span>
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <span className="text-3xl font-bold text-primary">{product.price}</span>
+                    <span className="text-lg text-muted-foreground ms-2">{t('sar')}</span>
+                  </div>
+                  <Badge variant="secondary" className="text-sm">{t('perUnit')} ({product.unit})</Badge>
                 </div>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">الوحدة</span>
-                    <span className="font-medium">{product.unit}</span>
+                
+                {/* Quantity Selector */}
+                <div className="flex items-center gap-4 mb-6">
+                  <span className="text-sm font-medium text-foreground">{language === 'ar' ? 'الكمية:' : 'Quantity:'}</span>
+                  <div className="flex items-center border border-border rounded-lg">
+                    <button 
+                      onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary/50 transition-colors"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-12 text-center font-medium">{quantity}</span>
+                    <button 
+                      onClick={() => setQuantity(prev => prev + 1)}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary/50 transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
                   </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">الفئة</span>
-                    <span className="font-medium">{product.category}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">التوفر</span>
-                    <Badge className="bg-green-100 text-green-800">متوفر</Badge>
-                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {language === 'ar' ? `الإجمالي: ${(product.price * quantity).toFixed(2)} ر.س` : `Total: ${(product.price * quantity).toFixed(2)} SAR`}
+                  </span>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button size="lg" className="flex-1 gap-2">
+                    <ShoppingCart className="w-5 h-5" />
+                    {t('orderProduct')}
+                  </Button>
+                  <Button 
+                    size="lg" 
+                    variant={isFavorite ? "default" : "outline"}
+                    onClick={() => setIsFavorite(!isFavorite)}
+                    className="gap-2"
+                  >
+                    <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+                  </Button>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="space-y-4">
-              <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3">
-                <ShoppingCart className="w-5 h-5 ml-2" />
-                طلب المنتج
-              </Button>
-              <Button variant="outline" className="w-full border-emerald-200 text-emerald-700 hover:bg-emerald-50">
-                إضافة للمفضلة
-              </Button>
-            </div>
-
-            {/* معلومات إضافية */}
-            <Card>
+            {/* Product Info */}
+            <Card className="border-border/50">
               <CardHeader>
-                <CardTitle className="text-lg">معلومات المنتج</CardTitle>
+                <CardTitle className="text-lg">{t('productInfo')}</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-600 block">وقت التحضير</span>
-                    <span className="font-medium">2-3 ساعات</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-600 block">مدة الصلاحية</span>
-                    <span className="font-medium">3 أيام</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-600 block">درجة الحرارة</span>
-                    <span className="font-medium">حفظ بارد</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-600 block">المكونات</span>
-                    <span className="font-medium">طبيعية 100%</span>
-                  </div>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  {productInfo.map((info, index) => (
+                    <div key={index} className="flex items-center gap-3 p-3 bg-secondary/20 rounded-lg">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <info.icon className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{info.label}</p>
+                        <p className="text-sm font-medium text-foreground">{info.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Available in Branches */}
+            <Card className="border-border/50">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-primary" />
+                  {language === 'ar' ? 'متوفر في الفروع' : 'Available in Branches'}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {availableBranches.map((branch) => (
+                    <div key={branch.id} className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg">
+                      <span className="text-sm font-medium text-foreground">{branch.name}</span>
+                      <Badge variant={branch.stock > 10 ? "default" : "secondary"} className="text-xs">
+                        {branch.stock} {language === 'ar' ? 'متوفر' : 'available'}
+                      </Badge>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -149,34 +247,38 @@ const ProductDetails = () => {
         </div>
 
         {/* منتجات مشابهة */}
-        <div className="mt-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">منتجات مشابهة</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3).map((relatedProduct) => (
-              <Card key={relatedProduct.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="aspect-square overflow-hidden">
-                  <img
-                    src={relatedProduct.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300'}
-                    alt={relatedProduct.name}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform"
-                  />
-                </div>
-                <CardContent className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2">{relatedProduct.name}</h3>
-                  <div className="flex items-center justify-between">
-                    <span className="text-emerald-600 font-bold">{relatedProduct.price} ر.س</span>
-                    <Link to={`/products/${relatedProduct.id}`}>
-                      <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600">
-                        عرض التفاصيل
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+        {relatedProducts.length > 0 && (
+          <div className="mt-16">
+            <h2 className="text-2xl font-bold text-foreground mb-8">{t('similarProducts')}</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {relatedProducts.map((relatedProduct) => (
+                <Link key={relatedProduct.id} to={`/products/${relatedProduct.id}`}>
+                  <Card className="overflow-hidden border-border/50 hover:shadow-lg hover:border-primary/30 transition-all duration-300 group">
+                    <div className="aspect-square overflow-hidden">
+                      <img
+                        src={relatedProduct.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300'}
+                        alt={relatedProduct.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-semibold text-foreground mb-2 line-clamp-1">{relatedProduct.name}</h3>
+                      <div className="flex items-center justify-between">
+                        <span className="text-primary font-bold">{relatedProduct.price} {t('sar')}</span>
+                        <Button size="sm" variant="ghost" className="text-xs">
+                          {t('viewDetails')}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
+
+      <Footer />
     </div>
   );
 };
