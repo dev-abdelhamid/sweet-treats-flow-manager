@@ -81,7 +81,7 @@ export interface Order {
     price: number;
   }[];
   totalAmount: number;
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready';
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready' | 'approved' | 'partially_available' | 'delivered';
   priority?: 'low' | 'medium' | 'high';
   requestedDeliveryDate: string;
   notes?: string;
@@ -140,6 +140,117 @@ export interface Notification {
   createdAt: string;
 }
 
+// New Types for Inventory and Sales
+export interface InventoryItem {
+  id: string;
+  branchId: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  minQuantity: number;
+  maxQuantity: number;
+  lastUpdated: string;
+}
+
+export interface FactoryInventory {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  minQuantity: number;
+  lastUpdated: string;
+}
+
+export interface BranchOrder {
+  id: string;
+  branchId: string;
+  branchName: string;
+  items: {
+    productId: string;
+    productName: string;
+    requestedQuantity: number;
+    availableQuantity: number;
+    status: 'available' | 'partial' | 'pending_production';
+  }[];
+  status: 'pending' | 'processing' | 'partially_fulfilled' | 'in_production' | 'ready' | 'delivered' | 'cancelled';
+  totalItems: number;
+  fulfilledItems: number;
+  priority: 'low' | 'medium' | 'high';
+  notes?: string;
+  requestedDate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductionTask {
+  id: string;
+  branchOrderId: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  departmentId: string;
+  chefId?: string;
+  chefName?: string;
+  status: 'pending' | 'assigned' | 'accepted' | 'in_progress' | 'completed' | 'rejected';
+  priority: 'low' | 'medium' | 'high';
+  dueDate: string;
+  notes?: string;
+  assignedAt?: string;
+  acceptedAt?: string;
+  startedAt?: string;
+  completedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Customer {
+  id: string;
+  branchId: string;
+  name: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  totalOrders: number;
+  totalSpent: number;
+  lastOrderDate?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Sale {
+  id: string;
+  branchId: string;
+  customerId?: string;
+  customerName?: string;
+  items: {
+    productId: string;
+    productName: string;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+  }[];
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  paymentMethod: 'cash' | 'card' | 'transfer';
+  status: 'completed' | 'refunded' | 'partial_refund';
+  notes?: string;
+  createdAt: string;
+}
+
+export interface DailySalesReport {
+  id: string;
+  branchId: string;
+  date: string;
+  totalSales: number;
+  totalOrders: number;
+  totalCustomers: number;
+  topProducts: { productId: string; productName: string; quantity: number; revenue: number }[];
+  createdAt: string;
+}
+
 export interface AljoudiaStore {
   // State
   users: User[];
@@ -153,6 +264,15 @@ export interface AljoudiaStore {
   notifications: Notification[];
   currentUser: User | null;
   isAuthenticated: boolean;
+  
+  // New State
+  branchInventory: InventoryItem[];
+  factoryInventory: FactoryInventory[];
+  branchOrders: BranchOrder[];
+  productionTasks: ProductionTask[];
+  customers: Customer[];
+  sales: Sale[];
+  dailySalesReports: DailySalesReport[];
 
   // Auth methods
   login: (email: string, password: string) => User | null;
@@ -217,6 +337,44 @@ export interface AljoudiaStore {
   markNotificationAsRead: (id: string) => void;
   deleteNotification: (id: string) => void;
 
+  // Branch Inventory Methods
+  getBranchInventory: (branchId: string) => InventoryItem[];
+  updateBranchInventory: (branchId: string, productId: string, quantity: number) => void;
+  addToBranchInventory: (branchId: string, productId: string, quantity: number) => void;
+  subtractFromBranchInventory: (branchId: string, productId: string, quantity: number) => boolean;
+
+  // Factory Inventory Methods
+  getFactoryInventory: () => FactoryInventory[];
+  updateFactoryInventory: (productId: string, quantity: number) => void;
+  checkFactoryAvailability: (productId: string, quantity: number) => { available: boolean; availableQuantity: number };
+
+  // Branch Order Methods
+  getBranchOrders: (branchId?: string) => BranchOrder[];
+  createBranchOrder: (orderData: Omit<BranchOrder, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'fulfilledItems'>) => BranchOrder;
+  processBranchOrder: (orderId: string) => void;
+  updateBranchOrderStatus: (orderId: string, status: BranchOrder['status']) => void;
+  confirmBranchOrderDelivery: (orderId: string) => void;
+
+  // Production Task Methods
+  getProductionTasks: (chefId?: string, departmentId?: string) => ProductionTask[];
+  assignProductionTask: (taskId: string, chefId: string) => void;
+  acceptProductionTask: (taskId: string) => void;
+  startProductionTask: (taskId: string) => void;
+  completeProductionTask: (taskId: string) => void;
+  rejectProductionTask: (taskId: string, reason: string) => void;
+
+  // Customer Methods
+  getCustomers: (branchId: string) => Customer[];
+  addCustomer: (customerData: Omit<Customer, 'id' | 'totalOrders' | 'totalSpent' | 'createdAt' | 'updatedAt'>) => Customer;
+  updateCustomer: (id: string, customerData: Partial<Customer>) => void;
+  deleteCustomer: (id: string) => void;
+
+  // Sales Methods
+  getSales: (branchId: string, date?: string) => Sale[];
+  createSale: (saleData: Omit<Sale, 'id' | 'createdAt'>) => Sale;
+  getDailySalesReport: (branchId: string, date: string) => DailySalesReport | undefined;
+  generateDailySalesReport: (branchId: string, date: string) => DailySalesReport;
+
   // Utility methods
   initializeSampleData: () => void;
 }
@@ -238,6 +396,13 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       notifications: [],
       currentUser: null,
       isAuthenticated: false,
+      branchInventory: [],
+      factoryInventory: [],
+      branchOrders: [],
+      productionTasks: [],
+      customers: [],
+      sales: [],
+      dailySalesReports: [],
 
       // Auth methods
       login: (email: string, password: string) => {
@@ -341,7 +506,6 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       },
 
       assignChefToDepartment: (chefId, departmentId) => {
-        // Update chef's department
         set(state => ({
           chefs: state.chefs.map(chef =>
             chef.id === chefId
@@ -350,7 +514,6 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           )
         }));
 
-        // Update department's chef
         set(state => ({
           departments: state.departments.map(dept =>
             dept.id === departmentId
@@ -575,6 +738,459 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         set(state => ({ notifications: state.notifications.filter(notification => notification.id !== id) }));
       },
 
+      // Branch Inventory Methods
+      getBranchInventory: (branchId) => {
+        return get().branchInventory.filter(item => item.branchId === branchId);
+      },
+
+      updateBranchInventory: (branchId, productId, quantity) => {
+        set(state => ({
+          branchInventory: state.branchInventory.map(item =>
+            item.branchId === branchId && item.productId === productId
+              ? { ...item, quantity, lastUpdated: new Date().toISOString() }
+              : item
+          )
+        }));
+      },
+
+      addToBranchInventory: (branchId, productId, quantity) => {
+        const existing = get().branchInventory.find(
+          item => item.branchId === branchId && item.productId === productId
+        );
+        
+        if (existing) {
+          set(state => ({
+            branchInventory: state.branchInventory.map(item =>
+              item.branchId === branchId && item.productId === productId
+                ? { ...item, quantity: item.quantity + quantity, lastUpdated: new Date().toISOString() }
+                : item
+            )
+          }));
+        } else {
+          const product = get().products.find(p => p.id === productId);
+          const newItem: InventoryItem = {
+            id: generateId(),
+            branchId,
+            productId,
+            productName: product?.name || 'منتج غير معروف',
+            quantity,
+            minQuantity: 10,
+            maxQuantity: 100,
+            lastUpdated: new Date().toISOString()
+          };
+          set(state => ({ branchInventory: [...state.branchInventory, newItem] }));
+        }
+      },
+
+      subtractFromBranchInventory: (branchId, productId, quantity) => {
+        const existing = get().branchInventory.find(
+          item => item.branchId === branchId && item.productId === productId
+        );
+        
+        if (existing && existing.quantity >= quantity) {
+          set(state => ({
+            branchInventory: state.branchInventory.map(item =>
+              item.branchId === branchId && item.productId === productId
+                ? { ...item, quantity: item.quantity - quantity, lastUpdated: new Date().toISOString() }
+                : item
+            )
+          }));
+          return true;
+        }
+        return false;
+      },
+
+      // Factory Inventory Methods
+      getFactoryInventory: () => get().factoryInventory,
+
+      updateFactoryInventory: (productId, quantity) => {
+        set(state => ({
+          factoryInventory: state.factoryInventory.map(item =>
+            item.productId === productId
+              ? { ...item, quantity, lastUpdated: new Date().toISOString() }
+              : item
+          )
+        }));
+      },
+
+      checkFactoryAvailability: (productId, quantity) => {
+        const item = get().factoryInventory.find(i => i.productId === productId);
+        if (item) {
+          return {
+            available: item.quantity >= quantity,
+            availableQuantity: item.quantity
+          };
+        }
+        return { available: false, availableQuantity: 0 };
+      },
+
+      // Branch Order Methods
+      getBranchOrders: (branchId) => {
+        if (branchId) {
+          return get().branchOrders.filter(order => order.branchId === branchId);
+        }
+        return get().branchOrders;
+      },
+
+      createBranchOrder: (orderData) => {
+        const now = new Date().toISOString();
+        const newOrder: BranchOrder = {
+          ...orderData,
+          id: generateId(),
+          status: 'pending',
+          fulfilledItems: 0,
+          createdAt: now,
+          updatedAt: now
+        };
+        set(state => ({ branchOrders: [...state.branchOrders, newOrder] }));
+        return newOrder;
+      },
+
+      processBranchOrder: (orderId) => {
+        const order = get().branchOrders.find(o => o.id === orderId);
+        if (!order) return;
+
+        const products = get().products;
+        const factoryInventory = get().factoryInventory;
+        const departments = get().departments;
+        const chefs = get().chefs;
+
+        const updatedItems = order.items.map(item => {
+          const factoryItem = factoryInventory.find(f => f.productId === item.productId);
+          const availableQty = factoryItem?.quantity || 0;
+
+          if (availableQty >= item.requestedQuantity) {
+            // Fully available from factory
+            get().updateFactoryInventory(item.productId, availableQty - item.requestedQuantity);
+            return { ...item, availableQuantity: item.requestedQuantity, status: 'available' as const };
+          } else if (availableQty > 0) {
+            // Partially available
+            get().updateFactoryInventory(item.productId, 0);
+            const remaining = item.requestedQuantity - availableQty;
+            
+            // Create production task for remaining
+            const product = products.find(p => p.id === item.productId);
+            if (product?.departmentId) {
+              const dept = departments.find(d => d.id === product.departmentId);
+              const availableChef = chefs.find(c => c.departmentId === product.departmentId && c.status === 'active');
+              
+              const task: ProductionTask = {
+                id: generateId(),
+                branchOrderId: orderId,
+                productId: item.productId,
+                productName: item.productName,
+                quantity: remaining,
+                departmentId: product.departmentId,
+                chefId: availableChef?.id,
+                chefName: availableChef?.name,
+                status: availableChef ? 'assigned' : 'pending',
+                priority: order.priority,
+                dueDate: order.requestedDate,
+                assignedAt: availableChef ? new Date().toISOString() : undefined,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              };
+              set(state => ({ productionTasks: [...state.productionTasks, task] }));
+            }
+            
+            return { ...item, availableQuantity: availableQty, status: 'partial' as const };
+          } else {
+            // Not available - create production task
+            const product = products.find(p => p.id === item.productId);
+            if (product?.departmentId) {
+              const availableChef = chefs.find(c => c.departmentId === product.departmentId && c.status === 'active');
+              
+              const task: ProductionTask = {
+                id: generateId(),
+                branchOrderId: orderId,
+                productId: item.productId,
+                productName: item.productName,
+                quantity: item.requestedQuantity,
+                departmentId: product.departmentId,
+                chefId: availableChef?.id,
+                chefName: availableChef?.name,
+                status: availableChef ? 'assigned' : 'pending',
+                priority: order.priority,
+                dueDate: order.requestedDate,
+                assignedAt: availableChef ? new Date().toISOString() : undefined,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              };
+              set(state => ({ productionTasks: [...state.productionTasks, task] }));
+            }
+            
+            return { ...item, availableQuantity: 0, status: 'pending_production' as const };
+          }
+        });
+
+        const fulfilledItems = updatedItems.filter(i => i.status === 'available').length;
+        const hasPartial = updatedItems.some(i => i.status === 'partial');
+        const allInProduction = updatedItems.every(i => i.status === 'pending_production');
+
+        let newStatus: BranchOrder['status'] = 'processing';
+        if (fulfilledItems === updatedItems.length) {
+          newStatus = 'ready';
+        } else if (hasPartial || (fulfilledItems > 0 && fulfilledItems < updatedItems.length)) {
+          newStatus = 'partially_fulfilled';
+        } else if (allInProduction) {
+          newStatus = 'in_production';
+        }
+
+        set(state => ({
+          branchOrders: state.branchOrders.map(o =>
+            o.id === orderId
+              ? { ...o, items: updatedItems, status: newStatus, fulfilledItems, updatedAt: new Date().toISOString() }
+              : o
+          )
+        }));
+      },
+
+      updateBranchOrderStatus: (orderId, status) => {
+        set(state => ({
+          branchOrders: state.branchOrders.map(order =>
+            order.id === orderId
+              ? { ...order, status, updatedAt: new Date().toISOString() }
+              : order
+          )
+        }));
+      },
+
+      confirmBranchOrderDelivery: (orderId) => {
+        const order = get().branchOrders.find(o => o.id === orderId);
+        if (!order) return;
+
+        // Add items to branch inventory
+        order.items.forEach(item => {
+          const quantityToAdd = item.status === 'available' ? item.requestedQuantity : item.availableQuantity;
+          if (quantityToAdd > 0) {
+            get().addToBranchInventory(order.branchId, item.productId, quantityToAdd);
+          }
+        });
+
+        set(state => ({
+          branchOrders: state.branchOrders.map(o =>
+            o.id === orderId
+              ? { ...o, status: 'delivered', updatedAt: new Date().toISOString() }
+              : o
+          )
+        }));
+      },
+
+      // Production Task Methods
+      getProductionTasks: (chefId, departmentId) => {
+        let tasks = get().productionTasks;
+        if (chefId) {
+          tasks = tasks.filter(t => t.chefId === chefId);
+        }
+        if (departmentId) {
+          tasks = tasks.filter(t => t.departmentId === departmentId);
+        }
+        return tasks;
+      },
+
+      assignProductionTask: (taskId, chefId) => {
+        const chef = get().chefs.find(c => c.id === chefId);
+        set(state => ({
+          productionTasks: state.productionTasks.map(task =>
+            task.id === taskId
+              ? { 
+                  ...task, 
+                  chefId, 
+                  chefName: chef?.name,
+                  status: 'assigned',
+                  assignedAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString() 
+                }
+              : task
+          )
+        }));
+      },
+
+      acceptProductionTask: (taskId) => {
+        set(state => ({
+          productionTasks: state.productionTasks.map(task =>
+            task.id === taskId
+              ? { ...task, status: 'accepted', acceptedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+              : task
+          )
+        }));
+      },
+
+      startProductionTask: (taskId) => {
+        set(state => ({
+          productionTasks: state.productionTasks.map(task =>
+            task.id === taskId
+              ? { ...task, status: 'in_progress', startedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+              : task
+          )
+        }));
+      },
+
+      completeProductionTask: (taskId) => {
+        const task = get().productionTasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        // Add produced quantity to factory inventory
+        const existing = get().factoryInventory.find(f => f.productId === task.productId);
+        if (existing) {
+          get().updateFactoryInventory(task.productId, existing.quantity + task.quantity);
+        }
+
+        // Update chef's completed orders
+        if (task.chefId) {
+          const chef = get().chefs.find(c => c.id === task.chefId);
+          if (chef) {
+            get().updateChef(task.chefId, { completedOrders: chef.completedOrders + 1 });
+          }
+        }
+
+        set(state => ({
+          productionTasks: state.productionTasks.map(t =>
+            t.id === taskId
+              ? { ...t, status: 'completed', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+              : t
+          )
+        }));
+
+        // Check if all tasks for the branch order are completed
+        const branchOrder = get().branchOrders.find(o => o.id === task.branchOrderId);
+        if (branchOrder) {
+          const orderTasks = get().productionTasks.filter(t => t.branchOrderId === task.branchOrderId);
+          const allCompleted = orderTasks.every(t => t.status === 'completed');
+          if (allCompleted) {
+            get().updateBranchOrderStatus(task.branchOrderId, 'ready');
+          }
+        }
+      },
+
+      rejectProductionTask: (taskId, reason) => {
+        set(state => ({
+          productionTasks: state.productionTasks.map(task =>
+            task.id === taskId
+              ? { ...task, status: 'rejected', notes: reason, updatedAt: new Date().toISOString() }
+              : task
+          )
+        }));
+      },
+
+      // Customer Methods
+      getCustomers: (branchId) => {
+        return get().customers.filter(c => c.branchId === branchId);
+      },
+
+      addCustomer: (customerData) => {
+        const now = new Date().toISOString();
+        const newCustomer: Customer = {
+          ...customerData,
+          id: generateId(),
+          totalOrders: 0,
+          totalSpent: 0,
+          createdAt: now,
+          updatedAt: now
+        };
+        set(state => ({ customers: [...state.customers, newCustomer] }));
+        return newCustomer;
+      },
+
+      updateCustomer: (id, customerData) => {
+        set(state => ({
+          customers: state.customers.map(customer =>
+            customer.id === id
+              ? { ...customer, ...customerData, updatedAt: new Date().toISOString() }
+              : customer
+          )
+        }));
+      },
+
+      deleteCustomer: (id) => {
+        set(state => ({ customers: state.customers.filter(c => c.id !== id) }));
+      },
+
+      // Sales Methods
+      getSales: (branchId, date) => {
+        let sales = get().sales.filter(s => s.branchId === branchId);
+        if (date) {
+          sales = sales.filter(s => s.createdAt.startsWith(date));
+        }
+        return sales;
+      },
+
+      createSale: (saleData) => {
+        const newSale: Sale = {
+          ...saleData,
+          id: generateId(),
+          createdAt: new Date().toISOString()
+        };
+        
+        // Subtract from branch inventory
+        saleData.items.forEach(item => {
+          get().subtractFromBranchInventory(saleData.branchId, item.productId, item.quantity);
+        });
+
+        // Update customer if exists
+        if (saleData.customerId) {
+          const customer = get().customers.find(c => c.id === saleData.customerId);
+          if (customer) {
+            get().updateCustomer(saleData.customerId, {
+              totalOrders: customer.totalOrders + 1,
+              totalSpent: customer.totalSpent + saleData.total,
+              lastOrderDate: new Date().toISOString()
+            });
+          }
+        }
+
+        set(state => ({ sales: [...state.sales, newSale] }));
+        return newSale;
+      },
+
+      getDailySalesReport: (branchId, date) => {
+        return get().dailySalesReports.find(r => r.branchId === branchId && r.date === date);
+      },
+
+      generateDailySalesReport: (branchId, date) => {
+        const sales = get().getSales(branchId, date);
+        
+        const totalSales = sales.reduce((sum, s) => sum + s.total, 0);
+        const totalOrders = sales.length;
+        const customerIds = new Set(sales.filter(s => s.customerId).map(s => s.customerId));
+        const totalCustomers = customerIds.size;
+
+        // Calculate top products
+        const productSales: Record<string, { productId: string; productName: string; quantity: number; revenue: number }> = {};
+        sales.forEach(sale => {
+          sale.items.forEach(item => {
+            if (!productSales[item.productId]) {
+              productSales[item.productId] = {
+                productId: item.productId,
+                productName: item.productName,
+                quantity: 0,
+                revenue: 0
+              };
+            }
+            productSales[item.productId].quantity += item.quantity;
+            productSales[item.productId].revenue += item.totalPrice;
+          });
+        });
+
+        const topProducts = Object.values(productSales)
+          .sort((a, b) => b.revenue - a.revenue)
+          .slice(0, 5);
+
+        const report: DailySalesReport = {
+          id: generateId(),
+          branchId,
+          date,
+          totalSales,
+          totalOrders,
+          totalCustomers,
+          topProducts,
+          createdAt: new Date().toISOString()
+        };
+
+        set(state => ({ dailySalesReports: [...state.dailySalesReports, report] }));
+        return report;
+      },
+
       // Initialize sample data
       initializeSampleData: () => {
         const now = new Date().toISOString();
@@ -597,6 +1213,28 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             email: 'technical@aljoudia.com',
             password: '123456',
             role: 'technical',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'user-3',
+            name: 'خالد السعد',
+            email: 'branch@aljoudia.com',
+            password: '123456',
+            role: 'branch',
+            branchId: 'branch-1',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'user-4',
+            name: 'محمد الأحمد',
+            email: 'chef@aljoudia.com',
+            password: '123456',
+            role: 'chef',
+            departmentId: 'dept-1',
             isActive: true,
             createdAt: now,
             updatedAt: now,
@@ -639,7 +1277,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'dept-1',
             name: 'قسم الكيك',
             description: 'قسم متخصص في إنتاج جميع أنواع الكيك',
-            chefs: [],
+            chefs: ['chef-1'],
             status: 'active',
             createdAt: now,
             updatedAt: now,
@@ -648,7 +1286,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'dept-2',
             name: 'قسم الحلويات الشرقية',
             description: 'قسم متخصص في الحلويات الشرقية التقليدية',
-            chefs: [],
+            chefs: ['chef-2'],
             status: 'active',
             createdAt: now,
             updatedAt: now,
@@ -713,6 +1351,52 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             createdAt: now,
             updatedAt: now,
           },
+          {
+            id: 'product-3',
+            name: 'كنافة نابلسية',
+            category: 'حلويات شرقية',
+            price: 120,
+            description: 'كنافة طازجة بالجبن والقطر',
+            departmentId: 'dept-2',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'product-4',
+            name: 'تارت الفواكه',
+            category: 'كيك',
+            price: 90,
+            description: 'تارت طازج مع تشكيلة فواكه موسمية',
+            departmentId: 'dept-1',
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
+
+        // Sample factory inventory
+        const sampleFactoryInventory: FactoryInventory[] = [
+          { id: 'fi-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 25, minQuantity: 10, lastUpdated: now },
+          { id: 'fi-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 50, minQuantity: 20, lastUpdated: now },
+          { id: 'fi-3', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 15, minQuantity: 10, lastUpdated: now },
+          { id: 'fi-4', productId: 'product-4', productName: 'تارت الفواكه', quantity: 30, minQuantity: 15, lastUpdated: now },
+        ];
+
+        // Sample branch inventory
+        const sampleBranchInventory: InventoryItem[] = [
+          { id: 'bi-1', branchId: 'branch-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 10, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
+          { id: 'bi-2', branchId: 'branch-1', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 20, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
+          { id: 'bi-3', branchId: 'branch-1', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 8, minQuantity: 5, maxQuantity: 40, lastUpdated: now },
+          { id: 'bi-4', branchId: 'branch-2', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 5, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
+          { id: 'bi-5', branchId: 'branch-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 15, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
+        ];
+
+        // Sample customers
+        const sampleCustomers: Customer[] = [
+          { id: 'cust-1', branchId: 'branch-1', name: 'عبدالله الراشد', phone: '0551234567', email: 'abdullah@email.com', totalOrders: 15, totalSpent: 2500, createdAt: now, updatedAt: now },
+          { id: 'cust-2', branchId: 'branch-1', name: 'نورة السالم', phone: '0559876543', email: 'noura@email.com', totalOrders: 8, totalSpent: 1200, createdAt: now, updatedAt: now },
+          { id: 'cust-3', branchId: 'branch-2', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
         ];
 
         // Sample orders
@@ -796,6 +1480,13 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           tasks: sampleTasks,
           returns: sampleReturns,
           notifications: [],
+          branchInventory: sampleBranchInventory,
+          factoryInventory: sampleFactoryInventory,
+          branchOrders: [],
+          productionTasks: [],
+          customers: sampleCustomers,
+          sales: [],
+          dailySalesReports: [],
         });
 
         console.log('تم تهيئة البيانات النموذجية بنجاح');
