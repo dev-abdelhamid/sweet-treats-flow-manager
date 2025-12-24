@@ -11,6 +11,7 @@ import Products from './pages/Products';
 import Branches from './pages/Branches';
 import ProductDetails from './pages/ProductDetails';
 import BranchDetails from './pages/BranchDetails';
+import CustomCakeOrder from './pages/CustomCakeOrder';
 
 // Admin Pages
 import AddProduct from './pages/admin/AddProduct';
@@ -65,6 +66,7 @@ function App() {
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/branches" element={<Branches />} />
         <Route path="/branches/:id" element={<BranchDetails />} />
+        <Route path="/custom-order" element={<CustomCakeOrder />} />
         <Route path="/login" element={<Login />} />
         
         {/* Protected Routes */}

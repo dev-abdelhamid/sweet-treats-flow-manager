@@ -6,6 +6,10 @@ import Stats from '@/components/Stats';
 import Footer from '@/components/Footer';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import BranchesPreview from '@/components/BranchesPreview';
+import CustomOrderCTA from '@/components/CustomOrderCTA';
+import Testimonials from '@/components/Testimonials';
+import WhyChooseUs from '@/components/WhyChooseUs';
+import Newsletter from '@/components/Newsletter';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
@@ -16,9 +20,13 @@ const Index = () => {
       <Navbar />
       <Hero />
       <FeaturedProducts />
+      <CustomOrderCTA />
       <Features />
+      <WhyChooseUs />
       <BranchesPreview />
+      <Testimonials />
       <Stats />
+      <Newsletter />
       <Footer />
     </div>
   );
