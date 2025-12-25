@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import ProtectedRoute from './components/ProtectedRoute';
 import Index from './pages/Index';
@@ -12,6 +13,11 @@ import Branches from './pages/Branches';
 import ProductDetails from './pages/ProductDetails';
 import BranchDetails from './pages/BranchDetails';
 import CustomCakeOrder from './pages/CustomCakeOrder';
+
+// Service Pages
+import WeddingCakes from './pages/services/WeddingCakes';
+import OccasionSweets from './pages/services/OccasionSweets';
+import DeliveryService from './pages/services/DeliveryService';
 
 // Admin Pages
 import AddProduct from './pages/admin/AddProduct';
@@ -30,6 +36,7 @@ import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
 import ProductionDashboard from './pages/admin/ProductionDashboard';
+import ProductionManagement from './pages/admin/ProductionManagement';
 
 // Technical Pages
 import TechnicalDashboard from './pages/technical/TechnicalDashboard';
@@ -54,20 +61,26 @@ import NotFound from './pages/NotFound';
 
 function App() {
   return (
-    <LanguageProvider>
-      <Toaster />
-      <Router>
-        <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Index />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/products/:id" element={<ProductDetails />} />
-        <Route path="/branches" element={<Branches />} />
-        <Route path="/branches/:id" element={<BranchDetails />} />
-        <Route path="/custom-order" element={<CustomCakeOrder />} />
-        <Route path="/login" element={<Login />} />
+    <HelmetProvider>
+      <LanguageProvider>
+        <Toaster />
+        <Router>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<Index />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/:id" element={<ProductDetails />} />
+            <Route path="/branches" element={<Branches />} />
+            <Route path="/branches/:id" element={<BranchDetails />} />
+            <Route path="/custom-order" element={<CustomCakeOrder />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Service Pages */}
+            <Route path="/services/wedding-cakes" element={<WeddingCakes />} />
+            <Route path="/services/occasion-sweets" element={<OccasionSweets />} />
+            <Route path="/services/delivery" element={<DeliveryService />} />
         
         {/* Protected Routes */}
         <Route path="/dashboard" element={
@@ -76,13 +89,18 @@ function App() {
           </ProtectedRoute>
         } />
         
-        {/* Admin Routes */}
-        <Route path="/admin/production" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <ProductionDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/products" element={
+            {/* Admin Routes */}
+            <Route path="/admin/production" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ProductionDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/production-management" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ProductionManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/products" element={
           <ProtectedRoute allowedRoles={['admin', 'technical']}>
             <ProductsAdmin />
           </ProtectedRoute>

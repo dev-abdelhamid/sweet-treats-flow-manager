@@ -1,0 +1,288 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Gift, Star, PartyPopper, Cake, Phone, ShoppingBag,
+  ChevronRight, Heart, Sparkles, Users
+} from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+const OccasionSweets = () => {
+  const { language, dir, t } = useLanguage();
+
+  const occasions = [
+    {
+      id: 1,
+      name: language === 'ar' ? 'أعياد الميلاد' : 'Birthdays',
+      icon: '🎂',
+      image: 'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=600',
+      description: language === 'ar' ? 'كيكات وحلويات لأعياد ميلاد لا تُنسى' : 'Cakes and sweets for unforgettable birthdays',
+    },
+    {
+      id: 2,
+      name: language === 'ar' ? 'حفلات التخرج' : 'Graduations',
+      icon: '🎓',
+      image: 'https://images.unsplash.com/photo-1562777717-dc6984f65a63?w=600',
+      description: language === 'ar' ? 'احتفل بإنجازاتك مع أشهى الحلويات' : 'Celebrate your achievements with the finest sweets',
+    },
+    {
+      id: 3,
+      name: language === 'ar' ? 'المواليد' : 'Baby Showers',
+      icon: '👶',
+      image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600',
+      description: language === 'ar' ? 'رحب بمولودك الجديد بأجمل الحلويات' : 'Welcome your new baby with the most beautiful sweets',
+    },
+    {
+      id: 4,
+      name: language === 'ar' ? 'خطوبة وزواج' : 'Engagement & Wedding',
+      icon: '💍',
+      image: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=600',
+      description: language === 'ar' ? 'حلويات فاخرة للمناسبات الخاصة' : 'Luxury sweets for special occasions',
+    },
+    {
+      id: 5,
+      name: language === 'ar' ? 'الأعياد الدينية' : 'Religious Holidays',
+      icon: '🌙',
+      image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
+      description: language === 'ar' ? 'تشكيلات خاصة للعيد ورمضان' : 'Special collections for Eid and Ramadan',
+    },
+    {
+      id: 6,
+      name: language === 'ar' ? 'المناسبات الرسمية' : 'Corporate Events',
+      icon: '🏢',
+      image: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600',
+      description: language === 'ar' ? 'حلويات احترافية لمناسبات الشركات' : 'Professional sweets for corporate events',
+    },
+  ];
+
+  const sweetTypes = [
+    { name: language === 'ar' ? 'بقلاوة فاخرة' : 'Premium Baklava', price: '150', unit: language === 'ar' ? 'كيلو' : 'kg' },
+    { name: language === 'ar' ? 'كنافة نابلسية' : 'Nabulsi Kunafa', price: '120', unit: language === 'ar' ? 'كيلو' : 'kg' },
+    { name: language === 'ar' ? 'معمول بالتمر' : 'Date Maamoul', price: '100', unit: language === 'ar' ? 'كيلو' : 'kg' },
+    { name: language === 'ar' ? 'حلى فرنسي' : 'French Pastries', price: '80', unit: language === 'ar' ? 'صندوق' : 'box' },
+    { name: language === 'ar' ? 'شوكولاتة فاخرة' : 'Premium Chocolates', price: '200', unit: language === 'ar' ? 'صندوق' : 'box' },
+    { name: language === 'ar' ? 'تشيز كيك' : 'Cheesecake', price: '180', unit: language === 'ar' ? 'قطعة' : 'piece' },
+  ];
+
+  const packages = [
+    {
+      name: language === 'ar' ? 'باقة العائلة' : 'Family Package',
+      price: '500',
+      items: language === 'ar' 
+        ? ['كيكة متوسطة', '2 كيلو حلويات مشكلة', 'علبة شوكولاتة'] 
+        : ['Medium Cake', '2 kg Assorted Sweets', 'Chocolate Box'],
+      popular: false,
+    },
+    {
+      name: language === 'ar' ? 'باقة المناسبات' : 'Occasion Package',
+      price: '1,200',
+      items: language === 'ar' 
+        ? ['كيكة كبيرة', '5 كيلو حلويات مشكلة', '2 علبة شوكولاتة', 'توصيل مجاني']
+        : ['Large Cake', '5 kg Assorted Sweets', '2 Chocolate Boxes', 'Free Delivery'],
+      popular: true,
+    },
+    {
+      name: language === 'ar' ? 'باقة VIP' : 'VIP Package',
+      price: '2,500',
+      items: language === 'ar' 
+        ? ['كيكة فاخرة', '10 كيلو حلويات', '4 علب شوكولاتة', 'توصيل مجاني', 'تغليف فاخر']
+        : ['Luxury Cake', '10 kg Sweets', '4 Chocolate Boxes', 'Free Delivery', 'Premium Packaging'],
+      popular: false,
+    },
+  ];
+
+  return (
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'حلويات المناسبات | الجودية للحلويات' : 'Occasion Sweets | Al-Joudia Sweets'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'حلويات فاخرة لجميع المناسبات من الجودية. أعياد ميلاد، تخرج، مواليد، خطوبة وزواج. توصيل لجميع مدن السعودية.' :
+          'Luxury sweets for all occasions from Al-Joudia. Birthdays, graduations, baby showers, engagements and weddings. Delivery to all Saudi cities.'
+        } />
+        <meta name="keywords" content={language === 'ar' ?
+          'حلويات مناسبات, بقلاوة, كنافة, معمول, حلويات عربية, السعودية, توصيل حلويات' :
+          'occasion sweets, baklava, kunafa, maamoul, Arabic sweets, Saudi Arabia, sweets delivery'
+        } />
+      </Helmet>
+
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+
+        {/* Hero Section */}
+        <section className="relative bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 py-20 overflow-hidden">
+          <div className="absolute inset-0 opacity-20">
+            <div className="absolute top-10 start-10 text-6xl">🎉</div>
+            <div className="absolute bottom-20 end-20 text-5xl">🍰</div>
+            <div className="absolute top-1/2 start-1/4 text-4xl">🎁</div>
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="text-center max-w-3xl mx-auto">
+              <Badge className="mb-4 bg-amber-100 text-amber-700 border-amber-200">
+                <Gift className="w-3 h-3 me-1" />
+                {language === 'ar' ? 'حلويات المناسبات' : 'Occasion Sweets'}
+              </Badge>
+              <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
+                {language === 'ar' ? 'حلويات تصنع ذكريات لا تُنسى' : 'Sweets That Create Unforgettable Memories'}
+              </h1>
+              <p className="text-lg text-muted-foreground mb-8">
+                {language === 'ar' 
+                  ? 'مهما كانت مناسبتك، لدينا الحلويات المثالية لها. من أعياد الميلاد إلى حفلات الزفاف، نضيف لمسة حلاوة لكل لحظة.'
+                  : 'Whatever your occasion, we have the perfect sweets for it. From birthdays to weddings, we add a touch of sweetness to every moment.'
+                }
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Link to="/products">
+                  <Button size="lg" className="gap-2">
+                    <ShoppingBag className="w-5 h-5" />
+                    {language === 'ar' ? 'تسوق الآن' : 'Shop Now'}
+                  </Button>
+                </Link>
+                <Link to="/contact">
+                  <Button size="lg" variant="outline" className="gap-2">
+                    <Phone className="w-5 h-5" />
+                    {language === 'ar' ? 'اطلب عرض سعر' : 'Get a Quote'}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Occasions Grid */}
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">
+                {language === 'ar' ? 'نغطي جميع مناسباتك' : 'We Cover All Your Occasions'}
+              </h2>
+              <p className="text-muted-foreground">
+                {language === 'ar' ? 'اختر مناسبتك واكتشف تشكيلتنا المميزة' : 'Choose your occasion and discover our special collection'}
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {occasions.map((occasion) => (
+                <Card key={occasion.id} className="overflow-hidden group hover:shadow-xl transition-all cursor-pointer">
+                  <div className="relative h-48">
+                    <img
+                      src={occasion.image}
+                      alt={occasion.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                    <div className="absolute top-4 start-4 text-4xl">{occasion.icon}</div>
+                    <div className="absolute bottom-4 start-4 end-4 text-white">
+                      <h3 className="font-bold text-lg">{occasion.name}</h3>
+                      <p className="text-sm opacity-80">{occasion.description}</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Sweet Types */}
+        <section className="py-16 bg-gradient-to-b from-white to-amber-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">
+                {language === 'ar' ? 'تشكيلتنا المميزة' : 'Our Special Collection'}
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {sweetTypes.map((sweet, index) => (
+                <Card key={index} className="text-center p-4 hover:shadow-lg transition-shadow">
+                  <p className="font-bold mb-2">{sweet.name}</p>
+                  <p className="text-2xl font-bold text-primary">{sweet.price}</p>
+                  <p className="text-sm text-muted-foreground">{t('sar')}/{sweet.unit}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Packages */}
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">
+                {language === 'ar' ? 'باقات المناسبات' : 'Occasion Packages'}
+              </h2>
+              <p className="text-muted-foreground">
+                {language === 'ar' ? 'وفر أكثر مع باقاتنا المميزة' : 'Save more with our special packages'}
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {packages.map((pkg, index) => (
+                <Card key={index} className={`relative p-6 ${pkg.popular ? 'ring-2 ring-primary shadow-xl' : ''}`}>
+                  {pkg.popular && (
+                    <Badge className="absolute -top-3 start-1/2 -translate-x-1/2 bg-primary">
+                      {language === 'ar' ? 'الأكثر طلباً' : 'Most Popular'}
+                    </Badge>
+                  )}
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">{pkg.name}</h3>
+                    <p className="text-4xl font-bold text-primary">{pkg.price}</p>
+                    <p className="text-muted-foreground">{t('sar')}</p>
+                  </div>
+                  <ul className="space-y-3 mb-6">
+                    {pkg.items.map((item, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Star className="w-4 h-4 text-amber-500" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button className="w-full" variant={pkg.popular ? 'default' : 'outline'}>
+                    {language === 'ar' ? 'اطلب الآن' : 'Order Now'}
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="py-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+          <div className="max-w-4xl mx-auto px-4 text-center">
+            <PartyPopper className="w-16 h-16 mx-auto mb-4 opacity-80" />
+            <h2 className="text-3xl font-bold mb-4">
+              {language === 'ar' ? 'لديك مناسبة قادمة؟' : 'Have an Upcoming Occasion?'}
+            </h2>
+            <p className="text-lg opacity-90 mb-8">
+              {language === 'ar' 
+                ? 'تواصل معنا الآن واحصل على عرض سعر خاص'
+                : 'Contact us now and get a special quote'
+              }
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/custom-order">
+                <Button size="lg" variant="secondary">
+                  {language === 'ar' ? 'اطلب تصميم خاص' : 'Order Custom Design'}
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white/10">
+                  {language === 'ar' ? 'تواصل معنا' : 'Contact Us'}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <Footer />
+      </div>
+    </>
+  );
+};
+
+export default OccasionSweets;
