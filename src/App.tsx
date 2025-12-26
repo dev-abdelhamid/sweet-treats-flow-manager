@@ -266,10 +266,11 @@ function App() {
           </ProtectedRoute>
         } />
         
-        <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Router>
-    </LanguageProvider>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Router>
+      </LanguageProvider>
+    </HelmetProvider>
   );
 }
 
