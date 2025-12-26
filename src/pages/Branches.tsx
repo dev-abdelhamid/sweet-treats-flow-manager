@@ -9,6 +9,9 @@ import { branchService, productService } from '@/utils/localStorage';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
+import NearbyBranchesSection from '@/components/branches/NearbyBranchesSection';
+import BranchOffersSection from '@/components/branches/BranchOffersSection';
+import RegionsMapSection from '@/components/branches/RegionsMapSection';
 
 // 15 branches data
 const branchesData = [
@@ -64,6 +67,15 @@ const Branches = () => {
           </div>
         </div>
       </div>
+
+      {/* Nearby Branches */}
+      <NearbyBranchesSection />
+
+      {/* Branch Offers */}
+      <BranchOffersSection />
+
+      {/* Regions Map */}
+      <RegionsMapSection />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Search */}
