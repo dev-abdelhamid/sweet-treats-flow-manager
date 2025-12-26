@@ -10,9 +10,12 @@ import { productService } from '@/utils/localStorage';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
+import TrendingProductsSection from '@/components/products/TrendingProductsSection';
+import CategoriesSection from '@/components/products/CategoriesSection';
+import ChefSpecialsSection from '@/components/products/ChefSpecialsSection';
 
 const Products = () => {
-  const { t, dir } = useLanguage();
+  const { t, language, dir } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name');
@@ -45,6 +48,15 @@ const Products = () => {
           <p className="text-sm md:text-base text-muted-foreground">{t('discoverSweets')}</p>
         </div>
       </div>
+
+      {/* Categories */}
+      <CategoriesSection />
+
+      {/* Trending */}
+      <TrendingProductsSection />
+
+      {/* Chef Specials */}
+      <ChefSpecialsSection />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Filters */}
