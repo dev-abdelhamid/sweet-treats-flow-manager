@@ -170,6 +170,23 @@ const translations: Translations = {
   viewMore: { ar: 'عرض المزيد', en: 'View More' },
   freeDelivery: { ar: 'توصيل مجاني', en: 'Free Delivery' },
   specialOccasions: { ar: 'خدمة المناسبات', en: 'Special Occasions' },
+  
+  // Services Menu
+  servicesMenu: { ar: 'خدماتنا', en: 'Services' },
+  weddingCakesDesc: { ar: 'كيك فاخر لمناسباتكم السعيدة', en: 'Luxury cakes for your happy occasions' },
+  occasionSweetsDesc: { ar: 'حلويات متنوعة لجميع المناسبات', en: 'Variety of sweets for all occasions' },
+  deliveryServiceDesc: { ar: 'توصيل سريع لباب منزلك', en: 'Fast delivery to your doorstep' },
+  customOrdersDesc: { ar: 'تصميم حسب طلبك الخاص', en: 'Design according to your request' },
+  
+  // Custom Order Page
+  customOrderTitle: { ar: 'اطلب كيكتك المخصصة', en: 'Order Your Custom Cake' },
+  customOrderDesc: { ar: 'صمم كيكتك الخاصة بلمستك الشخصية', en: 'Design your own cake with your personal touch' },
+  uploadImage: { ar: 'رفع صورة', en: 'Upload Image' },
+  cakeText: { ar: 'نص على الكيك', en: 'Text on Cake' },
+  selectFlavor: { ar: 'اختر النكهة', en: 'Select Flavor' },
+  selectSize: { ar: 'اختر الحجم', en: 'Select Size' },
+  addDecorations: { ar: 'إضافة زينة', en: 'Add Decorations' },
+  submitOrder: { ar: 'إرسال الطلب', en: 'Submit Order' },
 };
 
 interface LanguageContextType {

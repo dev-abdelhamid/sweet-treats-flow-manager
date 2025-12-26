@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Globe } from 'lucide-react';
+import { Menu, X, Globe, ChevronDown, Cake, Gift, Truck, Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import logo from '@/assets/logo.png';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,6 +23,36 @@ const Navbar = () => {
     { to: '/', label: t('home') },
     { to: '/products', label: t('products') },
     { to: '/branches', label: t('branches') },
+  ];
+
+  const serviceLinks = [
+    { 
+      to: '/services/wedding-cakes', 
+      label: t('weddingCakes'),
+      icon: Cake,
+      desc: language === 'ar' ? 'كيك فاخر لمناسباتكم' : 'Luxury cakes for occasions'
+    },
+    { 
+      to: '/services/occasion-sweets', 
+      label: t('occasionSweets'),
+      icon: Gift,
+      desc: language === 'ar' ? 'حلويات متنوعة' : 'Variety of sweets'
+    },
+    { 
+      to: '/services/delivery', 
+      label: t('deliveryService'),
+      icon: Truck,
+      desc: language === 'ar' ? 'توصيل سريع' : 'Fast delivery'
+    },
+    { 
+      to: '/custom-order', 
+      label: t('customOrders'),
+      icon: Sparkles,
+      desc: language === 'ar' ? 'تصميم خاص' : 'Custom design'
+    },
+  ];
+
+  const endLinks = [
     { to: '/about', label: t('about') },
     { to: '/contact', label: t('contact') },
   ];
@@ -33,8 +69,46 @@ const Navbar = () => {
           </div>
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6">
             {navLinks.map((link) => (
+              <Link 
+                key={link.to}
+                to={link.to} 
+                className="text-foreground/80 hover:text-primary transition-colors text-sm font-medium"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {/* Services Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-1 text-foreground/80 hover:text-primary transition-colors text-sm font-medium">
+                  {language === 'ar' ? 'خدماتنا' : 'Services'}
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" className="w-64 p-2">
+                {serviceLinks.map((service) => (
+                  <DropdownMenuItem key={service.to} asChild>
+                    <Link 
+                      to={service.to}
+                      className="flex items-center gap-3 p-3 rounded-lg cursor-pointer hover:bg-primary/5"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <service.icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="font-medium text-foreground">{service.label}</div>
+                        <div className="text-xs text-muted-foreground">{service.desc}</div>
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {endLinks.map((link) => (
               <Link 
                 key={link.to}
                 to={link.to} 
@@ -47,6 +121,14 @@ const Navbar = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2 md:gap-3">
+            {/* Custom Order CTA */}
+            <Link to="/custom-order" className="hidden lg:block">
+              <Button variant="outline" size="sm" className="gap-2 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
+                <Sparkles className="h-4 w-4" />
+                {language === 'ar' ? 'طلب خاص' : 'Custom Order'}
+              </Button>
+            </Link>
+
             {/* Language Toggle */}
             <Button
               variant="ghost"
@@ -80,8 +162,37 @@ const Navbar = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="md:hidden py-4 border-t border-border">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="px-4 py-2.5 text-foreground/80 hover:text-primary hover:bg-secondary/50 rounded-lg transition-colors text-sm"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              
+              {/* Services Section */}
+              <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase">
+                {language === 'ar' ? 'خدماتنا' : 'Our Services'}
+              </div>
+              {serviceLinks.map((service) => (
+                <Link
+                  key={service.to}
+                  to={service.to}
+                  className="px-4 py-2.5 flex items-center gap-3 text-foreground/80 hover:text-primary hover:bg-secondary/50 rounded-lg transition-colors text-sm"
+                  onClick={() => setIsOpen(false)}
+                >
+                  <service.icon className="h-4 w-4 text-primary" />
+                  {service.label}
+                </Link>
+              ))}
+              
+              <div className="border-t border-border my-2" />
+              
+              {endLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
