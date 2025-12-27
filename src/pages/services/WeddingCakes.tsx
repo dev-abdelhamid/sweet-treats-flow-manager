@@ -8,9 +8,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Heart, Star, Crown, Sparkles, Phone, MessageCircle,
-  ChevronRight, Calendar, Users, Award, Check
+  ChevronRight, Calendar, Users, Award, Check, Palette, Layers, Gift
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import TestimonialsSection from '@/components/services/TestimonialsSection';
+import FAQSection from '@/components/services/FAQSection';
+import GuaranteeSection from '@/components/services/GuaranteeSection';
 
 const WeddingCakes = () => {
   const { language, dir, t } = useLanguage();
@@ -69,16 +72,66 @@ const WeddingCakes = () => {
     },
   ];
 
+  const customizations = [
+    {
+      icon: Palette,
+      title: language === 'ar' ? 'اختيار الألوان' : 'Color Selection',
+      description: language === 'ar' ? 'اختر الألوان التي تتناسب مع ثيم زفافك' : 'Choose colors that match your wedding theme',
+    },
+    {
+      icon: Layers,
+      title: language === 'ar' ? 'عدد الطبقات' : 'Number of Tiers',
+      description: language === 'ar' ? 'من طبقة واحدة إلى 7 طبقات' : 'From 1 tier to 7 tiers',
+    },
+    {
+      icon: Gift,
+      title: language === 'ar' ? 'النكهات المتنوعة' : 'Various Flavors',
+      description: language === 'ar' ? 'أكثر من 20 نكهة مختلفة' : 'More than 20 different flavors',
+    },
+    {
+      icon: Sparkles,
+      title: language === 'ar' ? 'الزخارف الخاصة' : 'Special Decorations',
+      description: language === 'ar' ? 'ورود، ذهب، كريستال، وأكثر' : 'Flowers, gold, crystal, and more',
+    },
+  ];
+
   const testimonials = [
     {
       name: language === 'ar' ? 'نورة السعيد' : 'Noura Al-Saeed',
-      text: language === 'ar' ? 'كيك زفافي كان أجمل مما تخيلت! شكراً الجودية' : 'My wedding cake was more beautiful than I imagined! Thank you Al-Joudia',
+      text: language === 'ar' ? 'كيك زفافي كان أجمل مما تخيلت! شكراً الجودية على الاهتمام بكل التفاصيل' : 'My wedding cake was more beautiful than I imagined! Thank you Al-Joudia for the attention to every detail',
       rating: 5,
+      occasion: language === 'ar' ? 'حفل زفاف - الرياض' : 'Wedding - Riyadh',
     },
     {
       name: language === 'ar' ? 'سارة الأحمد' : 'Sara Al-Ahmed',
-      text: language === 'ar' ? 'خدمة ممتازة وطعم لا يُنسى' : 'Excellent service and unforgettable taste',
+      text: language === 'ar' ? 'خدمة ممتازة وطعم لا يُنسى، جميع الضيوف أشادوا بالكيك' : 'Excellent service and unforgettable taste, all guests praised the cake',
       rating: 5,
+      occasion: language === 'ar' ? 'حفل زفاف - جدة' : 'Wedding - Jeddah',
+    },
+    {
+      name: language === 'ar' ? 'منى العتيبي' : 'Mona Al-Otaibi',
+      text: language === 'ar' ? 'التصميم كان مطابق تماماً لما طلبته، احترافية عالية' : 'The design was exactly what I requested, high professionalism',
+      rating: 5,
+      occasion: language === 'ar' ? 'حفل زفاف - الدمام' : 'Wedding - Dammam',
+    },
+  ];
+
+  const faqs = [
+    {
+      question: language === 'ar' ? 'كم يجب أن أحجز مسبقاً؟' : 'How far in advance should I book?',
+      answer: language === 'ar' ? 'ننصح بالحجز قبل 4-6 أسابيع من موعد الزفاف لضمان توفر التاريخ والتصميم المطلوب.' : 'We recommend booking 4-6 weeks before the wedding date to ensure date and design availability.',
+    },
+    {
+      question: language === 'ar' ? 'هل يمكنني تذوق الكيك قبل الطلب؟' : 'Can I taste the cake before ordering?',
+      answer: language === 'ar' ? 'نعم! نوفر جلسات تذوق مجانية في فروعنا الرئيسية. يرجى الحجز مسبقاً.' : 'Yes! We offer free tasting sessions at our main branches. Please book in advance.',
+    },
+    {
+      question: language === 'ar' ? 'ما هي أحجام الكيك المتاحة؟' : 'What cake sizes are available?',
+      answer: language === 'ar' ? 'نوفر أحجام تبدأ من 10 أشخاص وحتى 500 شخص. يمكننا تخصيص الحجم حسب عدد الضيوف.' : 'We offer sizes from 10 to 500 people. We can customize the size based on the number of guests.',
+    },
+    {
+      question: language === 'ar' ? 'هل تشمل الخدمة التوصيل والتركيب؟' : 'Does the service include delivery and setup?',
+      answer: language === 'ar' ? 'نعم، جميع طلبات كيك الأعراس تشمل التوصيل والتركيب في مكان الحفل مجاناً داخل المدينة.' : 'Yes, all wedding cake orders include free delivery and setup at the venue within the city.',
     },
   ];
 
@@ -89,10 +142,6 @@ const WeddingCakes = () => {
         <meta name="description" content={language === 'ar' ? 
           'اطلب كيك زفافك الفاخر من الجودية. تصاميم حصرية، مكونات فاخرة، وتوصيل لجميع مدن المملكة العربية السعودية.' :
           'Order your luxury wedding cake from Al-Joudia. Exclusive designs, premium ingredients, and delivery to all cities in Saudi Arabia.'
-        } />
-        <meta name="keywords" content={language === 'ar' ?
-          'كيك زفاف, كيك عرس, كيك أعراس فاخر, حلويات زفاف, السعودية, الرياض, جدة' :
-          'wedding cake, bridal cake, luxury wedding cakes, wedding sweets, Saudi Arabia, Riyadh, Jeddah'
         } />
       </Helmet>
 
@@ -220,8 +269,31 @@ const WeddingCakes = () => {
           </div>
         </section>
 
-        {/* Process Section */}
+        {/* Customization Options */}
         <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">
+                {language === 'ar' ? 'خيارات التخصيص' : 'Customization Options'}
+              </h2>
+              <p className="text-muted-foreground">
+                {language === 'ar' ? 'كيكك على ذوقك بالكامل' : 'Your cake, your way'}
+              </p>
+            </div>
+            <div className="grid md:grid-cols-4 gap-6">
+              {customizations.map((item, index) => (
+                <Card key={index} className="p-6 text-center border-2 border-dashed border-pink-200 hover:border-pink-400 transition-colors">
+                  <item.icon className="w-10 h-10 mx-auto text-pink-500 mb-4" />
+                  <h3 className="font-bold mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Process Section */}
+        <section className="py-16 bg-gradient-to-b from-white to-pink-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold mb-4">
@@ -247,6 +319,21 @@ const WeddingCakes = () => {
             </div>
           </div>
         </section>
+
+        {/* Testimonials */}
+        <TestimonialsSection 
+          testimonials={testimonials}
+          title={language === 'ar' ? 'ماذا قالت عرائسنا' : 'What Our Brides Said'}
+        />
+
+        {/* Guarantees */}
+        <GuaranteeSection />
+
+        {/* FAQ */}
+        <FAQSection 
+          faqs={faqs}
+          title={language === 'ar' ? 'أسئلة شائعة عن كيك الأعراس' : 'Wedding Cake FAQ'}
+        />
 
         {/* CTA Section */}
         <section className="py-16 bg-gradient-to-r from-pink-500 to-rose-500 text-white">

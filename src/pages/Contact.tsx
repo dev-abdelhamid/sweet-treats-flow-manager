@@ -8,7 +8,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
-
+import SocialSection from '@/components/contact/SocialSection';
+import NewsletterSection from '@/components/contact/NewsletterSection';
+import QuickLinksSection from '@/components/contact/QuickLinksSection';
 const Contact = () => {
   const { toast } = useToast();
   const { t, language, dir } = useLanguage();
@@ -330,6 +332,15 @@ const Contact = () => {
           </div>
         </div>
       </section>
+
+      {/* Social Section */}
+      <SocialSection />
+
+      {/* Newsletter Section */}
+      <NewsletterSection />
+
+      {/* Quick Links Section */}
+      <QuickLinksSection />
 
       <Footer />
     </div>
