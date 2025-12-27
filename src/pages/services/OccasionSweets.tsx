@@ -8,9 +8,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Gift, Star, PartyPopper, Cake, Phone, ShoppingBag,
-  ChevronRight, Heart, Sparkles, Users
+  ChevronRight, Heart, Sparkles, Users, Percent, Clock
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import TestimonialsSection from '@/components/services/TestimonialsSection';
+import FAQSection from '@/components/services/FAQSection';
+import GuaranteeSection from '@/components/services/GuaranteeSection';
 
 const OccasionSweets = () => {
   const { language, dir, t } = useLanguage();
@@ -96,6 +99,63 @@ const OccasionSweets = () => {
     },
   ];
 
+  const specialOffers = [
+    {
+      title: language === 'ar' ? 'خصم الطلب المبكر' : 'Early Bird Discount',
+      discount: '15%',
+      description: language === 'ar' ? 'احجز قبل أسبوعين واحصل على خصم' : 'Book 2 weeks ahead and get discount',
+      icon: Clock,
+    },
+    {
+      title: language === 'ar' ? 'باقة الشركات' : 'Corporate Package',
+      discount: '20%',
+      description: language === 'ar' ? 'خصم خاص للطلبات الكبيرة' : 'Special discount for bulk orders',
+      icon: Users,
+    },
+    {
+      title: language === 'ar' ? 'عميل جديد' : 'New Customer',
+      discount: '10%',
+      description: language === 'ar' ? 'خصم ترحيبي للعملاء الجدد' : 'Welcome discount for new customers',
+      icon: Percent,
+    },
+  ];
+
+  const testimonials = [
+    {
+      name: language === 'ar' ? 'أحمد العمري' : 'Ahmed Al-Omari',
+      text: language === 'ar' ? 'طلبت باقة VIP لحفل تخرج ابنتي، الجميع أشاد بجودة الحلويات' : 'Ordered VIP package for my daughters graduation, everyone praised the quality',
+      rating: 5,
+      occasion: language === 'ar' ? 'حفل تخرج' : 'Graduation Party',
+    },
+    {
+      name: language === 'ar' ? 'فاطمة الزهراني' : 'Fatima Al-Zahrani',
+      text: language === 'ar' ? 'حلويات العيد كانت رائعة، سأطلب منهم دائماً' : 'Eid sweets were amazing, will always order from them',
+      rating: 5,
+      occasion: language === 'ar' ? 'عيد الفطر' : 'Eid Al-Fitr',
+    },
+    {
+      name: language === 'ar' ? 'خالد السبيعي' : 'Khaled Al-Subaie',
+      text: language === 'ar' ? 'خدمة ممتازة وتوصيل في الوقت المحدد' : 'Excellent service and on-time delivery',
+      rating: 5,
+      occasion: language === 'ar' ? 'مناسبة عمل' : 'Corporate Event',
+    },
+  ];
+
+  const faqs = [
+    {
+      question: language === 'ar' ? 'هل يمكن تخصيص الباقات؟' : 'Can packages be customized?',
+      answer: language === 'ar' ? 'نعم، يمكنك تعديل محتويات أي باقة حسب رغبتك مع تعديل السعر وفقاً للتغييرات.' : 'Yes, you can modify the contents of any package as you wish with price adjustments accordingly.',
+    },
+    {
+      question: language === 'ar' ? 'ما هي مدة صلاحية الحلويات؟' : 'What is the shelf life of sweets?',
+      answer: language === 'ar' ? 'تختلف حسب النوع: الحلويات الشرقية 2-3 أسابيع، الكيك 3-5 أيام، الشوكولاتة 3 أشهر.' : 'Varies by type: Oriental sweets 2-3 weeks, cakes 3-5 days, chocolates 3 months.',
+    },
+    {
+      question: language === 'ar' ? 'هل تتوفر خيارات لمرضى السكري؟' : 'Are there options for diabetics?',
+      answer: language === 'ar' ? 'نعم، لدينا تشكيلة من الحلويات بدون سكر مضاف ومحلاة بالستيفيا.' : 'Yes, we have a selection of sugar-free sweets sweetened with stevia.',
+    },
+  ];
+
   return (
     <>
       <Helmet>
@@ -103,10 +163,6 @@ const OccasionSweets = () => {
         <meta name="description" content={language === 'ar' ? 
           'حلويات فاخرة لجميع المناسبات من الجودية. أعياد ميلاد، تخرج، مواليد، خطوبة وزواج. توصيل لجميع مدن السعودية.' :
           'Luxury sweets for all occasions from Al-Joudia. Birthdays, graduations, baby showers, engagements and weddings. Delivery to all Saudi cities.'
-        } />
-        <meta name="keywords" content={language === 'ar' ?
-          'حلويات مناسبات, بقلاوة, كنافة, معمول, حلويات عربية, السعودية, توصيل حلويات' :
-          'occasion sweets, baklava, kunafa, maamoul, Arabic sweets, Saudi Arabia, sweets delivery'
         } />
       </Helmet>
 
@@ -188,8 +244,29 @@ const OccasionSweets = () => {
           </div>
         </section>
 
+        {/* Special Offers */}
+        <section className="py-16 bg-gradient-to-r from-amber-500/10 to-orange-500/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">
+                {language === 'ar' ? 'عروض خاصة' : 'Special Offers'}
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {specialOffers.map((offer, index) => (
+                <Card key={index} className="p-6 text-center border-2 border-amber-200 bg-white hover:shadow-xl transition-all">
+                  <offer.icon className="w-12 h-12 mx-auto text-amber-500 mb-4" />
+                  <Badge className="mb-3 bg-amber-500 text-white text-lg px-4 py-1">{offer.discount}</Badge>
+                  <h3 className="font-bold text-lg mb-2">{offer.title}</h3>
+                  <p className="text-muted-foreground">{offer.description}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Sweet Types */}
-        <section className="py-16 bg-gradient-to-b from-white to-amber-50">
+        <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold mb-4">
@@ -210,7 +287,7 @@ const OccasionSweets = () => {
         </section>
 
         {/* Packages */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-gradient-to-b from-white to-amber-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold mb-4">
@@ -250,6 +327,15 @@ const OccasionSweets = () => {
             </div>
           </div>
         </section>
+
+        {/* Testimonials */}
+        <TestimonialsSection testimonials={testimonials} />
+
+        {/* Guarantees */}
+        <GuaranteeSection />
+
+        {/* FAQ */}
+        <FAQSection faqs={faqs} />
 
         {/* CTA */}
         <section className="py-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
