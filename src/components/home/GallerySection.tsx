@@ -53,10 +53,15 @@ const GallerySection = () => {
           ))}
         </div>
 
-        <div className="text-center mt-8">
+        <div className="text-center mt-8 flex gap-3 justify-center">
           <Button variant="outline" className="gap-2 border-pink-500/30 text-pink-500 hover:bg-pink-500 hover:text-white">
             <Instagram className="w-4 h-4" />
             {language === 'ar' ? 'تابعنا على انستغرام' : 'Follow us on Instagram'}
+          </Button>
+          <Button asChild className="gap-2">
+            <a href="/gallery">
+              {language === 'ar' ? 'عرض المعرض الكامل' : 'View Full Gallery'}
+            </a>
           </Button>
         </div>
       </div>
