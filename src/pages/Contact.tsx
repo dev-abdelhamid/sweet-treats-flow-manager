@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { MapPin, Phone, Mail, Clock, Send, Building2, MessageSquare } from 'lucide-react';
@@ -11,6 +12,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import SocialSection from '@/components/contact/SocialSection';
 import NewsletterSection from '@/components/contact/NewsletterSection';
 import QuickLinksSection from '@/components/contact/QuickLinksSection';
+import LocationsMapSection from '@/components/contact/LocationsMapSection';
+import LiveChatSection from '@/components/contact/LiveChatSection';
 const Contact = () => {
   const { toast } = useToast();
   const { t, language, dir } = useLanguage();
@@ -109,27 +112,35 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background" dir={dir}>
-      <Navbar />
-      
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDAsMCwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-50"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <MessageSquare className="h-4 w-4" />
-              <span>{language === 'ar' ? 'نحن هنا لمساعدتك' : 'We are here to help'}</span>
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'اتصل بنا | الجودية للحلويات' : 'Contact Us | Al-Joudia Sweets'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'تواصل معنا في الجودية للحلويات. خدمة عملاء 24/7، واتساب، اتصال مباشر، أو زيارة أقرب فرع.' :
+          'Contact Al-Joudia Sweets. 24/7 customer service, WhatsApp, direct call, or visit the nearest branch.'
+        } />
+      </Helmet>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        
+        {/* Hero Section */}
+        <section className="relative bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-24 overflow-hidden">
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDAsMCwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-50"></div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div className="text-center max-w-3xl mx-auto">
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <MessageSquare className="h-4 w-4" />
+                <span>{language === 'ar' ? 'نحن هنا لمساعدتك' : 'We are here to help'}</span>
+              </div>
+              <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
+                {t('contactUs')}
+              </h1>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                {t('contactDesc')}
+              </p>
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-              {t('contactUs')}
-            </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              {t('contactDesc')}
-            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
       {/* Main Branch Highlight */}
       <section className="py-12 -mt-8 relative z-10">
@@ -333,17 +344,24 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Social Section */}
-      <SocialSection />
+        {/* Live Chat Section */}
+        <LiveChatSection />
 
-      {/* Newsletter Section */}
-      <NewsletterSection />
+        {/* Locations Map */}
+        <LocationsMapSection />
 
-      {/* Quick Links Section */}
-      <QuickLinksSection />
+        {/* Social Section */}
+        <SocialSection />
 
-      <Footer />
-    </div>
+        {/* Newsletter Section */}
+        <NewsletterSection />
+
+        {/* Quick Links Section */}
+        <QuickLinksSection />
+
+        <Footer />
+      </div>
+    </>
   );
 };
 

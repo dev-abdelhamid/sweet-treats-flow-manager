@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Award, Heart, Users, TrendingUp, Shield, Star, Factory, Truck } from 'lucide-react';
@@ -8,6 +9,8 @@ import TeamSection from '@/components/about/TeamSection';
 import VisionSection from '@/components/about/VisionSection';
 import AwardsSection from '@/components/about/AwardsSection';
 import PartnersSection from '@/components/about/PartnersSection';
+import HistoryTimelineSection from '@/components/about/HistoryTimelineSection';
+import CertificationsSection from '@/components/about/CertificationsSection';
 
 const About = () => {
   const { language, dir } = useLanguage();
@@ -37,29 +40,40 @@ const About = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background" dir={dir}>
-      <Navbar />
-      
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6">
-              {language === 'ar' ? 'من نحن' : 'About Us'}
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              {language === 'ar' 
-                ? 'رحلة بدأت منذ عقدين من الشغف والإبداع في صناعة أجود أنواع الحلويات'
-                : 'A journey that started two decades ago with passion and creativity'}
-            </p>
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'من نحن | الجودية للحلويات - 24 عاماً من التميز' : 'About Us | Al-Joudia Sweets - 24 Years of Excellence'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'تعرف على قصة الجودية للحلويات. 24 عاماً من الخبرة في صناعة أجود أنواع الحلويات. فريق محترف وشهادات جودة عالمية.' :
+          'Learn about Al-Joudia Sweets story. 24 years of experience in making the finest sweets. Professional team and international quality certifications.'
+        } />
+      </Helmet>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        
+        {/* Hero Section */}
+        <section className="relative bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto">
+              <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-6">
+                {language === 'ar' ? 'من نحن' : 'About Us'}
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                {language === 'ar' 
+                  ? 'رحلة بدأت منذ عقدين من الشغف والإبداع في صناعة أجود أنواع الحلويات'
+                  : 'A journey that started two decades ago with passion and creativity'}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Vision Section */}
-      <VisionSection />
+        {/* Vision Section */}
+        <VisionSection />
 
-      {/* Values Section */}
+        {/* History Timeline */}
+        <HistoryTimelineSection />
+
+        {/* Values Section */}
       <section className="py-16 bg-secondary/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center mb-12">
@@ -79,33 +93,37 @@ const About = () => {
             ))}
           </div>
         </div>
-      </section>
+        </section>
 
-      {/* Team Section */}
-      <TeamSection />
+        {/* Team Section */}
+        <TeamSection />
 
-      {/* Awards Section */}
-      <AwardsSection />
+        {/* Certifications */}
+        <CertificationsSection />
 
-      {/* Partners Section */}
-      <PartnersSection />
+        {/* Awards Section */}
+        <AwardsSection />
 
-      {/* Stats Section */}
-      <section className="py-16 bg-primary text-primary-foreground">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {stats.map((stat, index) => (
-              <div key={index}>
-                <div className="text-4xl md:text-5xl font-bold mb-2">{stat.value}</div>
-                <div className="opacity-80">{stat.label}</div>
-              </div>
-            ))}
+        {/* Partners Section */}
+        <PartnersSection />
+
+        {/* Stats Section */}
+        <section className="py-16 bg-primary text-primary-foreground">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+              {stats.map((stat, index) => (
+                <div key={index}>
+                  <div className="text-4xl md:text-5xl font-bold mb-2">{stat.value}</div>
+                  <div className="opacity-80">{stat.label}</div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </>
   );
 };
 

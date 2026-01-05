@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import NearbyBranchesSection from '@/components/branches/NearbyBranchesSection';
 import BranchOffersSection from '@/components/branches/BranchOffersSection';
 import RegionsMapSection from '@/components/branches/RegionsMapSection';
+import BranchFeaturesSection from '@/components/branches/BranchFeaturesSection';
+import DeliveryZonesSection from '@/components/branches/DeliveryZonesSection';
 
 // 15 branches data
 const branchesData = [
@@ -47,26 +50,34 @@ const Branches = () => {
   const products = productService.getAll();
 
   return (
-    <div className="min-h-screen bg-background" dir={dir}>
-      <Navbar />
-      
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-primary/10 via-background to-accent/10 py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-3">{t('branchesTitle')}</h1>
-          <p className="text-sm md:text-base text-muted-foreground mb-6 max-w-2xl mx-auto">{t('branchesDesc')}</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button size="sm" className="text-sm">
-              <Navigation className="w-4 h-4 ml-2" />
-              {t('nearestBranch')}
-            </Button>
-            <Button size="sm" variant="outline" className="text-sm">
-              <Phone className="w-4 h-4 ml-2" />
-              {t('callUs')}
-            </Button>
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'فروعنا | الجودية للحلويات - 15 فرع في المملكة' : 'Our Branches | Al-Joudia Sweets - 15 Branches in KSA'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'اعثر على أقرب فرع للجودية. 15 فرعاً في جميع مناطق المملكة. الرياض، جدة، الدمام، مكة، والمزيد.' :
+          'Find the nearest Al-Joudia branch. 15 branches across all regions of the Kingdom. Riyadh, Jeddah, Dammam, Makkah, and more.'
+        } />
+      </Helmet>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        
+        {/* Hero */}
+        <div className="bg-gradient-to-br from-primary/10 via-background to-accent/10 py-12 md:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-3">{t('branchesTitle')}</h1>
+            <p className="text-sm md:text-base text-muted-foreground mb-6 max-w-2xl mx-auto">{t('branchesDesc')}</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button size="sm" className="text-sm">
+                <Navigation className="w-4 h-4 ml-2" />
+                {t('nearestBranch')}
+              </Button>
+              <Button size="sm" variant="outline" className="text-sm">
+                <Phone className="w-4 h-4 ml-2" />
+                {t('callUs')}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
 
       {/* Nearby Branches */}
       <NearbyBranchesSection />
@@ -76,6 +87,12 @@ const Branches = () => {
 
       {/* Regions Map */}
       <RegionsMapSection />
+
+      {/* Branch Features */}
+      <BranchFeaturesSection />
+
+      {/* Delivery Zones */}
+      <DeliveryZonesSection />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Search */}
@@ -222,10 +239,11 @@ const Branches = () => {
             <Button size="sm" variant="outline">{t('deliveryService')}</Button>
           </div>
         </Card>
+        </div>
+        
+        <Footer />
       </div>
-      
-      <Footer />
-    </div>
+    </>
   );
 };
 
