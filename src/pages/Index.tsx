@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Features from '@/components/Features';
@@ -15,30 +16,48 @@ import PartnersSection from '@/components/home/PartnersSection';
 import GallerySection from '@/components/home/GallerySection';
 import SpecialOffersSection from '@/components/home/SpecialOffersSection';
 import AppDownloadSection from '@/components/home/AppDownloadSection';
+import TestimonialsCarouselSection from '@/components/home/TestimonialsCarouselSection';
+import InternationalSection from '@/components/home/InternationalSection';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
-  const { dir } = useLanguage();
+  const { dir, language } = useLanguage();
   
   return (
-    <div className="min-h-screen bg-background" dir={dir}>
-      <Navbar />
-      <Hero />
-      <FeaturedProducts />
-      <SpecialOffersSection />
-      <CustomOrderCTA />
-      <ProcessSection />
-      <Features />
-      <WhyChooseUs />
-      <GallerySection />
-      <BranchesPreview />
-      <Testimonials />
-      <PartnersSection />
-      <Stats />
-      <AppDownloadSection />
-      <Newsletter />
-      <Footer />
-    </div>
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'الجودية للحلويات | أفضل حلويات في المملكة العربية السعودية' : 'Al-Joudia Sweets | Best Sweets in Saudi Arabia'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'اكتشف أجود أنواع الحلويات العربية والغربية من الجودية. توصيل لجميع مناطق المملكة. كيك مخصص، حلويات مناسبات، وأكثر.' :
+          'Discover the finest Arabic and Western sweets from Al-Joudia. Delivery to all regions of the Kingdom. Custom cakes, occasion sweets, and more.'
+        } />
+        <meta name="keywords" content={language === 'ar' ?
+          'حلويات، كيك، الجودية، حلويات سعودية، كيك زفاف، حلويات مناسبات، توصيل حلويات' :
+          'sweets, cake, Al-Joudia, Saudi sweets, wedding cake, occasion sweets, sweets delivery'
+        } />
+        <link rel="canonical" href="https://aljodia.com" />
+      </Helmet>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        <Hero />
+        <FeaturedProducts />
+        <SpecialOffersSection />
+        <CustomOrderCTA />
+        <ProcessSection />
+        <Features />
+        <WhyChooseUs />
+        <GallerySection />
+        <TestimonialsCarouselSection />
+        <BranchesPreview />
+        <InternationalSection />
+        <Testimonials />
+        <PartnersSection />
+        <Stats />
+        <AppDownloadSection />
+        <Newsletter />
+        <Footer />
+      </div>
+    </>
   );
 };
 

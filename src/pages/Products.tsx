@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import TrendingProductsSection from '@/components/products/TrendingProductsSection';
 import CategoriesSection from '@/components/products/CategoriesSection';
 import ChefSpecialsSection from '@/components/products/ChefSpecialsSection';
+import SeasonalProductsSection from '@/components/products/SeasonalProductsSection';
+import ProductComparisonSection from '@/components/products/ProductComparisonSection';
 
 const Products = () => {
   const { t, language, dir } = useLanguage();
@@ -38,25 +41,39 @@ const Products = () => {
     });
 
   return (
-    <div className="min-h-screen bg-background" dir={dir}>
-      <Navbar />
-      
-      {/* Header */}
-      <div className="bg-gradient-to-br from-primary/10 via-background to-accent/10 py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-3">{t('premiumProducts')}</h1>
-          <p className="text-sm md:text-base text-muted-foreground">{t('discoverSweets')}</p>
+    <>
+      <Helmet>
+        <title>{language === 'ar' ? 'منتجاتنا | الجودية للحلويات' : 'Our Products | Al-Joudia Sweets'}</title>
+        <meta name="description" content={language === 'ar' ? 
+          'تصفح مجموعتنا الواسعة من الحلويات الفاخرة. كيك، بسكويت، شوكولاتة، وحلويات عربية أصيلة.' :
+          'Browse our wide collection of premium sweets. Cakes, cookies, chocolate, and authentic Arabic sweets.'
+        } />
+      </Helmet>
+      <div className="min-h-screen bg-background" dir={dir}>
+        <Navbar />
+        
+        {/* Header */}
+        <div className="bg-gradient-to-br from-primary/10 via-background to-accent/10 py-12 md:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-2xl md:text-4xl font-bold text-foreground mb-3">{t('premiumProducts')}</h1>
+            <p className="text-sm md:text-base text-muted-foreground">{t('discoverSweets')}</p>
+          </div>
         </div>
-      </div>
 
-      {/* Categories */}
-      <CategoriesSection />
+        {/* Categories */}
+        <CategoriesSection />
 
-      {/* Trending */}
-      <TrendingProductsSection />
+        {/* Trending */}
+        <TrendingProductsSection />
 
-      {/* Chef Specials */}
-      <ChefSpecialsSection />
+        {/* Chef Specials */}
+        <ChefSpecialsSection />
+
+        {/* Seasonal Products */}
+        <SeasonalProductsSection />
+
+        {/* Product Packages */}
+        <ProductComparisonSection />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Filters */}
@@ -147,11 +164,12 @@ const Products = () => {
               {t('resetSearch')}
             </Button>
           </div>
-        )}
+          )}
+        </div>
+        
+        <Footer />
       </div>
-      
-      <Footer />
-    </div>
+    </>
   );
 };
 
