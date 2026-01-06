@@ -184,14 +184,12 @@ const Branches = () => {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button 
-                    size="sm" 
-                    className="flex-1 text-xs"
-                    onClick={() => setSelectedBranch(selectedBranch === branch.id ? null : branch.id)}
-                  >
-                    <Eye className="w-3 h-3 ml-1" />
-                    {t('viewInventory')}
-                  </Button>
+                  <Link to={`/branches/${branch.id}`} className="flex-1">
+                    <Button size="sm" className="w-full text-xs">
+                      <Eye className="w-3 h-3 ml-1" />
+                      {t('viewDetails')}
+                    </Button>
+                  </Link>
                   <Button size="sm" variant="outline" className="px-2">
                     <Phone className="w-3 h-3" />
                   </Button>
