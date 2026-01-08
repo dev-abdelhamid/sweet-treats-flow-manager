@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Globe, ChevronDown, Cake, Gift, Truck, Sparkles } from 'lucide-react';
+import { Menu, X, Globe, ChevronDown, Cake, Gift, Truck, Sparkles, ShoppingCart } from 'lucide-react';
 import { Button } from './ui/button';
+import { Badge } from './ui/badge';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCartStore } from '@/store/cartStore';
+import CartSheet from '@/components/cart/CartSheet';
 import logo from '@/assets/logo.png';
 import {
   DropdownMenu,
@@ -14,6 +17,8 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { language, setLanguage, t, dir } = useLanguage();
+  const { getItemCount } = useCartStore();
+  const itemCount = getItemCount();
 
   const toggleLanguage = () => {
     setLanguage(language === 'ar' ? 'en' : 'ar');
@@ -121,6 +126,18 @@ const Navbar = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2 md:gap-3">
+            {/* Cart */}
+            <CartSheet>
+              <Button variant="outline" size="icon" className="relative">
+                <ShoppingCart className="h-5 w-5" />
+                {itemCount > 0 && (
+                  <Badge className="absolute -top-2 -end-2 h-5 w-5 flex items-center justify-center p-0 text-xs">
+                    {itemCount}
+                  </Badge>
+                )}
+              </Button>
+            </CartSheet>
+
             {/* Custom Order CTA */}
             <Link to="/custom-order" className="hidden lg:block">
               <Button variant="outline" size="sm" className="gap-2 border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">

@@ -21,6 +21,7 @@ import TrendingProductsSection from '@/components/home/TrendingProductsSection';
 import ChefSpecialSection from '@/components/home/ChefSpecialSection';
 import BranchesShowcaseSection from '@/components/home/BranchesShowcaseSection';
 import QuickOrderSection from '@/components/home/QuickOrderSection';
+import FAQSection from '@/components/home/FAQSection';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
@@ -56,6 +57,7 @@ const Index = () => {
         <TestimonialsCarouselSection />
         <BranchesShowcaseSection />
         <SaudiCitiesSection />
+        <FAQSection />
         <Testimonials />
         <PartnersSection />
         <Stats />
