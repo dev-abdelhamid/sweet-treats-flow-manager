@@ -14,6 +14,8 @@ import ProductDetails from './pages/ProductDetails';
 import BranchDetails from './pages/BranchDetails';
 import CustomCakeOrder from './pages/CustomCakeOrder';
 import Gallery from './pages/Gallery';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
 
 // Service Pages
 import WeddingCakes from './pages/services/WeddingCakes';
@@ -77,6 +79,8 @@ function App() {
             <Route path="/branches/:id" element={<BranchDetails />} />
             <Route path="/custom-order" element={<CustomCakeOrder />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success" element={<OrderSuccess />} />
             <Route path="/login" element={<Login />} />
             
             {/* Service Pages */}
