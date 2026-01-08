@@ -1,17 +1,47 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, ArrowLeft, ShoppingCart, Star, Heart, Clock, Thermometer, Calendar, Leaf, ChevronLeft, ChevronRight, Minus, Plus, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ShoppingCart, Star, Heart, Clock, Thermometer, Calendar, Leaf, ChevronLeft, ChevronRight, Minus, Plus, MapPin, Package, CheckCircle } from 'lucide-react';
 import { productService } from '@/utils/localStorage';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCartStore } from '@/store/cartStore';
+import { useToast } from '@/hooks/use-toast';
+
+// Mock inventory data based on branches
+const branchInventory: Record<string, { branchId: string; branchName: string; branchNameEn: string; stock: number }[]> = {
+  // This would come from API in real app
+};
+
+// Generate mock inventory for products
+const generateMockInventory = (productId: string) => {
+  const branches = [
+    { branchId: '1', branchName: 'الاسياح', branchNameEn: 'Alassiyah' },
+    { branchId: '2', branchName: 'رياض الخبراء', branchNameEn: 'Alkabra' },
+    { branchId: '3', branchName: 'القوارة', branchNameEn: 'AlQawara' },
+    { branchId: '4', branchName: 'المبيعات - بريدة', branchNameEn: 'Sales - Buraidah' },
+    { branchId: '5', branchName: 'بريدة الرئيسي', branchNameEn: 'Buraidah Main' },
+    { branchId: '6', branchName: 'عنيزة', branchNameEn: 'Unaizah' },
+  ];
+  
+  // Only show branches with stock >= 10
+  return branches
+    .map(branch => ({
+      ...branch,
+      stock: Math.floor(Math.random() * 60) + 5,
+    }))
+    .filter(branch => branch.stock >= 10);
+};
 
 const ProductDetails = () => {
   const { id } = useParams();
   const { t, language, dir } = useLanguage();
+  const { toast } = useToast();
+  const { addItem } = useCartStore();
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -19,7 +49,6 @@ const ProductDetails = () => {
   const products = productService.getAll();
   const product = products.find(p => p.id === id);
 
-  // صور المنتج (محاكاة معرض الصور)
   const productImages = product ? [
     product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
     'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600',
@@ -49,6 +78,9 @@ const ProductDetails = () => {
     );
   }
 
+  // Get branch availability (only branches with stock >= 10)
+  const availableBranches = generateMockInventory(product.id);
+
   const relatedProducts = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
 
   const productInfo = language === 'ar' ? [
@@ -63,15 +95,31 @@ const ProductDetails = () => {
     { icon: Leaf, label: 'Ingredients', value: '100% Natural' },
   ];
 
-  // فروع متاحة للمنتج (محاكاة)
-  const availableBranches = [
-    { id: '1', name: language === 'ar' ? 'فرع الرياض - العليا' : 'Riyadh - Olaya', stock: 25 },
-    { id: '2', name: language === 'ar' ? 'فرع جدة - الكورنيش' : 'Jeddah - Corniche', stock: 18 },
-    { id: '3', name: language === 'ar' ? 'فرع الدمام - الفيصلية' : 'Dammam - Faisaliah', stock: 12 },
-  ];
+  const handleAddToCart = () => {
+    for (let i = 0; i < quantity; i++) {
+      addItem({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        category: product.category,
+      });
+    }
+    toast({
+      title: language === 'ar' ? 'تمت الإضافة للسلة' : 'Added to Cart',
+      description: language === 'ar' 
+        ? `تم إضافة ${quantity} ${product.name} إلى سلة التسوق`
+        : `${quantity} ${product.name} added to your cart`,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background" dir={dir}>
+      <Helmet>
+        <title>{product.name} | {language === 'ar' ? 'الجودية للحلويات' : 'Al-Joudia Sweets'}</title>
+        <meta name="description" content={product.description || (language === 'ar' ? `${product.name} من الجودية للحلويات - أفضل الحلويات في المملكة` : `${product.name} from Al-Joudia Sweets - Best sweets in Saudi Arabia`)} />
+      </Helmet>
+      
       <Navbar />
       
       {/* Breadcrumb */}
@@ -89,7 +137,7 @@ const ProductDetails = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-2 gap-10">
-          {/* معرض الصور */}
+          {/* Image Gallery */}
           <div className="space-y-4">
             <div className="aspect-square rounded-2xl overflow-hidden bg-secondary/20 relative group">
               <img
@@ -99,7 +147,6 @@ const ProductDetails = () => {
               />
               <Badge className="absolute top-4 start-4 bg-primary text-primary-foreground">{t('featured')}</Badge>
               
-              {/* Navigation Arrows */}
               <button 
                 onClick={() => setSelectedImage(prev => prev === 0 ? productImages.length - 1 : prev - 1)}
                 className="absolute start-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
@@ -114,7 +161,6 @@ const ProductDetails = () => {
               </button>
             </div>
             
-            {/* Thumbnails */}
             <div className="grid grid-cols-4 gap-3">
               {productImages.map((img, i) => (
                 <button
@@ -130,13 +176,12 @@ const ProductDetails = () => {
             </div>
           </div>
 
-          {/* تفاصيل المنتج */}
+          {/* Product Details */}
           <div className="space-y-6">
             <div>
               <Badge variant="outline" className="mb-3 text-primary border-primary/30">{product.category}</Badge>
               <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">{product.name}</h1>
               
-              {/* Rating */}
               <div className="flex items-center gap-3 mb-4">
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -149,7 +194,7 @@ const ProductDetails = () => {
               <p className="text-muted-foreground leading-relaxed">{product.description}</p>
             </div>
 
-            {/* Price & Quantity */}
+            {/* Price & Add to Cart */}
             <Card className="border-border/50">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-6">
@@ -160,7 +205,6 @@ const ProductDetails = () => {
                   <Badge variant="secondary" className="text-sm">{t('perUnit')} ({product.unit})</Badge>
                 </div>
                 
-                {/* Quantity Selector */}
                 <div className="flex items-center gap-4 mb-6">
                   <span className="text-sm font-medium text-foreground">{language === 'ar' ? 'الكمية:' : 'Quantity:'}</span>
                   <div className="flex items-center border border-border rounded-lg">
@@ -184,9 +228,9 @@ const ProductDetails = () => {
                 </div>
 
                 <div className="flex gap-3">
-                  <Button size="lg" className="flex-1 gap-2">
+                  <Button size="lg" className="flex-1 gap-2" onClick={handleAddToCart}>
                     <ShoppingCart className="w-5 h-5" />
-                    {t('orderProduct')}
+                    {language === 'ar' ? 'أضف للسلة' : 'Add to Cart'}
                   </Button>
                   <Button 
                     size="lg" 
@@ -222,31 +266,49 @@ const ProductDetails = () => {
               </CardContent>
             </Card>
 
-            {/* Available in Branches */}
+            {/* Branch Availability - Only shows branches with stock >= 10 */}
             <Card className="border-border/50">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <MapPin className="w-5 h-5 text-primary" />
                   {language === 'ar' ? 'متوفر في الفروع' : 'Available in Branches'}
                 </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {language === 'ar' ? 'يُعرض المنتج فقط في الفروع التي بها مخزون كافي (10+ قطعة)' : 'Product shown only in branches with sufficient stock (10+ units)'}
+                </p>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {availableBranches.map((branch) => (
-                    <div key={branch.id} className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg">
-                      <span className="text-sm font-medium text-foreground">{branch.name}</span>
-                      <Badge variant={branch.stock > 10 ? "default" : "secondary"} className="text-xs">
-                        {branch.stock} {language === 'ar' ? 'متوفر' : 'available'}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
+                {availableBranches.length > 0 ? (
+                  <div className="space-y-3">
+                    {availableBranches.map((branch) => (
+                      <Link key={branch.branchId} to={`/branches/${branch.branchId}`}>
+                        <div className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg hover:bg-secondary/40 transition-colors cursor-pointer">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                            <span className="text-sm font-medium text-foreground">
+                              {language === 'ar' ? branch.branchName : branch.branchNameEn}
+                            </span>
+                          </div>
+                          <Badge variant="default" className="text-xs bg-green-500/20 text-green-700 border-green-500/30">
+                            <Package className="w-3 h-3 me-1" />
+                            {branch.stock} {language === 'ar' ? 'متوفر' : 'available'}
+                          </Badge>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground">
+                    <Package className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">{language === 'ar' ? 'المنتج متوفر بالمصنع فقط حالياً' : 'Currently available at factory only'}</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
         </div>
 
-        {/* منتجات مشابهة */}
+        {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="mt-16">
             <h2 className="text-2xl font-bold text-foreground mb-8">{t('similarProducts')}</h2>

@@ -15,6 +15,7 @@ import BranchOffersSection from '@/components/branches/BranchOffersSection';
 import RegionsMapSection from '@/components/branches/RegionsMapSection';
 import BranchFeaturesSection from '@/components/branches/BranchFeaturesSection';
 import DeliveryZonesSection from '@/components/branches/DeliveryZonesSection';
+import BranchesMap from '@/components/branches/BranchesMap';
 
 // 15 branches data
 const branchesData = [
@@ -79,14 +80,14 @@ const Branches = () => {
           </div>
         </div>
 
+      {/* Interactive Branches Map */}
+      <BranchesMap />
+
       {/* Nearby Branches */}
       <NearbyBranchesSection />
 
       {/* Branch Offers */}
       <BranchOffersSection />
-
-      {/* Regions Map */}
-      <RegionsMapSection />
 
       {/* Branch Features */}
       <BranchFeaturesSection />

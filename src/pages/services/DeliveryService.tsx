@@ -18,21 +18,21 @@ const DeliveryService = () => {
   const { language, dir, t } = useLanguage();
 
   const cities = [
-    { name: language === 'ar' ? 'الرياض' : 'Riyadh', time: '2-4', price: language === 'ar' ? 'مجاني فوق 200 ريال' : 'Free above 200 SAR' },
-    { name: language === 'ar' ? 'جدة' : 'Jeddah', time: '24', price: '35' },
-    { name: language === 'ar' ? 'الدمام' : 'Dammam', time: '24', price: '35' },
-    { name: language === 'ar' ? 'مكة المكرمة' : 'Makkah', time: '24', price: '40' },
-    { name: language === 'ar' ? 'المدينة المنورة' : 'Madinah', time: '48', price: '45' },
-    { name: language === 'ar' ? 'الطائف' : 'Taif', time: '24', price: '40' },
-    { name: language === 'ar' ? 'خميس مشيط' : 'Khamis Mushait', time: '48', price: '50' },
-    { name: language === 'ar' ? 'تبوك' : 'Tabuk', time: '48', price: '55' },
+    { name: language === 'ar' ? 'بريدة' : 'Buraidah', time: '1-2', price: language === 'ar' ? 'مجاني' : 'Free' },
+    { name: language === 'ar' ? 'عنيزة' : 'Unaizah', time: '1-2', price: language === 'ar' ? 'مجاني' : 'Free' },
+    { name: language === 'ar' ? 'الرس' : 'Ar Rass', time: '2-3', price: '15' },
+    { name: language === 'ar' ? 'البكيرية' : 'Al Bukayriyah', time: '2-3', price: '15' },
+    { name: language === 'ar' ? 'الزلفي' : 'Az Zulfi', time: '3-4', price: '20' },
+    { name: language === 'ar' ? 'المجمعة' : 'Al Majmaah', time: '3-4', price: '20' },
+    { name: language === 'ar' ? 'الخبراء' : 'Al Khabra', time: '2-3', price: '15' },
+    { name: language === 'ar' ? 'القوارة' : 'Al Qawara', time: '2-3', price: '15' },
   ];
 
   const features = [
     {
       icon: Clock,
       title: language === 'ar' ? 'توصيل سريع' : 'Fast Delivery',
-      description: language === 'ar' ? 'توصيل خلال ساعات داخل الرياض' : 'Delivery within hours in Riyadh',
+      description: language === 'ar' ? 'توصيل خلال ساعات داخل المنطقة' : 'Delivery within hours in the area',
     },
     {
       icon: Shield,
@@ -42,7 +42,7 @@ const DeliveryService = () => {
     {
       icon: Thermometer,
       title: language === 'ar' ? 'تبريد مضمون' : 'Guaranteed Cooling',
-      description: language === 'ar' ? 'سيارات مبردة لضمان الجودة' : 'Refrigerated vehicles to ensure quality',
+      description: language === 'ar' ? 'سيارات مبردة لضمان الجودة' : 'Refrigerated vehicles for quality',
     },
     {
       icon: MapPin,
@@ -55,7 +55,7 @@ const DeliveryService = () => {
     {
       name: language === 'ar' ? 'توصيل عادي' : 'Standard Delivery',
       time: language === 'ar' ? '2-4 ساعات' : '2-4 hours',
-      price: language === 'ar' ? 'مجاني فوق 200 ريال' : 'Free above 200 SAR',
+      price: language === 'ar' ? 'مجاني فوق 100 ريال' : 'Free above 100 SAR',
       icon: Truck,
       features: [
         language === 'ar' ? 'توصيل مبرد' : 'Refrigerated delivery',
@@ -66,7 +66,7 @@ const DeliveryService = () => {
     {
       name: language === 'ar' ? 'توصيل سريع' : 'Express Delivery',
       time: language === 'ar' ? 'خلال ساعة' : 'Within 1 hour',
-      price: '30',
+      price: '25',
       icon: Zap,
       features: [
         language === 'ar' ? 'أولوية قصوى' : 'Highest priority',
@@ -97,28 +97,28 @@ const DeliveryService = () => {
   ];
 
   const stats = [
-    { value: '50K+', label: language === 'ar' ? 'طلب تم توصيله' : 'Orders Delivered' },
+    { value: '25K+', label: language === 'ar' ? 'طلب تم توصيله' : 'Orders Delivered' },
     { value: '99%', label: language === 'ar' ? 'معدل الرضا' : 'Satisfaction Rate' },
-    { value: '30', label: language === 'ar' ? 'دقيقة متوسط التوصيل' : 'Min Avg. Delivery' },
-    { value: '24/7', label: language === 'ar' ? 'خدمة العملاء' : 'Customer Support' },
+    { value: '45', label: language === 'ar' ? 'دقيقة متوسط التوصيل' : 'Min Avg. Delivery' },
+    { value: '12', label: language === 'ar' ? 'فرع' : 'Branches' },
   ];
 
   const faqs = [
     {
       question: language === 'ar' ? 'ما هي مناطق التغطية؟' : 'What are the coverage areas?',
-      answer: language === 'ar' ? 'نغطي جميع مناطق المملكة العربية السعودية. التوصيل السريع متاح في الرياض وجدة والدمام.' : 'We cover all regions of Saudi Arabia. Express delivery is available in Riyadh, Jeddah, and Dammam.',
+      answer: language === 'ar' ? 'نغطي منطقة القصيم بالكامل وما حولها. التوصيل متاح في بريدة، عنيزة، الرس، البكيرية وباقي المدن.' : 'We cover the entire Qassim region. Delivery is available in Buraidah, Unaizah, Ar Rass, Al Bukayriyah and other cities.',
     },
     {
       question: language === 'ar' ? 'كيف أتتبع طلبي؟' : 'How do I track my order?',
-      answer: language === 'ar' ? 'ستصلك رسالة SMS برابط التتبع فور خروج الطلب للتوصيل. يمكنك متابعة موقع السائق لحظياً.' : 'You will receive an SMS with a tracking link once the order is out for delivery. You can follow the driver location in real-time.',
+      answer: language === 'ar' ? 'ستصلك رسالة SMS برابط التتبع فور خروج الطلب للتوصيل. يمكنك متابعة موقع السائق لحظياً.' : 'You will receive an SMS with a tracking link once the order is out for delivery.',
     },
     {
       question: language === 'ar' ? 'ماذا لو لم أكن موجوداً؟' : 'What if I am not available?',
-      answer: language === 'ar' ? 'سيتواصل معك السائق قبل الوصول. يمكنك تحديد شخص بديل لاستلام الطلب أو إعادة جدولة التوصيل.' : 'The driver will contact you before arrival. You can designate someone else to receive the order or reschedule delivery.',
+      answer: language === 'ar' ? 'سيتواصل معك السائق قبل الوصول. يمكنك تحديد شخص بديل لاستلام الطلب أو إعادة جدولة التوصيل.' : 'The driver will contact you before arrival. You can designate someone else to receive the order.',
     },
     {
       question: language === 'ar' ? 'هل يمكن تغيير موعد التوصيل؟' : 'Can I change the delivery time?',
-      answer: language === 'ar' ? 'نعم، يمكنك تعديل موعد التوصيل قبل ساعتين من الموعد المحدد عبر التواصل مع خدمة العملاء.' : 'Yes, you can modify the delivery time 2 hours before the scheduled time by contacting customer service.',
+      answer: language === 'ar' ? 'نعم، يمكنك تعديل موعد التوصيل قبل ساعتين من الموعد المحدد عبر التواصل مع خدمة العملاء.' : 'Yes, you can modify the delivery time 2 hours before the scheduled time.',
     },
   ];
 
@@ -127,8 +127,8 @@ const DeliveryService = () => {
       <Helmet>
         <title>{language === 'ar' ? 'خدمة التوصيل | الجودية للحلويات' : 'Delivery Service | Al-Joudia Sweets'}</title>
         <meta name="description" content={language === 'ar' ? 
-          'خدمة توصيل سريعة وآمنة لجميع منتجات الجودية. توصيل مبرد لجميع مدن المملكة العربية السعودية.' :
-          'Fast and safe delivery service for all Al-Joudia products. Refrigerated delivery to all Saudi Arabian cities.'
+          'خدمة توصيل سريعة وآمنة لجميع منتجات الجودية. توصيل مبرد لجميع مدن منطقة القصيم.' :
+          'Fast and safe delivery for all Al-Joudia products. Refrigerated delivery to all Qassim cities.'
         } />
       </Helmet>
 
@@ -136,7 +136,7 @@ const DeliveryService = () => {
         <Navbar />
 
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50 py-20 overflow-hidden">
+        <section className="relative bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 py-20 overflow-hidden">
           <div className="absolute inset-0 opacity-20">
             <div className="absolute top-10 start-10 text-6xl">🚚</div>
             <div className="absolute bottom-20 end-20 text-5xl">📦</div>
@@ -146,17 +146,17 @@ const DeliveryService = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
-                <Badge className="mb-4 bg-blue-100 text-blue-700 border-blue-200">
+                <Badge className="mb-4 bg-primary/20 text-primary border-primary/30">
                   <Truck className="w-3 h-3 me-1" />
                   {language === 'ar' ? 'خدمة التوصيل' : 'Delivery Service'}
                 </Badge>
                 <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-                  {language === 'ar' ? 'توصيل سريع وآمن لجميع أنحاء المملكة' : 'Fast & Safe Delivery Across Saudi Arabia'}
+                  {language === 'ar' ? 'توصيل سريع وآمن لمنطقة القصيم' : 'Fast & Safe Delivery in Qassim'}
                 </h1>
                 <p className="text-lg text-muted-foreground mb-8">
                   {language === 'ar' 
                     ? 'نوصل لك الحلويات طازجة ومبردة إلى باب منزلك. سيارات مجهزة خصيصاً للحفاظ على جودة المنتجات.'
-                    : 'We deliver fresh and cooled sweets to your doorstep. Specially equipped vehicles to maintain product quality.'
+                    : 'We deliver fresh and cooled sweets to your doorstep. Specially equipped vehicles to maintain quality.'
                   }
                 </p>
                 <div className="flex flex-wrap gap-4">
@@ -176,20 +176,20 @@ const DeliveryService = () => {
               </div>
 
               <div className="relative">
-                <div className="bg-white rounded-2xl shadow-2xl p-8">
+                <div className="bg-card rounded-2xl shadow-2xl p-8 border border-border">
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                      <Truck className="w-8 h-8 text-blue-600" />
+                    <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
+                      <Truck className="w-8 h-8 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg">{language === 'ar' ? 'تتبع طلبك' : 'Track Your Order'}</h3>
-                      <p className="text-muted-foreground">{language === 'ar' ? 'اعرف مكان طلبك لحظياً' : 'Know your order location in real-time'}</p>
+                      <h3 className="font-bold text-lg text-foreground">{language === 'ar' ? 'تتبع طلبك' : 'Track Your Order'}</h3>
+                      <p className="text-muted-foreground">{language === 'ar' ? 'اعرف مكان طلبك لحظياً' : 'Know your order location'}</p>
                     </div>
                   </div>
                   <div className="space-y-4">
                     {trackingSteps.map((step, i) => (
-                      <div key={i} className={`flex items-center gap-3 p-3 rounded-lg ${step.status === 'done' ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-blue-700'}`}>
-                        <CheckCircle className={`w-5 h-5 ${step.status === 'done' ? 'text-green-500' : 'text-blue-500'}`} />
+                      <div key={i} className={`flex items-center gap-3 p-3 rounded-lg ${step.status === 'done' ? 'bg-green-500/10 text-green-700' : 'bg-primary/10 text-primary'}`}>
+                        <CheckCircle className={`w-5 h-5 ${step.status === 'done' ? 'text-green-500' : 'text-primary'}`} />
                         <span>{step.status === 'done' ? '✓' : '⏳'} {step.text}</span>
                       </div>
                     ))}
@@ -201,13 +201,13 @@ const DeliveryService = () => {
         </section>
 
         {/* Stats */}
-        <section className="py-12 bg-blue-600 text-white">
+        <section className="py-12 bg-primary text-primary-foreground">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {stats.map((stat, index) => (
                 <div key={index}>
                   <p className="text-4xl font-bold mb-2">{stat.value}</p>
-                  <p className="text-blue-100">{stat.label}</p>
+                  <p className="opacity-80">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -215,18 +215,18 @@ const DeliveryService = () => {
         </section>
 
         {/* Features */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'مميزات خدمة التوصيل' : 'Delivery Service Features'}
               </h2>
             </div>
             <div className="grid md:grid-cols-4 gap-6">
               {features.map((feature, index) => (
-                <Card key={index} className="text-center p-6 hover:shadow-lg transition-shadow">
-                  <feature.icon className="w-12 h-12 mx-auto text-blue-500 mb-4" />
-                  <h3 className="font-bold mb-2">{feature.title}</h3>
+                <Card key={index} className="text-center p-6 hover:shadow-lg transition-shadow border-border">
+                  <feature.icon className="w-12 h-12 mx-auto text-primary mb-4" />
+                  <h3 className="font-bold mb-2 text-foreground">{feature.title}</h3>
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </Card>
               ))}
@@ -235,10 +235,10 @@ const DeliveryService = () => {
         </section>
 
         {/* Delivery Options */}
-        <section className="py-16 bg-gradient-to-b from-white to-blue-50">
+        <section className="py-16 bg-gradient-to-b from-card to-secondary/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'خيارات التوصيل' : 'Delivery Options'}
               </h2>
               <p className="text-muted-foreground">
@@ -248,15 +248,15 @@ const DeliveryService = () => {
 
             <div className="grid md:grid-cols-3 gap-8">
               {deliveryOptions.map((option, index) => (
-                <Card key={index} className={`relative p-6 ${option.popular ? 'ring-2 ring-blue-500 shadow-xl' : ''}`}>
+                <Card key={index} className={`relative p-6 border-border ${option.popular ? 'ring-2 ring-primary shadow-xl' : ''}`}>
                   {option.popular && (
-                    <Badge className="absolute -top-3 start-1/2 -translate-x-1/2 bg-blue-500">
+                    <Badge className="absolute -top-3 start-1/2 -translate-x-1/2 bg-primary text-primary-foreground">
                       {language === 'ar' ? 'الأكثر طلباً' : 'Most Popular'}
                     </Badge>
                   )}
                   <div className="text-center mb-6">
-                    <option.icon className="w-12 h-12 mx-auto text-blue-500 mb-4" />
-                    <h3 className="text-xl font-bold mb-2">{option.name}</h3>
+                    <option.icon className="w-12 h-12 mx-auto text-primary mb-4" />
+                    <h3 className="text-xl font-bold mb-2 text-foreground">{option.name}</h3>
                     <p className="text-2xl font-bold text-primary">{option.time}</p>
                     <p className="text-muted-foreground">
                       {typeof option.price === 'string' && (option.price.includes('مجاني') || option.price.includes('Free'))
@@ -269,7 +269,7 @@ const DeliveryService = () => {
                     {option.features.map((feature, i) => (
                       <li key={i} className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-green-500" />
-                        <span>{feature}</span>
+                        <span className="text-foreground">{feature}</span>
                       </li>
                     ))}
                   </ul>
@@ -280,27 +280,29 @@ const DeliveryService = () => {
         </section>
 
         {/* Coverage Areas */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'مناطق التغطية' : 'Coverage Areas'}
               </h2>
               <p className="text-muted-foreground">
-                {language === 'ar' ? 'نوصل لجميع مدن المملكة' : 'We deliver to all cities in Saudi Arabia'}
+                {language === 'ar' ? 'نوصل لجميع مدن منطقة القصيم' : 'We deliver to all cities in Qassim region'}
               </p>
             </div>
 
             <div className="grid md:grid-cols-4 gap-4">
               {cities.map((city, index) => (
-                <Card key={index} className="p-4 hover:shadow-lg transition-shadow">
+                <Card key={index} className="p-4 hover:shadow-lg transition-shadow border-border hover:border-primary/30">
                   <div className="flex items-center gap-3 mb-2">
-                    <MapPin className="w-5 h-5 text-blue-500" />
-                    <h3 className="font-bold">{city.name}</h3>
+                    <MapPin className="w-5 h-5 text-primary" />
+                    <h3 className="font-bold text-foreground">{city.name}</h3>
                   </div>
                   <div className="flex justify-between text-sm text-muted-foreground">
                     <span>{city.time} {language === 'ar' ? 'ساعة' : 'hours'}</span>
-                    <span>{city.price} {!city.price.includes('مجاني') && !city.price.includes('Free') && t('sar')}</span>
+                    <span className={city.price.includes('مجاني') || city.price.includes('Free') ? 'text-green-600 font-semibold' : ''}>
+                      {city.price} {!city.price.includes('مجاني') && !city.price.includes('Free') && t('sar')}
+                    </span>
                   </div>
                 </Card>
               ))}
@@ -319,17 +321,17 @@ const DeliveryService = () => {
             {
               icon: Thermometer,
               title: language === 'ar' ? 'ضمان التبريد' : 'Cooling Guarantee',
-              description: language === 'ar' ? 'منتجات مبردة طوال الرحلة' : 'Products refrigerated throughout the journey',
+              description: language === 'ar' ? 'منتجات مبردة طوال الرحلة' : 'Products refrigerated throughout',
             },
             {
               icon: Package,
               title: language === 'ar' ? 'ضمان السلامة' : 'Safety Guarantee',
-              description: language === 'ar' ? 'تغليف آمن يحمي منتجاتك' : 'Safe packaging protects your products',
+              description: language === 'ar' ? 'تغليف آمن يحمي منتجاتك' : 'Safe packaging protects products',
             },
             {
               icon: HeadphonesIcon,
               title: language === 'ar' ? 'دعم 24/7' : '24/7 Support',
-              description: language === 'ar' ? 'فريق دعم متاح على مدار الساعة' : 'Support team available around the clock',
+              description: language === 'ar' ? 'فريق دعم متاح على مدار الساعة' : 'Support team available 24/7',
             },
           ]}
         />
@@ -338,7 +340,7 @@ const DeliveryService = () => {
         <FAQSection faqs={faqs} />
 
         {/* CTA */}
-        <section className="py-16 bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+        <section className="py-16 bg-gradient-to-r from-primary to-accent text-primary-foreground">
           <div className="max-w-4xl mx-auto px-4 text-center">
             <Truck className="w-16 h-16 mx-auto mb-4 opacity-80" />
             <h2 className="text-3xl font-bold mb-4">
@@ -350,12 +352,20 @@ const DeliveryService = () => {
                 : 'Order now and enjoy fast and safe delivery'
               }
             </p>
-            <Link to="/products">
-              <Button size="lg" variant="secondary" className="gap-2">
-                {language === 'ar' ? 'تسوق الآن' : 'Shop Now'}
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-            </Link>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/products">
+                <Button size="lg" variant="secondary">
+                  <Package className="w-5 h-5 me-2" />
+                  {language === 'ar' ? 'تسوق الآن' : 'Shop Now'}
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                  <Phone className="w-5 h-5 me-2" />
+                  {language === 'ar' ? 'اتصل بنا' : 'Contact Us'}
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
 

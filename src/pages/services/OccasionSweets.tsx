@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Gift, Star, PartyPopper, Cake, Phone, ShoppingBag,
-  ChevronRight, Heart, Sparkles, Users, Percent, Clock
+  ChevronRight, Heart, Sparkles, Users, Percent, Clock, CheckCircle
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import TestimonialsSection from '@/components/services/TestimonialsSection';
@@ -31,14 +31,14 @@ const OccasionSweets = () => {
       name: language === 'ar' ? 'حفلات التخرج' : 'Graduations',
       icon: '🎓',
       image: 'https://images.unsplash.com/photo-1562777717-dc6984f65a63?w=600',
-      description: language === 'ar' ? 'احتفل بإنجازاتك مع أشهى الحلويات' : 'Celebrate your achievements with the finest sweets',
+      description: language === 'ar' ? 'احتفل بإنجازاتك مع أشهى الحلويات' : 'Celebrate achievements with finest sweets',
     },
     {
       id: 3,
       name: language === 'ar' ? 'المواليد' : 'Baby Showers',
       icon: '👶',
       image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600',
-      description: language === 'ar' ? 'رحب بمولودك الجديد بأجمل الحلويات' : 'Welcome your new baby with the most beautiful sweets',
+      description: language === 'ar' ? 'رحب بمولودك الجديد بأجمل الحلويات' : 'Welcome your new baby with beautiful sweets',
     },
     {
       id: 4,
@@ -75,7 +75,7 @@ const OccasionSweets = () => {
   const packages = [
     {
       name: language === 'ar' ? 'باقة العائلة' : 'Family Package',
-      price: '500',
+      price: '400',
       items: language === 'ar' 
         ? ['كيكة متوسطة', '2 كيلو حلويات مشكلة', 'علبة شوكولاتة'] 
         : ['Medium Cake', '2 kg Assorted Sweets', 'Chocolate Box'],
@@ -83,7 +83,7 @@ const OccasionSweets = () => {
     },
     {
       name: language === 'ar' ? 'باقة المناسبات' : 'Occasion Package',
-      price: '1,200',
+      price: '950',
       items: language === 'ar' 
         ? ['كيكة كبيرة', '5 كيلو حلويات مشكلة', '2 علبة شوكولاتة', 'توصيل مجاني']
         : ['Large Cake', '5 kg Assorted Sweets', '2 Chocolate Boxes', 'Free Delivery'],
@@ -91,7 +91,7 @@ const OccasionSweets = () => {
     },
     {
       name: language === 'ar' ? 'باقة VIP' : 'VIP Package',
-      price: '2,500',
+      price: '1,800',
       items: language === 'ar' 
         ? ['كيكة فاخرة', '10 كيلو حلويات', '4 علب شوكولاتة', 'توصيل مجاني', 'تغليف فاخر']
         : ['Luxury Cake', '10 kg Sweets', '4 Chocolate Boxes', 'Free Delivery', 'Premium Packaging'],
@@ -123,7 +123,7 @@ const OccasionSweets = () => {
   const testimonials = [
     {
       name: language === 'ar' ? 'أحمد العمري' : 'Ahmed Al-Omari',
-      text: language === 'ar' ? 'طلبت باقة VIP لحفل تخرج ابنتي، الجميع أشاد بجودة الحلويات' : 'Ordered VIP package for my daughters graduation, everyone praised the quality',
+      text: language === 'ar' ? 'طلبت باقة VIP لحفل تخرج ابنتي، الجميع أشاد بجودة الحلويات' : 'Ordered VIP package for graduation, everyone praised the quality',
       rating: 5,
       occasion: language === 'ar' ? 'حفل تخرج' : 'Graduation Party',
     },
@@ -144,15 +144,15 @@ const OccasionSweets = () => {
   const faqs = [
     {
       question: language === 'ar' ? 'هل يمكن تخصيص الباقات؟' : 'Can packages be customized?',
-      answer: language === 'ar' ? 'نعم، يمكنك تعديل محتويات أي باقة حسب رغبتك مع تعديل السعر وفقاً للتغييرات.' : 'Yes, you can modify the contents of any package as you wish with price adjustments accordingly.',
+      answer: language === 'ar' ? 'نعم، يمكنك تعديل محتويات أي باقة حسب رغبتك مع تعديل السعر وفقاً للتغييرات.' : 'Yes, you can modify any package with price adjustments.',
     },
     {
-      question: language === 'ar' ? 'ما هي مدة صلاحية الحلويات؟' : 'What is the shelf life of sweets?',
+      question: language === 'ar' ? 'ما هي مدة صلاحية الحلويات؟' : 'What is the shelf life?',
       answer: language === 'ar' ? 'تختلف حسب النوع: الحلويات الشرقية 2-3 أسابيع، الكيك 3-5 أيام، الشوكولاتة 3 أشهر.' : 'Varies by type: Oriental sweets 2-3 weeks, cakes 3-5 days, chocolates 3 months.',
     },
     {
-      question: language === 'ar' ? 'هل تتوفر خيارات لمرضى السكري؟' : 'Are there options for diabetics?',
-      answer: language === 'ar' ? 'نعم، لدينا تشكيلة من الحلويات بدون سكر مضاف ومحلاة بالستيفيا.' : 'Yes, we have a selection of sugar-free sweets sweetened with stevia.',
+      question: language === 'ar' ? 'هل تتوفر خيارات لمرضى السكري؟' : 'Options for diabetics?',
+      answer: language === 'ar' ? 'نعم، لدينا تشكيلة من الحلويات بدون سكر مضاف ومحلاة بالستيفيا.' : 'Yes, we have sugar-free sweets sweetened with stevia.',
     },
   ];
 
@@ -161,8 +161,8 @@ const OccasionSweets = () => {
       <Helmet>
         <title>{language === 'ar' ? 'حلويات المناسبات | الجودية للحلويات' : 'Occasion Sweets | Al-Joudia Sweets'}</title>
         <meta name="description" content={language === 'ar' ? 
-          'حلويات فاخرة لجميع المناسبات من الجودية. أعياد ميلاد، تخرج، مواليد، خطوبة وزواج. توصيل لجميع مدن السعودية.' :
-          'Luxury sweets for all occasions from Al-Joudia. Birthdays, graduations, baby showers, engagements and weddings. Delivery to all Saudi cities.'
+          'حلويات فاخرة لجميع المناسبات من الجودية. أعياد ميلاد، تخرج، مواليد، خطوبة وزواج. توصيل لمنطقة القصيم.' :
+          'Luxury sweets for all occasions from Al-Joudia. Birthdays, graduations, baby showers, engagements and weddings.'
         } />
       </Helmet>
 
@@ -170,7 +170,7 @@ const OccasionSweets = () => {
         <Navbar />
 
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 py-20 overflow-hidden">
+        <section className="relative bg-gradient-to-br from-primary/10 via-secondary/20 to-accent/10 py-20 overflow-hidden">
           <div className="absolute inset-0 opacity-20">
             <div className="absolute top-10 start-10 text-6xl">🎉</div>
             <div className="absolute bottom-20 end-20 text-5xl">🍰</div>
@@ -179,17 +179,17 @@ const OccasionSweets = () => {
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center max-w-3xl mx-auto">
-              <Badge className="mb-4 bg-amber-100 text-amber-700 border-amber-200">
+              <Badge className="mb-4 bg-primary/20 text-primary border-primary/30">
                 <Gift className="w-3 h-3 me-1" />
                 {language === 'ar' ? 'حلويات المناسبات' : 'Occasion Sweets'}
               </Badge>
               <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-                {language === 'ar' ? 'حلويات تصنع ذكريات لا تُنسى' : 'Sweets That Create Unforgettable Memories'}
+                {language === 'ar' ? 'حلويات تصنع ذكريات لا تُنسى' : 'Sweets That Create Memories'}
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
                 {language === 'ar' 
-                  ? 'مهما كانت مناسبتك، لدينا الحلويات المثالية لها. من أعياد الميلاد إلى حفلات الزفاف، نضيف لمسة حلاوة لكل لحظة.'
-                  : 'Whatever your occasion, we have the perfect sweets for it. From birthdays to weddings, we add a touch of sweetness to every moment.'
+                  ? 'مهما كانت مناسبتك، لدينا الحلويات المثالية لها. من أعياد الميلاد إلى حفلات الزفاف.'
+                  : 'Whatever your occasion, we have the perfect sweets. From birthdays to weddings.'
                 }
               </p>
               <div className="flex flex-wrap justify-center gap-4">
@@ -211,20 +211,20 @@ const OccasionSweets = () => {
         </section>
 
         {/* Occasions Grid */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'نغطي جميع مناسباتك' : 'We Cover All Your Occasions'}
               </h2>
               <p className="text-muted-foreground">
-                {language === 'ar' ? 'اختر مناسبتك واكتشف تشكيلتنا المميزة' : 'Choose your occasion and discover our special collection'}
+                {language === 'ar' ? 'اختر مناسبتك واكتشف تشكيلتنا المميزة' : 'Choose your occasion and discover our collection'}
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {occasions.map((occasion) => (
-                <Card key={occasion.id} className="overflow-hidden group hover:shadow-xl transition-all cursor-pointer">
+                <Card key={occasion.id} className="overflow-hidden group hover:shadow-xl transition-all cursor-pointer border-border hover:border-primary/30">
                   <div className="relative h-48">
                     <img
                       src={occasion.image}
@@ -245,19 +245,19 @@ const OccasionSweets = () => {
         </section>
 
         {/* Special Offers */}
-        <section className="py-16 bg-gradient-to-r from-amber-500/10 to-orange-500/10">
+        <section className="py-16 bg-gradient-to-r from-primary/5 to-accent/5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'عروض خاصة' : 'Special Offers'}
               </h2>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {specialOffers.map((offer, index) => (
-                <Card key={index} className="p-6 text-center border-2 border-amber-200 bg-white hover:shadow-xl transition-all">
-                  <offer.icon className="w-12 h-12 mx-auto text-amber-500 mb-4" />
-                  <Badge className="mb-3 bg-amber-500 text-white text-lg px-4 py-1">{offer.discount}</Badge>
-                  <h3 className="font-bold text-lg mb-2">{offer.title}</h3>
+                <Card key={index} className="p-6 text-center border-2 border-primary/20 bg-card hover:shadow-xl transition-all hover:border-primary/40">
+                  <offer.icon className="w-12 h-12 mx-auto text-primary mb-4" />
+                  <Badge className="mb-3 bg-primary text-primary-foreground text-lg px-4 py-1">{offer.discount}</Badge>
+                  <h3 className="font-bold text-lg mb-2 text-foreground">{offer.title}</h3>
                   <p className="text-muted-foreground">{offer.description}</p>
                 </Card>
               ))}
@@ -266,18 +266,18 @@ const OccasionSweets = () => {
         </section>
 
         {/* Sweet Types */}
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'تشكيلتنا المميزة' : 'Our Special Collection'}
               </h2>
             </div>
 
             <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4">
               {sweetTypes.map((sweet, index) => (
-                <Card key={index} className="text-center p-4 hover:shadow-lg transition-shadow">
-                  <p className="font-bold mb-2">{sweet.name}</p>
+                <Card key={index} className="text-center p-4 hover:shadow-lg transition-shadow border-border hover:border-primary/30">
+                  <p className="font-bold mb-2 text-foreground">{sweet.name}</p>
                   <p className="text-2xl font-bold text-primary">{sweet.price}</p>
                   <p className="text-sm text-muted-foreground">{t('sar')}/{sweet.unit}</p>
                 </Card>
@@ -287,10 +287,10 @@ const OccasionSweets = () => {
         </section>
 
         {/* Packages */}
-        <section className="py-16 bg-gradient-to-b from-white to-amber-50">
+        <section className="py-16 bg-gradient-to-b from-card to-secondary/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'باقات المناسبات' : 'Occasion Packages'}
               </h2>
               <p className="text-muted-foreground">
@@ -300,22 +300,22 @@ const OccasionSweets = () => {
 
             <div className="grid md:grid-cols-3 gap-8">
               {packages.map((pkg, index) => (
-                <Card key={index} className={`relative p-6 ${pkg.popular ? 'ring-2 ring-primary shadow-xl' : ''}`}>
+                <Card key={index} className={`relative p-6 border-border ${pkg.popular ? 'ring-2 ring-primary shadow-xl' : ''}`}>
                   {pkg.popular && (
-                    <Badge className="absolute -top-3 start-1/2 -translate-x-1/2 bg-primary">
+                    <Badge className="absolute -top-3 start-1/2 -translate-x-1/2 bg-primary text-primary-foreground">
                       {language === 'ar' ? 'الأكثر طلباً' : 'Most Popular'}
                     </Badge>
                   )}
                   <div className="text-center mb-6">
-                    <h3 className="text-xl font-bold mb-2">{pkg.name}</h3>
+                    <h3 className="text-xl font-bold mb-2 text-foreground">{pkg.name}</h3>
                     <p className="text-4xl font-bold text-primary">{pkg.price}</p>
                     <p className="text-muted-foreground">{t('sar')}</p>
                   </div>
                   <ul className="space-y-3 mb-6">
                     {pkg.items.map((item, i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <Star className="w-4 h-4 text-amber-500" />
-                        <span>{item}</span>
+                        <CheckCircle className="w-4 h-4 text-primary" />
+                        <span className="text-foreground">{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -338,7 +338,7 @@ const OccasionSweets = () => {
         <FAQSection faqs={faqs} />
 
         {/* CTA */}
-        <section className="py-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+        <section className="py-16 bg-gradient-to-r from-primary to-accent text-primary-foreground">
           <div className="max-w-4xl mx-auto px-4 text-center">
             <PartyPopper className="w-16 h-16 mx-auto mb-4 opacity-80" />
             <h2 className="text-3xl font-bold mb-4">
@@ -357,7 +357,8 @@ const OccasionSweets = () => {
                 </Button>
               </Link>
               <Link to="/contact">
-                <Button size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white/10">
+                <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                  <Phone className="w-5 h-5 me-2" />
                   {language === 'ar' ? 'تواصل معنا' : 'Contact Us'}
                 </Button>
               </Link>
