@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -16,9 +15,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
-import CakePreview3D from '@/components/custom-order/CakePreview3D';
-import WhyCustomOrderSection from '@/components/custom-order/WhyCustomOrderSection';
-import CustomerReviewsSection from '@/components/custom-order/CustomerReviewsSection';
 
 const CustomCakeOrder = () => {
   const { t, language, dir } = useLanguage();
@@ -133,14 +129,6 @@ const CustomCakeOrder = () => {
   };
 
   return (
-    <>
-      <Helmet>
-        <title>{language === 'ar' ? 'طلب كيك مخصص | الجودية للحلويات' : 'Custom Cake Order | Al-Joudia Sweets'}</title>
-        <meta name="description" content={language === 'ar' 
-          ? 'صمم كيك أحلامك مع الجودية. اختر التصميم، النكهة، الحجم، وأضف صورتك الخاصة. توصيل لجميع مناطق السعودية.'
-          : 'Design your dream cake with Al-Joudia. Choose design, flavor, size, and add your custom photo. Delivery to all Saudi regions.'
-        } />
-      </Helmet>
     <div className="min-h-screen bg-background" dir={dir}>
       <Navbar />
       
@@ -449,20 +437,9 @@ const CustomCakeOrder = () => {
             </Card>
           </div>
 
-          {/* Order Summary Sidebar with 3D Preview */}
-          <div className="lg:col-span-1 space-y-6">
-            <div className="sticky top-24 space-y-6">
-              {/* 3D Cake Preview */}
-              <CakePreview3D
-                cakeType={selectedCake}
-                size={selectedSize}
-                flavor={selectedFlavor}
-                decorations={selectedDecoration}
-                text={cakeText}
-                uploadedImage={uploadedImage}
-              />
-
-              {/* Order Summary Card */}
+          {/* Order Summary Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24">
               <Card className="border-border/50 bg-gradient-to-br from-primary/5 to-accent/5">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -542,7 +519,7 @@ const CustomCakeOrder = () => {
               </Card>
 
               {/* Features */}
-              <div className="space-y-3">
+              <div className="mt-6 space-y-3">
                 {[
                   { icon: Heart, text: language === 'ar' ? 'مصنوعة بحب' : 'Made with Love' },
                   { icon: Star, text: language === 'ar' ? 'مكونات عالية الجودة' : 'Premium Ingredients' },
@@ -559,15 +536,8 @@ const CustomCakeOrder = () => {
         </div>
       </div>
 
-      {/* Why Custom Order Section */}
-      <WhyCustomOrderSection />
-      
-      {/* Customer Reviews */}
-      <CustomerReviewsSection />
-
       <Footer />
     </div>
-    </>
   );
 };
 
