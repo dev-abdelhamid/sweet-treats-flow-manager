@@ -8,12 +8,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Heart, Star, Crown, Sparkles, Phone, MessageCircle,
-  ChevronRight, Calendar, Users, Award, Check, Palette, Layers, Gift
+  ChevronRight, Calendar, Users, Award, Check, Palette, Layers, Gift,
+  Camera, Clock, Shield, Truck
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import TestimonialsSection from '@/components/services/TestimonialsSection';
-import FAQSection from '@/components/services/FAQSection';
-import GuaranteeSection from '@/components/services/GuaranteeSection';
 
 const WeddingCakes = () => {
   const { language, dir, t } = useLanguage();
@@ -25,6 +23,8 @@ const WeddingCakes = () => {
       image: 'https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=600',
       price: language === 'ar' ? 'يبدأ من 1,500 ريال' : 'Starting from 1,500 SAR',
       description: language === 'ar' ? 'تصميم أنيق مع زخارف يدوية رائعة' : 'Elegant design with beautiful handmade decorations',
+      tiers: '3-5',
+      serves: '50-100',
     },
     {
       id: 2,
@@ -32,6 +32,8 @@ const WeddingCakes = () => {
       image: 'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=600',
       price: language === 'ar' ? 'يبدأ من 2,000 ريال' : 'Starting from 2,000 SAR',
       description: language === 'ar' ? 'مزين بأجمل الورود الطبيعية الطازجة' : 'Decorated with the finest fresh natural flowers',
+      tiers: '2-4',
+      serves: '40-80',
     },
     {
       id: 3,
@@ -39,6 +41,8 @@ const WeddingCakes = () => {
       image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600',
       price: language === 'ar' ? 'يبدأ من 3,000 ريال' : 'Starting from 3,000 SAR',
       description: language === 'ar' ? 'لمسات ذهبية فاخرة لأجمل المناسبات' : 'Luxurious gold accents for the most special occasions',
+      tiers: '4-7',
+      serves: '100-200',
     },
     {
       id: 4,
@@ -46,6 +50,26 @@ const WeddingCakes = () => {
       image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600',
       price: language === 'ar' ? 'يبدأ من 1,800 ريال' : 'Starting from 1,800 SAR',
       description: language === 'ar' ? 'تصميم عصري بسيط وأنيق' : 'Simple and elegant modern design',
+      tiers: '2-3',
+      serves: '30-60',
+    },
+    {
+      id: 5,
+      name: language === 'ar' ? 'كيك ملكي مع كريستال' : 'Royal Crystal Cake',
+      image: 'https://images.unsplash.com/photo-1560180474-e8563fd75bab?w=600',
+      price: language === 'ar' ? 'يبدأ من 4,000 ريال' : 'Starting from 4,000 SAR',
+      description: language === 'ar' ? 'تصميم ملكي مرصع بالكريستال' : 'Royal design studded with crystals',
+      tiers: '5-7',
+      serves: '150-300',
+    },
+    {
+      id: 6,
+      name: language === 'ar' ? 'كيك بوهو رستيك' : 'Boho Rustic Cake',
+      image: 'https://images.unsplash.com/photo-1519340241574-2cec6aef0c01?w=600',
+      price: language === 'ar' ? 'يبدأ من 1,600 ريال' : 'Starting from 1,600 SAR',
+      description: language === 'ar' ? 'طابع ريفي أنيق مع لمسات طبيعية' : 'Elegant rustic style with natural touches',
+      tiers: '2-4',
+      serves: '40-80',
     },
   ];
 
@@ -66,7 +90,7 @@ const WeddingCakes = () => {
       description: language === 'ar' ? 'شيفات متخصصون في كيك الأعراس' : 'Chefs specialized in wedding cakes',
     },
     {
-      icon: Calendar,
+      icon: Truck,
       title: language === 'ar' ? 'تسليم مضمون' : 'Guaranteed Delivery',
       description: language === 'ar' ? 'توصيل في الموعد المحدد' : 'Delivery on the scheduled date',
     },
@@ -95,24 +119,54 @@ const WeddingCakes = () => {
     },
   ];
 
+  const processSteps = [
+    { 
+      step: 1, 
+      title: language === 'ar' ? 'استشارة' : 'Consultation', 
+      desc: language === 'ar' ? 'نناقش رؤيتك وأفكارك ونقدم اقتراحات مخصصة' : 'We discuss your vision and ideas and provide customized suggestions',
+      icon: MessageCircle,
+    },
+    { 
+      step: 2, 
+      title: language === 'ar' ? 'التصميم' : 'Design', 
+      desc: language === 'ar' ? 'نصمم كيكك حسب ذوقك مع رسم تخطيطي مفصل' : 'We design your cake to your taste with a detailed sketch',
+      icon: Palette,
+    },
+    { 
+      step: 3, 
+      title: language === 'ar' ? 'التذوق' : 'Tasting', 
+      desc: language === 'ar' ? 'جلسة تذوق مجانية لاختيار النكهات المفضلة' : 'Free tasting session to choose favorite flavors',
+      icon: Camera,
+    },
+    { 
+      step: 4, 
+      title: language === 'ar' ? 'التنفيذ والتسليم' : 'Execution & Delivery', 
+      desc: language === 'ar' ? 'تحضير وتوصيل في يومك الخاص مع التركيب' : 'Preparation and delivery on your special day with setup',
+      icon: Truck,
+    },
+  ];
+
   const testimonials = [
     {
       name: language === 'ar' ? 'نورة السعيد' : 'Noura Al-Saeed',
-      text: language === 'ar' ? 'كيك زفافي كان أجمل مما تخيلت! شكراً الجودية على الاهتمام بكل التفاصيل' : 'My wedding cake was more beautiful than I imagined! Thank you Al-Joudia for the attention to every detail',
+      text: language === 'ar' ? 'كيك زفافي كان أجمل مما تخيلت! شكراً الجودية على الاهتمام بكل التفاصيل. فريق محترف ورائع' : 'My wedding cake was more beautiful than I imagined! Thank you Al-Joudia for the attention to every detail.',
       rating: 5,
-      occasion: language === 'ar' ? 'حفل زفاف - الرياض' : 'Wedding - Riyadh',
+      occasion: language === 'ar' ? 'حفل زفاف - بريدة' : 'Wedding - Buraidah',
+      image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100',
     },
     {
       name: language === 'ar' ? 'سارة الأحمد' : 'Sara Al-Ahmed',
-      text: language === 'ar' ? 'خدمة ممتازة وطعم لا يُنسى، جميع الضيوف أشادوا بالكيك' : 'Excellent service and unforgettable taste, all guests praised the cake',
+      text: language === 'ar' ? 'خدمة ممتازة وطعم لا يُنسى، جميع الضيوف أشادوا بالكيك. سعر ممتاز مقابل الجودة' : 'Excellent service and unforgettable taste, all guests praised the cake.',
       rating: 5,
-      occasion: language === 'ar' ? 'حفل زفاف - جدة' : 'Wedding - Jeddah',
+      occasion: language === 'ar' ? 'حفل زفاف - عنيزة' : 'Wedding - Unaizah',
+      image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100',
     },
     {
       name: language === 'ar' ? 'منى العتيبي' : 'Mona Al-Otaibi',
-      text: language === 'ar' ? 'التصميم كان مطابق تماماً لما طلبته، احترافية عالية' : 'The design was exactly what I requested, high professionalism',
+      text: language === 'ar' ? 'التصميم كان مطابق تماماً لما طلبته، احترافية عالية. أنصح الجميع بالتعامل معهم' : 'The design was exactly what I requested, high professionalism.',
       rating: 5,
-      occasion: language === 'ar' ? 'حفل زفاف - الدمام' : 'Wedding - Dammam',
+      occasion: language === 'ar' ? 'حفل زفاف - الرس' : 'Wedding - Ar Rass',
+      image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100',
     },
   ];
 
@@ -133,6 +187,10 @@ const WeddingCakes = () => {
       question: language === 'ar' ? 'هل تشمل الخدمة التوصيل والتركيب؟' : 'Does the service include delivery and setup?',
       answer: language === 'ar' ? 'نعم، جميع طلبات كيك الأعراس تشمل التوصيل والتركيب في مكان الحفل مجاناً داخل المدينة.' : 'Yes, all wedding cake orders include free delivery and setup at the venue within the city.',
     },
+    {
+      question: language === 'ar' ? 'هل يمكن تغيير التصميم بعد الحجز؟' : 'Can I change the design after booking?',
+      answer: language === 'ar' ? 'يمكن إجراء تعديلات طفيفة حتى أسبوعين قبل الموعد. التغييرات الكبيرة تحتاج موافقة مسبقة.' : 'Minor adjustments can be made up to two weeks before. Major changes require prior approval.',
+    },
   ];
 
   return (
@@ -149,75 +207,104 @@ const WeddingCakes = () => {
         <Navbar />
 
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50 py-20 overflow-hidden">
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute top-10 start-10 text-6xl">💒</div>
-            <div className="absolute bottom-20 end-20 text-5xl">💍</div>
-            <div className="absolute top-1/2 start-1/3 text-4xl">🎂</div>
+        <section className="relative bg-gradient-to-br from-primary/5 via-secondary/20 to-accent/10 py-24 overflow-hidden">
+          <div className="absolute inset-0">
+            <div className="absolute top-20 start-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-20 end-20 w-48 h-48 bg-accent/15 rounded-full blur-3xl"></div>
           </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
-                <Badge className="mb-4 bg-pink-100 text-pink-700 border-pink-200">
-                  <Heart className="w-3 h-3 me-1" />
-                  {language === 'ar' ? 'خدمة كيك الأعراس' : 'Wedding Cake Service'}
+                <Badge className="mb-6 bg-primary/20 text-primary border-primary/30 px-4 py-2">
+                  <Heart className="w-4 h-4 me-2" />
+                  {language === 'ar' ? 'خدمة كيك الأعراس الفاخرة' : 'Luxury Wedding Cake Service'}
                 </Badge>
-                <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-                  {language === 'ar' ? 'اجعل يوم زفافك لا يُنسى' : 'Make Your Wedding Day Unforgettable'}
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
+                  {language === 'ar' ? 'اجعل يوم زفافك' : 'Make Your Wedding Day'}
+                  <span className="block text-primary mt-2">
+                    {language === 'ar' ? 'لا يُنسى' : 'Unforgettable'}
+                  </span>
                 </h1>
-                <p className="text-lg text-muted-foreground mb-8">
+                <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
                   {language === 'ar' 
-                    ? 'نصمم لك كيك زفاف أحلامك بأيدي أمهر الشيفات. تصاميم فريدة تعكس ذوقك وتضيف لمسة ساحرة ليومك الخاص.'
+                    ? 'نصمم لك كيك زفاف أحلامك بأيدي أمهر الشيفات. تصاميم فريدة تعكس ذوقك وتضيف لمسة ساحرة ليومك الخاص. خبرة أكثر من 20 عاماً في صناعة أجمل كيكات الزفاف.'
                     : 'We design your dream wedding cake with the hands of the most skilled chefs. Unique designs that reflect your taste and add a magical touch to your special day.'
                   }
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <Link to="/custom-order">
-                    <Button size="lg" className="gap-2">
+                    <Button size="lg" className="gap-2 px-8 bg-primary hover:bg-primary/90">
                       <Sparkles className="w-5 h-5" />
                       {language === 'ar' ? 'صمم كيكك الآن' : 'Design Your Cake Now'}
                     </Button>
                   </Link>
-                  <Button size="lg" variant="outline" className="gap-2">
-                    <Phone className="w-5 h-5" />
-                    {language === 'ar' ? 'تواصل معنا' : 'Contact Us'}
-                  </Button>
+                  <Link to="/contact">
+                    <Button size="lg" variant="outline" className="gap-2 px-8 border-primary/30 hover:bg-primary/10">
+                      <Phone className="w-5 h-5" />
+                      {language === 'ar' ? 'احجز استشارة' : 'Book Consultation'}
+                    </Button>
+                  </Link>
+                </div>
+                
+                {/* Quick Stats */}
+                <div className="flex flex-wrap gap-8 mt-10 pt-8 border-t border-border/50">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-primary">500+</p>
+                    <p className="text-sm text-muted-foreground">{language === 'ar' ? 'عروس سعيدة' : 'Happy Brides'}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-primary">20+</p>
+                    <p className="text-sm text-muted-foreground">{language === 'ar' ? 'سنة خبرة' : 'Years Experience'}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-primary">100%</p>
+                    <p className="text-sm text-muted-foreground">{language === 'ar' ? 'رضا العملاء' : 'Satisfaction'}</p>
+                  </div>
                 </div>
               </div>
 
               <div className="relative">
-                <img
-                  src="https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=600"
-                  alt={language === 'ar' ? 'كيك زفاف فاخر' : 'Luxury Wedding Cake'}
-                  className="rounded-2xl shadow-2xl"
-                />
-                <div className="absolute -bottom-4 -start-4 bg-white rounded-xl shadow-lg p-4">
-                  <div className="flex items-center gap-2">
-                    <div className="flex -space-x-2">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="w-8 h-8 rounded-full bg-pink-200 border-2 border-white" />
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                  <img
+                    src="https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=600"
+                    alt={language === 'ar' ? 'كيك زفاف فاخر' : 'Luxury Wedding Cake'}
+                    className="w-full h-[500px] object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                </div>
+                <Card className="absolute -bottom-6 -start-6 bg-card/95 backdrop-blur-sm shadow-xl p-4 border-primary/20">
+                  <div className="flex items-center gap-3">
+                    <div className="flex -space-x-3 rtl:space-x-reverse">
+                      {testimonials.slice(0, 3).map((t, i) => (
+                        <img key={i} src={t.image} alt={t.name} className="w-10 h-10 rounded-full border-2 border-card object-cover" />
                       ))}
                     </div>
                     <div>
-                      <p className="font-bold text-sm">+500</p>
-                      <p className="text-xs text-muted-foreground">{language === 'ar' ? 'عروس سعيدة' : 'Happy Brides'}</p>
+                      <div className="flex items-center gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="w-4 h-4 fill-primary text-primary" />
+                        ))}
+                      </div>
+                      <p className="text-sm text-muted-foreground">{language === 'ar' ? '+500 عروس سعيدة' : '+500 Happy Brides'}</p>
                     </div>
                   </div>
-                </div>
+                </Card>
               </div>
             </div>
           </div>
         </section>
 
         {/* Features */}
-        <section className="py-16 bg-white">
+        <section className="py-20 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {features.map((feature, index) => (
-                <Card key={index} className="text-center p-6 hover:shadow-lg transition-shadow">
-                  <feature.icon className="w-12 h-12 mx-auto text-pink-500 mb-4" />
-                  <h3 className="font-bold mb-2">{feature.title}</h3>
+                <Card key={index} className="text-center p-8 hover:shadow-xl transition-all duration-300 border-border/50 hover:border-primary/30 group bg-gradient-to-b from-card to-secondary/5">
+                  <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <feature.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="font-bold text-lg mb-3 text-foreground">{feature.title}</h3>
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </Card>
               ))}
@@ -226,40 +313,57 @@ const WeddingCakes = () => {
         </section>
 
         {/* Cake Gallery */}
-        <section className="py-16 bg-gradient-to-b from-white to-pink-50">
+        <section className="py-20 bg-gradient-to-b from-background via-secondary/10 to-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
+                <Camera className="w-3 h-3 me-1" />
+                {language === 'ar' ? 'معرض التصاميم' : 'Design Gallery'}
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'تصاميم كيك الزفاف' : 'Wedding Cake Designs'}
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 {language === 'ar' 
-                  ? 'اختر من مجموعتنا الفاخرة أو صمم كيكك الخاص'
-                  : 'Choose from our luxurious collection or design your own cake'
+                  ? 'اختر من مجموعتنا الفاخرة أو صمم كيكك الخاص بمساعدة فريقنا المتخصص'
+                  : 'Choose from our luxurious collection or design your own cake with our specialized team'
                 }
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {cakeStyles.map((cake) => (
-                <Card key={cake.id} className="overflow-hidden group hover:shadow-xl transition-all">
-                  <div className="relative aspect-square">
+                <Card key={cake.id} className="overflow-hidden group hover:shadow-2xl transition-all duration-300 border-border/50">
+                  <div className="relative aspect-[4/5]">
                     <img
                       src={cake.image}
                       alt={cake.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <Badge className="absolute top-4 end-4 bg-white/90 text-foreground">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    <Badge className="absolute top-4 end-4 bg-primary text-primary-foreground">
                       {cake.price}
                     </Badge>
+                    <div className="absolute bottom-0 start-0 end-0 p-6 text-white">
+                      <h3 className="font-bold text-xl mb-2">{cake.name}</h3>
+                      <p className="text-sm opacity-90 mb-4">{cake.description}</p>
+                      <div className="flex items-center gap-4 text-sm">
+                        <span className="flex items-center gap-1">
+                          <Layers className="w-4 h-4" />
+                          {cake.tiers} {language === 'ar' ? 'طبقات' : 'Tiers'}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Users className="w-4 h-4" />
+                          {cake.serves} {language === 'ar' ? 'شخص' : 'People'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                   <CardContent className="p-4">
-                    <h3 className="font-bold mb-2">{cake.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">{cake.description}</p>
                     <Link to="/custom-order">
-                      <Button variant="outline" size="sm" className="w-full">
-                        {language === 'ar' ? 'اطلب الآن' : 'Order Now'}
+                      <Button variant="outline" className="w-full gap-2 hover:bg-primary hover:text-primary-foreground">
+                        {language === 'ar' ? 'اطلب هذا التصميم' : 'Order This Design'}
+                        <ChevronRight className="w-4 h-4" />
                       </Button>
                     </Link>
                   </CardContent>
@@ -270,21 +374,27 @@ const WeddingCakes = () => {
         </section>
 
         {/* Customization Options */}
-        <section className="py-16 bg-white">
+        <section className="py-20 bg-card">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-accent/10 text-accent border-accent/20">
+                <Palette className="w-3 h-3 me-1" />
+                {language === 'ar' ? 'خصص كيكك' : 'Customize Your Cake'}
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
                 {language === 'ar' ? 'خيارات التخصيص' : 'Customization Options'}
               </h2>
               <p className="text-muted-foreground">
-                {language === 'ar' ? 'كيكك على ذوقك بالكامل' : 'Your cake, your way'}
+                {language === 'ar' ? 'كيكك على ذوقك بالكامل - صمم كل تفصيلة' : 'Your cake, your way - design every detail'}
               </p>
             </div>
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {customizations.map((item, index) => (
-                <Card key={index} className="p-6 text-center border-2 border-dashed border-pink-200 hover:border-pink-400 transition-colors">
-                  <item.icon className="w-10 h-10 mx-auto text-pink-500 mb-4" />
-                  <h3 className="font-bold mb-2">{item.title}</h3>
+                <Card key={index} className="p-8 text-center border-2 border-dashed border-primary/20 hover:border-primary/50 transition-all duration-300 hover:shadow-lg bg-gradient-to-b from-card to-primary/5">
+                  <div className="w-14 h-14 mx-auto mb-6 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center">
+                    <item.icon className="w-7 h-7 text-primary" />
+                  </div>
+                  <h3 className="font-bold text-lg mb-3 text-foreground">{item.title}</h3>
                   <p className="text-sm text-muted-foreground">{item.description}</p>
                 </Card>
               ))}
@@ -293,27 +403,26 @@ const WeddingCakes = () => {
         </section>
 
         {/* Process Section */}
-        <section className="py-16 bg-gradient-to-b from-white to-pink-50">
+        <section className="py-20 bg-gradient-to-b from-background via-secondary/10 to-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
                 {language === 'ar' ? 'كيف نعمل' : 'How We Work'}
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+                {language === 'ar' ? 'رحلة كيك أحلامك' : 'Your Dream Cake Journey'}
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-4 gap-8">
-              {[
-                { step: 1, title: language === 'ar' ? 'استشارة' : 'Consultation', desc: language === 'ar' ? 'نناقش رؤيتك وأفكارك' : 'We discuss your vision and ideas' },
-                { step: 2, title: language === 'ar' ? 'تصميم' : 'Design', desc: language === 'ar' ? 'نصمم كيكك حسب ذوقك' : 'We design your cake to your taste' },
-                { step: 3, title: language === 'ar' ? 'تجربة' : 'Tasting', desc: language === 'ar' ? 'تذوق قبل الموافقة' : 'Taste before approval' },
-                { step: 4, title: language === 'ar' ? 'تسليم' : 'Delivery', desc: language === 'ar' ? 'توصيل في يومك الخاص' : 'Delivery on your special day' },
-              ].map((item) => (
-                <div key={item.step} className="text-center">
-                  <div className="w-16 h-16 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center text-2xl font-bold mx-auto mb-4">
-                    {item.step}
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {processSteps.map((item) => (
+                <div key={item.step} className="text-center relative">
+                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <item.icon className="w-10 h-10" />
                   </div>
-                  <h3 className="font-bold mb-2">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                  <Badge className="mb-4 bg-secondary text-secondary-foreground">{language === 'ar' ? `الخطوة ${item.step}` : `Step ${item.step}`}</Badge>
+                  <h3 className="font-bold text-xl mb-3 text-foreground">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -321,42 +430,91 @@ const WeddingCakes = () => {
         </section>
 
         {/* Testimonials */}
-        <TestimonialsSection 
-          testimonials={testimonials}
-          title={language === 'ar' ? 'ماذا قالت عرائسنا' : 'What Our Brides Said'}
-        />
-
-        {/* Guarantees */}
-        <GuaranteeSection />
+        <section className="py-20 bg-card">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">
+                <Heart className="w-3 h-3 me-1" />
+                {language === 'ar' ? 'آراء العملاء' : 'Customer Reviews'}
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+                {language === 'ar' ? 'ماذا قالت عرائسنا' : 'What Our Brides Said'}
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              {testimonials.map((testimonial, index) => (
+                <Card key={index} className="p-8 border-border/50 hover:shadow-xl transition-all">
+                  <div className="flex items-center gap-1 mb-4">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-primary text-primary" />
+                    ))}
+                  </div>
+                  <p className="text-foreground mb-6 leading-relaxed">"{testimonial.text}"</p>
+                  <div className="flex items-center gap-4">
+                    <img src={testimonial.image} alt={testimonial.name} className="w-12 h-12 rounded-full object-cover" />
+                    <div>
+                      <p className="font-bold text-foreground">{testimonial.name}</p>
+                      <p className="text-sm text-muted-foreground">{testimonial.occasion}</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* FAQ */}
-        <FAQSection 
-          faqs={faqs}
-          title={language === 'ar' ? 'أسئلة شائعة عن كيك الأعراس' : 'Wedding Cake FAQ'}
-        />
+        <section className="py-20 bg-gradient-to-b from-secondary/10 to-background">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <Badge className="mb-4 bg-accent/10 text-accent border-accent/20">
+                {language === 'ar' ? 'أسئلة شائعة' : 'FAQ'}
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+                {language === 'ar' ? 'أسئلة شائعة عن كيك الأعراس' : 'Wedding Cake FAQ'}
+              </h2>
+            </div>
+            <div className="space-y-4">
+              {faqs.map((faq, index) => (
+                <Card key={index} className="p-6 border-border/50 hover:border-primary/30 transition-colors">
+                  <h3 className="font-bold text-lg mb-3 text-foreground flex items-start gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 text-sm text-primary font-bold">
+                      {index + 1}
+                    </span>
+                    {faq.question}
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed ps-11">{faq.answer}</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* CTA Section */}
-        <section className="py-16 bg-gradient-to-r from-pink-500 to-rose-500 text-white">
+        <section className="py-20 bg-gradient-to-r from-primary via-primary to-accent text-primary-foreground">
           <div className="max-w-4xl mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4">
+            <div className="w-20 h-20 mx-auto mb-6 bg-primary-foreground/20 rounded-3xl flex items-center justify-center">
+              <Heart className="w-10 h-10" />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
               {language === 'ar' ? 'جاهز لتصميم كيك أحلامك؟' : 'Ready to Design Your Dream Cake?'}
             </h2>
-            <p className="text-lg opacity-90 mb-8">
+            <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
               {language === 'ar' 
-                ? 'تواصل معنا اليوم واحصل على استشارة مجانية'
-                : 'Contact us today and get a free consultation'
+                ? 'تواصل معنا اليوم لحجز استشارة مجانية. نحن هنا لنجعل يوم زفافك مميزاً ولا يُنسى!'
+                : 'Contact us today to book a free consultation. We are here to make your wedding day special and unforgettable!'
               }
             </p>
-            <div className="flex flex-wrap justify-center gap-4">
+            <div className="flex flex-wrap gap-4 justify-center">
               <Link to="/custom-order">
-                <Button size="lg" variant="secondary" className="gap-2">
-                  {language === 'ar' ? 'ابدأ الآن' : 'Start Now'}
-                  <ChevronRight className="w-5 h-5" />
+                <Button size="lg" variant="secondary" className="gap-2 px-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                  <Sparkles className="w-5 h-5" />
+                  {language === 'ar' ? 'ابدأ التصميم' : 'Start Designing'}
                 </Button>
               </Link>
               <Link to="/contact">
-                <Button size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white/10 gap-2">
-                  <MessageCircle className="w-5 h-5" />
+                <Button size="lg" variant="outline" className="gap-2 px-8 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                  <Phone className="w-5 h-5" />
                   {language === 'ar' ? 'تواصل معنا' : 'Contact Us'}
                 </Button>
               </Link>
