@@ -8,10 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Upload, Image as ImageIcon, Type, Palette, Cake, 
   ChevronRight, Sparkles, Heart, Star, Check, Plus,
-  ArrowRight, ArrowLeft, Trash2, ShoppingCart, Gift
+  ArrowRight, ArrowLeft, Trash2, ShoppingCart, Gift,
+  MapPin, Phone, X
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
@@ -22,7 +24,7 @@ const CustomCakeOrder = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [selectedCake, setSelectedCake] = useState<string | null>(null);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [cakeText, setCakeText] = useState('');
   const [selectedSize, setSelectedSize] = useState('medium');
   const [selectedFlavor, setSelectedFlavor] = useState('vanilla');
@@ -31,8 +33,17 @@ const CustomCakeOrder = () => {
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [selectedBranch, setSelectedBranch] = useState('');
 
   const ArrowIcon = language === 'ar' ? ArrowRight : ArrowLeft;
+
+  // بيانات الفروع الحقيقية
+  const branches = [
+    { id: 'alassiyah', name: language === 'ar' ? 'الاسياح' : 'Alassiyah', city: language === 'ar' ? 'الاسياح' : 'Alassiyah', phone: '0551173350' },
+    { id: 'alkabra', name: language === 'ar' ? 'رياض الخبراء' : 'Alkabra', city: language === 'ar' ? 'الخبراء' : 'Alkabra', phone: '0559798101' },
+    { id: 'alqawara', name: language === 'ar' ? 'القوارة' : 'AlQawara', city: language === 'ar' ? 'القوارة' : 'AlQawara', phone: '0550495255' },
+    { id: 'sales', name: language === 'ar' ? 'المبيعات - بريدة' : 'Sales - Buraydah', city: language === 'ar' ? 'بريدة' : 'Buraydah', phone: '0553810099' },
+  ];
 
   const cakeTemplates = [
     { id: 'birthday', name: language === 'ar' ? 'كيك عيد ميلاد' : 'Birthday Cake', image: 'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=400', price: 250 },
@@ -51,7 +62,7 @@ const CustomCakeOrder = () => {
   ];
 
   const flavors = [
-    { id: 'vanilla', name: language === 'ar' ? 'فانيليا' : 'Vanilla', color: 'bg-yellow-100' },
+    { id: 'vanilla', name: language === 'ar' ? 'فانيليا' : 'Vanilla', color: 'bg-amber-100' },
     { id: 'chocolate', name: language === 'ar' ? 'شوكولاتة' : 'Chocolate', color: 'bg-amber-700' },
     { id: 'redvelvet', name: language === 'ar' ? 'ريد فيلفيت' : 'Red Velvet', color: 'bg-red-500' },
     { id: 'strawberry', name: language === 'ar' ? 'فراولة' : 'Strawberry', color: 'bg-pink-400' },
@@ -69,14 +80,28 @@ const CustomCakeOrder = () => {
   ];
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setUploadedImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    const files = e.target.files;
+    if (files) {
+      const newImages: string[] = [];
+      Array.from(files).forEach((file, index) => {
+        if (uploadedImages.length + newImages.length < 3) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setUploadedImages(prev => {
+              if (prev.length < 3) {
+                return [...prev, reader.result as string];
+              }
+              return prev;
+            });
+          };
+          reader.readAsDataURL(file);
+        }
+      });
     }
+  };
+
+  const removeImage = (index: number) => {
+    setUploadedImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const toggleDecoration = (decorId: string) => {
@@ -100,7 +125,7 @@ const CustomCakeOrder = () => {
       if (dec) total += dec.price;
     });
     
-    if (uploadedImage) total += 50;
+    if (uploadedImages.length > 0) total += 50 * uploadedImages.length;
     if (cakeText) total += 20;
     
     return total;
@@ -110,6 +135,13 @@ const CustomCakeOrder = () => {
     if (!selectedCake) {
       toast({
         title: language === 'ar' ? 'اختر نوع الكيك' : 'Select cake type',
+        variant: 'destructive'
+      });
+      return;
+    }
+    if (!selectedBranch) {
+      toast({
+        title: language === 'ar' ? 'اختر الفرع الأقرب لك' : 'Select nearest branch',
         variant: 'destructive'
       });
       return;
@@ -172,14 +204,14 @@ const CustomCakeOrder = () => {
           {/* Main Form */}
           <div className="lg:col-span-2 space-y-8">
             {/* Step 1: Choose Cake Template */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
                   <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">1</span>
                   {language === 'ar' ? 'اختر نوع الكيك' : 'Choose Cake Type'}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {cakeTemplates.map((cake) => (
                     <div
@@ -188,7 +220,7 @@ const CustomCakeOrder = () => {
                       className={`relative cursor-pointer rounded-xl overflow-hidden border-2 transition-all ${
                         selectedCake === cake.id 
                           ? 'border-primary ring-2 ring-primary/20' 
-                          : 'border-border/50 hover:border-primary/50'
+                          : 'border-border hover:border-primary/50'
                       }`}
                     >
                       <img src={cake.image} alt={cake.name} className="w-full aspect-square object-cover" />
@@ -208,81 +240,135 @@ const CustomCakeOrder = () => {
               </CardContent>
             </Card>
 
-            {/* Step 2: Upload Image */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
+            {/* Step 2: Select Branch */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
                   <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">2</span>
-                  {language === 'ar' ? 'أضف صورتك على الكيك' : 'Add Your Photo on Cake'}
-                  <Badge variant="secondary" className="text-xs">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
+                  {language === 'ar' ? 'اختر الفرع الأقرب لك' : 'Select Nearest Branch'}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="flex flex-col md:flex-row gap-6">
+              <CardContent className="p-6">
+                <Select value={selectedBranch} onValueChange={setSelectedBranch}>
+                  <SelectTrigger className="w-full bg-background border-border text-foreground">
+                    <SelectValue placeholder={language === 'ar' ? 'اختر الفرع...' : 'Select branch...'} />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border">
+                    {branches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id} className="text-foreground">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-primary" />
+                          <span>{branch.name}</span>
+                          <span className="text-muted-foreground text-xs">- {branch.city}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedBranch && (
+                  <div className="mt-4 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <div className="flex items-center gap-2 text-primary">
+                      <Phone className="w-4 h-4" />
+                      <span className="text-sm font-medium">
+                        {branches.find(b => b.id === selectedBranch)?.phone}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Step 3: Upload Images */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
+                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">3</span>
+                  {language === 'ar' ? 'أضف صورك على الكيك (حتى 3 صور)' : 'Add Your Photos (up to 3)'}
+                  <Badge variant="secondary" className="text-xs bg-secondary text-secondary-foreground">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="flex flex-col gap-6">
                   <div 
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex-1 border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                    className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
+                      uploadedImages.length >= 3 
+                        ? 'border-muted bg-muted/20 cursor-not-allowed' 
+                        : 'border-border hover:border-primary/50 bg-background'
+                    }`}
                   >
                     <input
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       onChange={handleImageUpload}
                       className="hidden"
+                      disabled={uploadedImages.length >= 3}
                     />
                     <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
                     <h3 className="font-medium text-foreground mb-2">
-                      {language === 'ar' ? 'ارفع صورتك' : 'Upload Your Photo'}
+                      {uploadedImages.length >= 3 
+                        ? (language === 'ar' ? 'تم رفع الحد الأقصى' : 'Maximum reached')
+                        : (language === 'ar' ? 'ارفع صورك' : 'Upload Your Photos')}
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      {language === 'ar' ? 'اضغط هنا لاختيار صورة من جهازك' : 'Click here to select a photo from your device'}
+                      {language === 'ar' 
+                        ? `يمكنك رفع ${3 - uploadedImages.length} صور إضافية` 
+                        : `You can upload ${3 - uploadedImages.length} more images`}
                     </p>
                     <p className="text-xs text-muted-foreground mt-2">
-                      {language === 'ar' ? '+ 50 ريال للصورة المخصصة' : '+50 SAR for custom photo'}
+                      {language === 'ar' ? '+ 50 ريال لكل صورة مخصصة' : '+50 SAR per custom photo'}
                     </p>
                   </div>
                   
-                  {uploadedImage && (
-                    <div className="relative w-40 h-40">
-                      <img 
-                        src={uploadedImage} 
-                        alt="Preview" 
-                        className="w-full h-full object-cover rounded-xl border-2 border-primary"
-                      />
-                      <Button
-                        size="icon"
-                        variant="destructive"
-                        className="absolute -top-2 -end-2 w-7 h-7"
-                        onClick={() => setUploadedImage(null)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                      <Badge className="absolute bottom-2 start-2 bg-green-500">{language === 'ar' ? 'تم الرفع' : 'Uploaded'}</Badge>
+                  {uploadedImages.length > 0 && (
+                    <div className="grid grid-cols-3 gap-4">
+                      {uploadedImages.map((image, index) => (
+                        <div key={index} className="relative aspect-square">
+                          <img 
+                            src={image} 
+                            alt={`Preview ${index + 1}`} 
+                            className="w-full h-full object-cover rounded-xl border-2 border-primary"
+                          />
+                          <Button
+                            size="icon"
+                            variant="destructive"
+                            className="absolute -top-2 -end-2 w-7 h-7"
+                            onClick={() => removeImage(index)}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                          <Badge className="absolute bottom-2 start-2 bg-green-500 text-white">
+                            {language === 'ar' ? `صورة ${index + 1}` : `Photo ${index + 1}`}
+                          </Badge>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
               </CardContent>
             </Card>
 
-            {/* Step 3: Add Text */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">3</span>
+            {/* Step 4: Add Text */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
+                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">4</span>
                   {language === 'ar' ? 'أضف نص على الكيك' : 'Add Text on Cake'}
-                  <Badge variant="secondary" className="text-xs">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
+                  <Badge variant="secondary" className="text-xs bg-secondary text-secondary-foreground">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6">
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="cakeText">{language === 'ar' ? 'النص على الكيك' : 'Text on Cake'}</Label>
+                    <Label htmlFor="cakeText" className="text-foreground">{language === 'ar' ? 'النص على الكيك' : 'Text on Cake'}</Label>
                     <Input
                       id="cakeText"
                       value={cakeText}
                       onChange={(e) => setCakeText(e.target.value)}
                       placeholder={language === 'ar' ? 'مثال: عيد ميلاد سعيد يا محمد' : 'Example: Happy Birthday Mohamed'}
-                      className="mt-2"
+                      className="mt-2 bg-background border-border text-foreground"
                       maxLength={50}
                     />
                     <p className="text-xs text-muted-foreground mt-1">
@@ -291,7 +377,7 @@ const CustomCakeOrder = () => {
                   </div>
                   
                   {cakeText && (
-                    <div className="p-4 bg-secondary/20 rounded-xl text-center">
+                    <div className="p-4 bg-primary/5 rounded-xl text-center border border-primary/20">
                       <p className="text-sm text-muted-foreground mb-2">{language === 'ar' ? 'معاينة النص:' : 'Text Preview:'}</p>
                       <p className="text-xl font-bold text-primary">{cakeText}</p>
                     </div>
@@ -300,24 +386,24 @@ const CustomCakeOrder = () => {
               </CardContent>
             </Card>
 
-            {/* Step 4: Size & Flavor */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">4</span>
+            {/* Step 5: Size & Flavor */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
+                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">5</span>
                   {language === 'ar' ? 'اختر الحجم والنكهة' : 'Choose Size & Flavor'}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
+              <CardContent className="p-6 space-y-6">
                 {/* Sizes */}
                 <div>
-                  <Label className="text-base mb-3 block">{language === 'ar' ? 'الحجم' : 'Size'}</Label>
+                  <Label className="text-base mb-3 block text-foreground">{language === 'ar' ? 'الحجم' : 'Size'}</Label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {sizes.map((size) => (
                       <Button
                         key={size.id}
                         variant={selectedSize === size.id ? "default" : "outline"}
-                        className="flex-col h-auto py-3"
+                        className={`flex-col h-auto py-3 ${selectedSize !== size.id ? 'border-border text-foreground hover:bg-accent' : ''}`}
                         onClick={() => setSelectedSize(size.id)}
                       >
                         <span className="text-sm font-medium">{size.name}</span>
@@ -331,16 +417,16 @@ const CustomCakeOrder = () => {
 
                 {/* Flavors */}
                 <div>
-                  <Label className="text-base mb-3 block">{language === 'ar' ? 'النكهة' : 'Flavor'}</Label>
+                  <Label className="text-base mb-3 block text-foreground">{language === 'ar' ? 'النكهة' : 'Flavor'}</Label>
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
                     {flavors.map((flavor) => (
                       <Button
                         key={flavor.id}
                         variant={selectedFlavor === flavor.id ? "default" : "outline"}
-                        className="flex-col h-auto py-3 gap-2"
+                        className={`flex-col h-auto py-3 gap-2 ${selectedFlavor !== flavor.id ? 'border-border text-foreground hover:bg-accent' : ''}`}
                         onClick={() => setSelectedFlavor(flavor.id)}
                       >
-                        <div className={`w-6 h-6 rounded-full ${flavor.color}`} />
+                        <div className={`w-6 h-6 rounded-full ${flavor.color} border border-border`} />
                         <span className="text-xs">{flavor.name}</span>
                       </Button>
                     ))}
@@ -349,22 +435,22 @@ const CustomCakeOrder = () => {
               </CardContent>
             </Card>
 
-            {/* Step 5: Decorations */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">5</span>
+            {/* Step 6: Decorations */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
+                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">6</span>
                   {language === 'ar' ? 'اختر الزينة' : 'Choose Decorations'}
-                  <Badge variant="secondary" className="text-xs">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
+                  <Badge variant="secondary" className="text-xs bg-secondary text-secondary-foreground">{language === 'ar' ? 'اختياري' : 'Optional'}</Badge>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {decorations.map((decor) => (
                     <Button
                       key={decor.id}
                       variant={selectedDecoration.includes(decor.id) ? "default" : "outline"}
-                      className="flex items-center justify-start gap-3 h-auto py-3"
+                      className={`flex items-center justify-start gap-3 h-auto py-3 ${!selectedDecoration.includes(decor.id) ? 'border-border text-foreground hover:bg-accent' : ''}`}
                       onClick={() => toggleDecoration(decor.id)}
                     >
                       <span className="text-xl">{decor.icon}</span>
@@ -381,54 +467,54 @@ const CustomCakeOrder = () => {
               </CardContent>
             </Card>
 
-            {/* Step 6: Contact Details */}
-            <Card className="border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">6</span>
+            {/* Step 7: Contact Details */}
+            <Card className="border-border/50 bg-card">
+              <CardHeader className="border-b border-border/50 bg-muted/30">
+                <CardTitle className="flex items-center gap-3 text-foreground">
+                  <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">7</span>
                   {language === 'ar' ? 'بيانات التواصل' : 'Contact Details'}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="name">{language === 'ar' ? 'الاسم' : 'Name'} *</Label>
+                    <Label htmlFor="name" className="text-foreground">{language === 'ar' ? 'الاسم' : 'Name'} *</Label>
                     <Input
                       id="name"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder={language === 'ar' ? 'أدخل اسمك' : 'Enter your name'}
-                      className="mt-2"
+                      className="mt-2 bg-background border-border text-foreground"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="phone">{language === 'ar' ? 'رقم الجوال' : 'Phone Number'} *</Label>
+                    <Label htmlFor="phone" className="text-foreground">{language === 'ar' ? 'رقم الجوال' : 'Phone Number'} *</Label>
                     <Input
                       id="phone"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="05xxxxxxxx"
-                      className="mt-2"
+                      className="mt-2 bg-background border-border text-foreground"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="date">{language === 'ar' ? 'تاريخ التسليم المطلوب' : 'Delivery Date'} *</Label>
+                    <Label htmlFor="date" className="text-foreground">{language === 'ar' ? 'تاريخ التسليم المطلوب' : 'Delivery Date'} *</Label>
                     <Input
                       id="date"
                       type="date"
                       value={deliveryDate}
                       onChange={(e) => setDeliveryDate(e.target.value)}
-                      className="mt-2"
+                      className="mt-2 bg-background border-border text-foreground"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="notes">{language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}</Label>
+                    <Label htmlFor="notes" className="text-foreground">{language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}</Label>
                     <Textarea
                       id="notes"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder={language === 'ar' ? 'أي تفاصيل إضافية...' : 'Any additional details...'}
-                      className="mt-2"
+                      className="mt-2 bg-background border-border text-foreground"
                       rows={3}
                     />
                   </div>
@@ -441,13 +527,13 @@ const CustomCakeOrder = () => {
           <div className="lg:col-span-1">
             <div className="sticky top-24">
               <Card className="border-border/50 bg-gradient-to-br from-primary/5 to-accent/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                <CardHeader className="border-b border-border/30">
+                  <CardTitle className="flex items-center gap-2 text-foreground">
                     <ShoppingCart className="w-5 h-5 text-primary" />
                     {language === 'ar' ? 'ملخص الطلب' : 'Order Summary'}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="p-6 space-y-4">
                   {/* Selected Items */}
                   <div className="space-y-3 text-sm">
                     {selectedCake && (
@@ -455,30 +541,42 @@ const CustomCakeOrder = () => {
                         <span className="text-muted-foreground">
                           {cakeTemplates.find(c => c.id === selectedCake)?.name}
                         </span>
-                        <span className="font-medium">{cakeTemplates.find(c => c.id === selectedCake)?.price} {t('sar')}</span>
+                        <span className="font-medium text-foreground">{cakeTemplates.find(c => c.id === selectedCake)?.price} {t('sar')}</span>
+                      </div>
+                    )}
+
+                    {selectedBranch && (
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">
+                          <MapPin className="w-3 h-3 inline me-1" />
+                          {language === 'ar' ? 'الفرع:' : 'Branch:'}
+                        </span>
+                        <span className="font-medium text-foreground">{branches.find(b => b.id === selectedBranch)?.name}</span>
                       </div>
                     )}
                     
                     {sizes.find(s => s.id === selectedSize)?.price > 0 && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          {language === 'ar' ? 'حجم إضافي' : 'Size upgrade'} ({sizes.find(s => s.id === selectedSize)?.name})
+                          {language === 'ar' ? 'حجم إضافي' : 'Size upgrade'}
                         </span>
-                        <span className="font-medium">+{sizes.find(s => s.id === selectedSize)?.price} {t('sar')}</span>
+                        <span className="font-medium text-foreground">+{sizes.find(s => s.id === selectedSize)?.price} {t('sar')}</span>
                       </div>
                     )}
                     
-                    {uploadedImage && (
+                    {uploadedImages.length > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">{language === 'ar' ? 'صورة مخصصة' : 'Custom photo'}</span>
-                        <span className="font-medium">+50 {t('sar')}</span>
+                        <span className="text-muted-foreground">
+                          {language === 'ar' ? `صور مخصصة (${uploadedImages.length})` : `Custom photos (${uploadedImages.length})`}
+                        </span>
+                        <span className="font-medium text-foreground">+{50 * uploadedImages.length} {t('sar')}</span>
                       </div>
                     )}
                     
                     {cakeText && (
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">{language === 'ar' ? 'نص مخصص' : 'Custom text'}</span>
-                        <span className="font-medium">+20 {t('sar')}</span>
+                        <span className="font-medium text-foreground">+20 {t('sar')}</span>
                       </div>
                     )}
                     
@@ -487,7 +585,7 @@ const CustomCakeOrder = () => {
                       return dec && (
                         <div key={decId} className="flex justify-between">
                           <span className="text-muted-foreground">{dec.icon} {dec.name}</span>
-                          <span className="font-medium">+{dec.price} {t('sar')}</span>
+                          <span className="font-medium text-foreground">+{dec.price} {t('sar')}</span>
                         </div>
                       );
                     })}
@@ -495,7 +593,7 @@ const CustomCakeOrder = () => {
 
                   <div className="border-t border-border pt-4">
                     <div className="flex justify-between text-lg font-bold">
-                      <span>{language === 'ar' ? 'المجموع' : 'Total'}</span>
+                      <span className="text-foreground">{language === 'ar' ? 'المجموع' : 'Total'}</span>
                       <span className="text-primary">{calculateTotal()} {t('sar')}</span>
                     </div>
                   </div>
@@ -504,7 +602,7 @@ const CustomCakeOrder = () => {
                     className="w-full gap-2" 
                     size="lg"
                     onClick={handleSubmitOrder}
-                    disabled={!selectedCake}
+                    disabled={!selectedCake || !selectedBranch}
                   >
                     <Gift className="w-5 h-5" />
                     {language === 'ar' ? 'أرسل الطلب' : 'Submit Order'}

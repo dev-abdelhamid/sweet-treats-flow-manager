@@ -59,6 +59,9 @@ import Customers from './pages/branch/Customers';
 import OrderTracking from './pages/branch/OrderTracking';
 import InventoryManagement from './pages/branch/InventoryManagement';
 import DailySales from './pages/branch/DailySales';
+import CustomOrderCreate from './pages/branch/CustomOrderCreate';
+import CustomOrdersManagement from './pages/branch/CustomOrdersManagement';
+import CustomerOrderTracking from './pages/OrderTracking';
 
 import NotFound from './pages/NotFound';
 

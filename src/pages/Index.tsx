@@ -22,6 +22,11 @@ import ChefSpecialSection from '@/components/home/ChefSpecialSection';
 import BranchesShowcaseSection from '@/components/home/BranchesShowcaseSection';
 import QuickOrderSection from '@/components/home/QuickOrderSection';
 import FAQSection from '@/components/home/FAQSection';
+import LoyaltyProgramSection from '@/components/home/LoyaltyProgramSection';
+import SeasonalFlavorsSection from '@/components/home/SeasonalFlavorsSection';
+import InstagramFeedSection from '@/components/home/InstagramFeedSection';
+import CorporateOrdersSection from '@/components/home/CorporateOrdersSection';
+import LiveOrderTrackingSection from '@/components/home/LiveOrderTrackingSection';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
@@ -47,14 +52,19 @@ const Index = () => {
         <FeaturedProducts />
         <TrendingProductsSection />
         <SpecialOffersSection />
+        <SeasonalFlavorsSection />
         <QuickOrderSection />
         <CustomOrderCTA />
+        <LoyaltyProgramSection />
         <ProcessSection />
         <ChefSpecialSection />
         <Features />
         <WhyChooseUs />
+        <CorporateOrdersSection />
         <GallerySection />
+        <InstagramFeedSection />
         <TestimonialsCarouselSection />
+        <LiveOrderTrackingSection />
         <BranchesShowcaseSection />
         <SaudiCitiesSection />
         <FAQSection />
