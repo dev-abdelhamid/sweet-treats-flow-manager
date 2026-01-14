@@ -274,6 +274,20 @@ function App() {
             <BranchDashboard />
           </ProtectedRoute>
         } />
+        <Route path="/branch/custom-order" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <CustomOrderCreate />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/custom-orders" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <CustomOrdersManagement />
+          </ProtectedRoute>
+        } />
+
+        {/* Customer Order Tracking */}
+        <Route path="/track-order" element={<CustomerOrderTracking />} />
+        <Route path="/track-order/:orderId" element={<CustomerOrderTracking />} />
         
             <Route path="*" element={<NotFound />} />
           </Routes>

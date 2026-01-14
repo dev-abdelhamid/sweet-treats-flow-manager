@@ -48,6 +48,17 @@ const BranchSidebar = () => {
       badge: '12',
     },
     {
+      title: 'إنشاء طلب مخصص',
+      url: '/branch/custom-order',
+      icon: Calendar,
+    },
+    {
+      title: 'الطلبات المخصصة',
+      url: '/branch/custom-orders',
+      icon: Eye,
+      badge: '5',
+    },
+    {
       title: 'متابعة الطلبات',
       url: '/branch/order-tracking',
       icon: Eye,
