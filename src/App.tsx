@@ -51,6 +51,7 @@ import ApprovedOrders from './pages/chef/ApprovedOrders';
 import OrdersManagement from './pages/chef/OrdersManagement';
 import OrdersInProgress from './pages/chef/OrdersInProgress';
 import CompletedOrders from './pages/chef/CompletedOrders';
+import CustomOrdersChef from './pages/chef/CustomOrdersChef';
 
 // Branch Pages
 import BranchDashboard from './pages/branch/BranchDashboard';
@@ -61,7 +62,11 @@ import InventoryManagement from './pages/branch/InventoryManagement';
 import DailySales from './pages/branch/DailySales';
 import CustomOrderCreate from './pages/branch/CustomOrderCreate';
 import CustomOrdersManagement from './pages/branch/CustomOrdersManagement';
+import CustomOrdersTracking from './pages/branch/CustomOrdersTracking';
 import CustomerOrderTracking from './pages/OrderTracking';
+
+// Admin Custom Orders
+import CustomOrdersReview from './pages/admin/CustomOrdersReview';
 
 import NotFound from './pages/NotFound';
 
@@ -282,6 +287,30 @@ function App() {
         <Route path="/branch/custom-orders" element={
           <ProtectedRoute allowedRoles={['branch']}>
             <CustomOrdersManagement />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/custom-orders-tracking" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <CustomOrdersTracking />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/custom-order-create" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <CustomOrderCreate />
+          </ProtectedRoute>
+        } />
+
+        {/* Chef Custom Orders */}
+        <Route path="/chef/custom-orders" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <CustomOrdersChef />
+          </ProtectedRoute>
+        } />
+
+        {/* Admin Custom Orders Review */}
+        <Route path="/admin/custom-orders" element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <CustomOrdersReview />
           </ProtectedRoute>
         } />
 
