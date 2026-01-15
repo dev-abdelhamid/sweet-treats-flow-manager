@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -22,7 +21,11 @@ import {
   TrendingUp,
   Calendar,
   Eye,
-  LogOut
+  LogOut,
+  Cake,
+  PlusCircle,
+  ClipboardList,
+  Truck
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -48,20 +51,36 @@ const BranchSidebar = () => {
       badge: '12',
     },
     {
+      title: 'إنشاء طلب للمصنع',
+      url: '/branch/create-order',
+      icon: PlusCircle,
+    },
+  ];
+
+  const customOrderItems = [
+    {
       title: 'إنشاء طلب مخصص',
-      url: '/branch/custom-order',
-      icon: Calendar,
+      url: '/branch/custom-order-create',
+      icon: Cake,
     },
     {
       title: 'الطلبات المخصصة',
       url: '/branch/custom-orders',
-      icon: Eye,
+      icon: ClipboardList,
       badge: '5',
     },
     {
+      title: 'تتبع الطلبات المخصصة',
+      url: '/branch/custom-orders-tracking',
+      icon: Eye,
+    },
+  ];
+
+  const managementItems = [
+    {
       title: 'متابعة الطلبات',
       url: '/branch/order-tracking',
-      icon: Eye,
+      icon: Truck,
     },
     {
       title: 'إدارة العملاء',
@@ -86,23 +105,24 @@ const BranchSidebar = () => {
   ];
 
   return (
-    <Sidebar side="right" className="border-l border-purple-200">
-      <SidebarHeader className="border-b border-purple-100 p-4">
+    <Sidebar side="right" className="border-l border-primary/20">
+      <SidebarHeader className="border-b border-primary/10 p-4 bg-gradient-to-r from-primary/5 to-transparent">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
-            <Building2 className="w-4 h-4 text-white" />
+          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <h2 className="font-bold text-purple-800">فرع الرياض</h2>
-            <p className="text-xs text-purple-600">إدارة الفرع</p>
+            <h2 className="font-bold text-foreground">فرع الرياض</h2>
+            <p className="text-xs text-muted-foreground">إدارة الفرع</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Main Menu */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-purple-700 font-semibold">
-            إدارة الفرع
+          <SidebarGroupLabel className="text-primary font-semibold">
+            القائمة الرئيسية
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -111,13 +131,13 @@ const BranchSidebar = () => {
                   <SidebarMenuButton
                     asChild
                     isActive={location.pathname === item.url}
-                    className="hover:bg-purple-50 data-[active=true]:bg-purple-100 data-[active=true]:text-purple-800"
+                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
                   >
                     <Link to={item.url} className="flex items-center gap-3">
                       <item.icon className="w-4 h-4" />
                       <span className="whitespace-nowrap">{item.title}</span>
                       {item.badge && (
-                        <Badge className="bg-green-500 text-white text-xs">
+                        <Badge className="bg-primary text-primary-foreground text-xs ms-auto">
                           {item.badge}
                         </Badge>
                       )}
@@ -128,13 +148,68 @@ const BranchSidebar = () => {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Custom Orders */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-primary font-semibold">
+            الطلبات المخصصة
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {customOrderItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location.pathname === item.url}
+                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
+                  >
+                    <Link to={item.url} className="flex items-center gap-3">
+                      <item.icon className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{item.title}</span>
+                      {item.badge && (
+                        <Badge className="bg-accent text-accent-foreground text-xs ms-auto">
+                          {item.badge}
+                        </Badge>
+                      )}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Management */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-primary font-semibold">
+            الإدارة
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {managementItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location.pathname === item.url}
+                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
+                  >
+                    <Link to={item.url} className="flex items-center gap-3">
+                      <item.icon className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-purple-100 p-4">
+      <SidebarFooter className="border-t border-primary/10 p-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
-              className="hover:bg-red-50 hover:text-red-700"
+              className="hover:bg-destructive/10 hover:text-destructive"
               onClick={handleLogout}
             >
               <LogOut className="w-4 h-4" />
