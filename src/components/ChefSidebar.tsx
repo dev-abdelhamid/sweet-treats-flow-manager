@@ -22,7 +22,8 @@ import {
   BookOpen,
   ShoppingCart,
   Settings,
-  LogOut
+  LogOut,
+  Cake
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -62,6 +63,12 @@ const ChefSidebar = () => {
       title: 'الطلبات المكتملة',
       url: '/chef/completed-orders',
       icon: CheckCircle,
+    },
+    {
+      title: 'الطلبات المخصصة',
+      url: '/chef/custom-orders',
+      icon: Cake,
+      badge: '2',
     },
   ];
 
