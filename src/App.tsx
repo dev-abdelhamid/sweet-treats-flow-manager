@@ -35,6 +35,7 @@ import ReportsDaily from './pages/admin/ReportsDaily';
 import ReportsSales from './pages/admin/ReportsSales';
 import ReportsInventory from './pages/admin/ReportsInventory';
 import ReportsReturns from './pages/admin/ReportsReturns';
+import ReportsCustomOrders from './pages/admin/ReportsCustomOrders';
 import Settings from './pages/admin/Settings';
 import Permissions from './pages/admin/Permissions';
 import BranchSettings from './pages/admin/BranchSettings';
@@ -174,6 +175,11 @@ function App() {
         <Route path="/admin/reports/returns" element={
           <ProtectedRoute allowedRoles={['admin', 'technical']}>
             <ReportsReturns />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/reports/custom-orders" element={
+          <ProtectedRoute allowedRoles={['admin', 'technical']}>
+            <ReportsCustomOrders />
           </ProtectedRoute>
         } />
         

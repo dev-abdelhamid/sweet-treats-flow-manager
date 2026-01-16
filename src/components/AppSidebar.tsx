@@ -25,8 +25,11 @@ import {
   ShieldCheck,
   ClipboardList,
   Factory,
-  LogOut
+  LogOut,
+  Cake,
+  BarChart3
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const AppSidebar = () => {
   const location = useLocation();
@@ -62,6 +65,12 @@ const AppSidebar = () => {
       title: 'مراجعة الطلبات',
       url: '/admin/order-review',
       icon: ClipboardList,
+    },
+    {
+      title: 'الطلبات المخصصة',
+      url: '/admin/custom-orders',
+      icon: Cake,
+      badge: 'جديد',
     },
     {
       title: 'إدارة المرتجعات',
@@ -108,6 +117,11 @@ const AppSidebar = () => {
       title: 'تقارير المرتجعات',
       url: '/admin/reports/returns',
       icon: Package,
+    },
+    {
+      title: 'تقارير الطلبات المخصصة',
+      url: '/admin/reports/custom-orders',
+      icon: BarChart3,
     },
   ];
 
@@ -159,7 +173,12 @@ const AppSidebar = () => {
                   >
                     <Link to={item.url} className="flex items-center gap-3">
                       <item.icon className="w-4 h-4" />
-                      <span className="whitespace-nowrap">{item.title}</span>
+                      <span className="whitespace-nowrap flex-1">{item.title}</span>
+                      {item.badge && (
+                        <Badge className="bg-primary text-primary-foreground text-xs">
+                          {item.badge}
+                        </Badge>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
