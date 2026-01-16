@@ -68,6 +68,12 @@ import CustomerOrderTracking from './pages/OrderTracking';
 
 // Admin Custom Orders
 import CustomOrdersReview from './pages/admin/CustomOrdersReview';
+import OrdersEditAdmin from './pages/admin/OrdersEditAdmin';
+import WholesaleManagement from './pages/admin/WholesaleManagement';
+import AvailableProductsManagement from './pages/admin/AvailableProductsManagement';
+
+// Sales Portal
+import SalesPortal from './pages/sales/SalesPortal';
 
 import NotFound from './pages/NotFound';
 
