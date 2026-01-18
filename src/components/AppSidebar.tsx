@@ -41,60 +41,24 @@ const AppSidebar = () => {
   };
 
   const mainMenuItems = [
-    {
-      title: 'لوحة التحكم',
-      url: '/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      title: 'إدارة الإنتاج',
-      url: '/admin/production',
-      icon: Factory,
-    },
-    {
-      title: 'إدارة المنتجات',
-      url: '/admin/products',
-      icon: Package,
-    },
-    {
-      title: 'طلبات الفروع',
-      url: '/admin/orders',
-      icon: ShoppingCart,
-    },
-    {
-      title: 'مراجعة الطلبات',
-      url: '/admin/order-review',
-      icon: ClipboardList,
-    },
-    {
-      title: 'الطلبات المخصصة',
-      url: '/admin/custom-orders',
-      icon: Cake,
-      badge: 'جديد',
-    },
-    {
-      title: 'إدارة المرتجعات',
-      url: '/admin/returns-management',
-      icon: Package,
-    },
+    { title: 'لوحة التحكم', url: '/dashboard', icon: LayoutDashboard },
+    { title: 'إدارة الإنتاج', url: '/admin/production', icon: Factory },
+    { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Package, badge: 'جديد' },
+    { title: 'مراجعة طلبات الإنتاج', url: '/admin/production-review', icon: ClipboardList },
+    { title: 'إدارة المنتجات', url: '/admin/products', icon: Package },
+    { title: 'طلبات الفروع', url: '/admin/orders', icon: ShoppingCart },
+    { title: 'تعديل الطلبات', url: '/admin/orders-edit', icon: ClipboardList },
+    { title: 'الطلبات المخصصة', url: '/admin/custom-orders', icon: Cake, badge: 'جديد' },
+    { title: 'إدارة المرتجعات', url: '/admin/returns-management', icon: Package },
   ];
 
   const managementItems = [
-    {
-      title: 'إدارة الفروع',
-      url: '/admin/branches',
-      icon: Building2,
-    },
-    {
-      title: 'إدارة الشيفات',
-      url: '/admin/chefs',
-      icon: Users,
-    },
-    {
-      title: 'إدارة المستخدمين',
-      url: '/admin/users',
-      icon: Users,
-    },
+    { title: 'إدارة الفروع', url: '/admin/branches', icon: Building2 },
+    { title: 'إدارة الشيفات', url: '/admin/chefs', icon: Users },
+    { title: 'إدارة الأقسام', url: '/admin/departments', icon: Building2 },
+    { title: 'إدارة عملاء الجملة', url: '/admin/wholesale', icon: Users },
+    { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
+    { title: 'إدارة المستخدمين', url: '/admin/users', icon: Users },
   ];
 
   const reportsItems = [

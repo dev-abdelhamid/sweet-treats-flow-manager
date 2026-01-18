@@ -37,39 +37,13 @@ const ChefSidebar = () => {
   };
 
   const mainMenuItems = [
-    {
-      title: 'لوحة التحكم',
-      url: '/chef/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      title: 'إدارة الطلبات',
-      url: '/chef/orders-management',
-      icon: Package,
-      badge: '5',
-    },
-    {
-      title: 'الطلبات المعتمدة',
-      url: '/chef/approved-orders',
-      icon: CheckCircle,
-    },
-    {
-      title: 'الطلبات قيد التنفيذ',
-      url: '/chef/orders-in-progress',
-      icon: Clock,
-      badge: '3',
-    },
-    {
-      title: 'الطلبات المكتملة',
-      url: '/chef/completed-orders',
-      icon: CheckCircle,
-    },
-    {
-      title: 'الطلبات المخصصة',
-      url: '/chef/custom-orders',
-      icon: Cake,
-      badge: '2',
-    },
+    { title: 'لوحة التحكم', url: '/chef/dashboard', icon: LayoutDashboard },
+    { title: 'مخزون القسم', url: '/chef/inventory', icon: Package, badge: 'جديد' },
+    { title: 'إدارة الطلبات', url: '/chef/orders-management', icon: Package, badge: '5' },
+    { title: 'الطلبات المعتمدة', url: '/chef/approved-orders', icon: CheckCircle },
+    { title: 'الطلبات قيد التنفيذ', url: '/chef/orders-in-progress', icon: Clock, badge: '3' },
+    { title: 'الطلبات المكتملة', url: '/chef/completed-orders', icon: CheckCircle },
+    { title: 'الطلبات المخصصة', url: '/chef/custom-orders', icon: Cake, badge: '2' },
   ];
 
   const resourcesItems = [
