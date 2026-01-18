@@ -71,6 +71,12 @@ import CustomOrdersReview from './pages/admin/CustomOrdersReview';
 import OrdersEditAdmin from './pages/admin/OrdersEditAdmin';
 import WholesaleManagement from './pages/admin/WholesaleManagement';
 import AvailableProductsManagement from './pages/admin/AvailableProductsManagement';
+import FactoryInventory from './pages/admin/FactoryInventory';
+import DepartmentsManagement from './pages/admin/DepartmentsManagement';
+import ProductionReview from './pages/admin/ProductionReview';
+
+// Chef Pages Extended
+import ChefInventory from './pages/chef/ChefInventory';
 
 // Sales Portal
 import SalesPortal from './pages/sales/SalesPortal';
@@ -119,6 +125,36 @@ function App() {
             <Route path="/admin/production-management" element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <ProductionManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/factory-inventory" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <FactoryInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/production-review" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ProductionReview />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/departments" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <DepartmentsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/wholesale" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <WholesaleManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/available-products" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AvailableProductsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/orders-edit" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <OrdersEditAdmin />
               </ProtectedRoute>
             } />
             <Route path="/admin/products" element={
@@ -247,6 +283,11 @@ function App() {
         <Route path="/chef/recipes" element={
           <ProtectedRoute allowedRoles={['chef']}>
             <ChefDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/chef/inventory" element={
+          <ProtectedRoute allowedRoles={['chef']}>
+            <ChefInventory />
           </ProtectedRoute>
         } />
         <Route path="/chef/ingredients" element={
