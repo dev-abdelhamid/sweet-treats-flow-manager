@@ -65,6 +65,7 @@ import CustomOrderCreate from './pages/branch/CustomOrderCreate';
 import CustomOrdersManagement from './pages/branch/CustomOrdersManagement';
 import CustomOrdersTracking from './pages/branch/CustomOrdersTracking';
 import CustomerOrderTracking from './pages/OrderTracking';
+import CreateOrder from './pages/branch/CreateOrder';
 
 // Admin Custom Orders
 import CustomOrdersReview from './pages/admin/CustomOrdersReview';
@@ -300,6 +301,11 @@ function App() {
         <Route path="/branch/dashboard" element={
           <ProtectedRoute allowedRoles={['branch']}>
             <BranchDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/branch/create-order" element={
+          <ProtectedRoute allowedRoles={['branch']}>
+            <CreateOrder />
           </ProtectedRoute>
         } />
         <Route path="/branch/new-orders" element={

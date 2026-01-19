@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,8 +24,10 @@ import {
   Factory,
   History
 } from 'lucide-react';
-import { aljoudiaStore, type Product, type Order } from '@/store/aljoudiaStore';
+import { useAljoudiaStore, type Product, type Order } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { initialProducts } from '@/data/products';
 
 interface CartItem {
   productId: string;
@@ -38,6 +39,8 @@ interface CartItem {
 }
 
 const CreateOrder = () => {
+  const { language, dir } = useLanguage();
+  const store = useAljoudiaStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [notes, setNotes] = useState('');
@@ -50,23 +53,39 @@ const CreateOrder = () => {
 
   const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
   const branchId = currentUser.branchId || 'branch-1';
-  const branch = aljoudiaStore.getBranches().find(b => b.id === branchId);
+  const branch = store.getBranches().find(b => b.id === branchId);
 
   useEffect(() => {
     loadProducts();
     loadRecentOrders();
-    // Set default date to tomorrow
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     setRequestedDate(tomorrow.toISOString().split('T')[0]);
   }, []);
 
   const loadProducts = () => {
-    setProducts(aljoudiaStore.getProducts().filter(p => p.isActive));
+    const storeProducts = store.getProducts().filter(p => p.isActive);
+    if (storeProducts.length > 0) {
+      setProducts(storeProducts);
+    } else {
+      // استخدام البيانات المحلية
+      setProducts(initialProducts.map(p => ({
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        price: p.pricing.retail,
+        description: p.description,
+        image: p.image,
+        departmentId: p.departmentId,
+        isActive: p.status === 'active',
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+      })));
+    }
   };
 
   const loadRecentOrders = () => {
-    const orders = aljoudiaStore.getOrders()
+    const orders = store.getOrders()
       .filter(o => o.branchId === branchId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 5);
@@ -170,10 +189,9 @@ const CreateOrder = () => {
     };
 
     try {
-      aljoudiaStore.addOrder(orderData);
+      store.addOrder(orderData);
       
-      // إضافة إشعار للإدارة التقنية
-      aljoudiaStore.addNotification({
+      store.addNotification({
         userId: 'technical',
         title: 'طلب جديد من الفرع',
         message: `طلب جديد من ${branch?.name} بقيمة ${totalAmount} ريال - ${cart.length} منتج`,

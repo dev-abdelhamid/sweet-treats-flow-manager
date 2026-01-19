@@ -1,0 +1,330 @@
+// ملف البيانات المركزي للمنتجات
+// يدعم منتجات النظام الداخلي، الجملة، والمبيعات مع اختلاف الأسعار
+
+export type ProductUnit = 'piece' | 'kg' | 'gram' | 'box' | 'dozen';
+export type ProductType = 'internal' | 'wholesale' | 'retail' | 'custom_ready' | 'custom_template';
+export type ProductStatus = 'active' | 'inactive' | 'pending_approval' | 'rejected';
+
+export interface ProductPricing {
+  internal: number; // سعر النظام الداخلي
+  wholesale: number; // سعر الجملة
+  retail: number; // سعر التجزئة
+}
+
+export interface ProductLimits {
+  minOrder: number;
+  maxOrder: number;
+  minStock: number;
+  maxStock: number;
+}
+
+export interface ProductData {
+  id: string;
+  code: string;
+  name: string;
+  nameEn: string;
+  description: string;
+  descriptionEn: string;
+  category: string;
+  departmentId: string;
+  image: string;
+  
+  // التسعير المتعدد
+  pricing: ProductPricing;
+  
+  // الوحدات المسموحة
+  allowedUnits: ProductUnit[];
+  defaultUnit: ProductUnit;
+  allowPartial: boolean; // السماح بالكميات الجزئية
+  
+  // الحدود
+  limits: ProductLimits;
+  
+  // الصلاحية
+  expiryDays: number; // عدد أيام الصلاحية
+  
+  // النوع
+  type: ProductType;
+  
+  // الحالة
+  status: ProductStatus;
+  
+  // التوفر
+  availableForBranches: boolean;
+  availableForWholesale: boolean;
+  availableForWebsite: boolean;
+  
+  // التواريخ
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const productCategories = [
+  { id: 'pastries', name: 'الشعبيات', nameEn: 'Pastries' },
+  { id: 'cakes', name: 'الكيك', nameEn: 'Cakes' },
+  { id: 'cookies', name: 'البسكويت', nameEn: 'Cookies' },
+  { id: 'oriental', name: 'الحلويات الشرقية', nameEn: 'Oriental Sweets' },
+  { id: 'western', name: 'الحلويات الغربية', nameEn: 'Western Sweets' },
+  { id: 'seasonal', name: 'الموسمية', nameEn: 'Seasonal' },
+  { id: 'custom', name: 'الطلبات المخصصة', nameEn: 'Custom Orders' },
+];
+
+export const initialProducts: ProductData[] = [
+  {
+    id: 'prod_001',
+    code: '00560',
+    name: 'شابورة حلوه',
+    nameEn: 'Sweet Shabura',
+    description: 'شابورة حلوة مقرمشة بالسمسم',
+    descriptionEn: 'Crispy sweet shabura with sesame',
+    category: 'pastries',
+    departmentId: 'dept_pastries',
+    image: '/placeholder.svg',
+    pricing: {
+      internal: 8,
+      wholesale: 10,
+      retail: 15,
+    },
+    allowedUnits: ['piece', 'box', 'dozen'],
+    defaultUnit: 'piece',
+    allowPartial: false,
+    limits: {
+      minOrder: 1,
+      maxOrder: 500,
+      minStock: 10,
+      maxStock: 500,
+    },
+    expiryDays: 30,
+    type: 'internal',
+    status: 'active',
+    availableForBranches: true,
+    availableForWholesale: true,
+    availableForWebsite: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'prod_002',
+    code: '00561',
+    name: 'كيكة الشوكولاتة',
+    nameEn: 'Chocolate Cake',
+    description: 'كيكة شوكولاتة فاخرة',
+    descriptionEn: 'Premium chocolate cake',
+    category: 'cakes',
+    departmentId: 'dept_cakes',
+    image: '/placeholder.svg',
+    pricing: {
+      internal: 45,
+      wholesale: 55,
+      retail: 75,
+    },
+    allowedUnits: ['piece', 'kg'],
+    defaultUnit: 'piece',
+    allowPartial: true,
+    limits: {
+      minOrder: 1,
+      maxOrder: 50,
+      minStock: 5,
+      maxStock: 100,
+    },
+    expiryDays: 5,
+    type: 'internal',
+    status: 'active',
+    availableForBranches: true,
+    availableForWholesale: true,
+    availableForWebsite: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'prod_003',
+    code: '00562',
+    name: 'بسبوسة',
+    nameEn: 'Basbousa',
+    description: 'بسبوسة بالقشطة',
+    descriptionEn: 'Basbousa with cream',
+    category: 'oriental',
+    departmentId: 'dept_oriental',
+    image: '/placeholder.svg',
+    pricing: {
+      internal: 20,
+      wholesale: 25,
+      retail: 35,
+    },
+    allowedUnits: ['piece', 'kg', 'gram'],
+    defaultUnit: 'kg',
+    allowPartial: true,
+    limits: {
+      minOrder: 0.5,
+      maxOrder: 20,
+      minStock: 5,
+      maxStock: 50,
+    },
+    expiryDays: 7,
+    type: 'internal',
+    status: 'active',
+    availableForBranches: true,
+    availableForWholesale: true,
+    availableForWebsite: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'prod_004',
+    code: '00563',
+    name: 'كنافة نابلسية',
+    nameEn: 'Nablus Kunafa',
+    description: 'كنافة نابلسية بالجبن',
+    descriptionEn: 'Nablus kunafa with cheese',
+    category: 'oriental',
+    departmentId: 'dept_oriental',
+    image: '/placeholder.svg',
+    pricing: {
+      internal: 30,
+      wholesale: 40,
+      retail: 55,
+    },
+    allowedUnits: ['piece', 'kg'],
+    defaultUnit: 'kg',
+    allowPartial: true,
+    limits: {
+      minOrder: 0.5,
+      maxOrder: 15,
+      minStock: 3,
+      maxStock: 30,
+    },
+    expiryDays: 3,
+    type: 'internal',
+    status: 'active',
+    availableForBranches: true,
+    availableForWholesale: true,
+    availableForWebsite: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'prod_005',
+    code: '00564',
+    name: 'تيراميسو',
+    nameEn: 'Tiramisu',
+    description: 'تيراميسو إيطالي أصلي',
+    descriptionEn: 'Authentic Italian tiramisu',
+    category: 'western',
+    departmentId: 'dept_western',
+    image: '/placeholder.svg',
+    pricing: {
+      internal: 35,
+      wholesale: 45,
+      retail: 60,
+    },
+    allowedUnits: ['piece', 'box'],
+    defaultUnit: 'piece',
+    allowPartial: false,
+    limits: {
+      minOrder: 1,
+      maxOrder: 30,
+      minStock: 5,
+      maxStock: 50,
+    },
+    expiryDays: 4,
+    type: 'internal',
+    status: 'active',
+    availableForBranches: true,
+    availableForWholesale: false,
+    availableForWebsite: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+// قوالب المنتجات المخصصة
+export interface CustomProductTemplate {
+  id: string;
+  name: string;
+  nameEn: string;
+  description: string;
+  category: string;
+  basePrice: number;
+  options: {
+    sizes: { name: string; priceMultiplier: number }[];
+    flavors: { name: string; extraPrice: number }[];
+    decorations: { name: string; extraPrice: number }[];
+    toppings: { name: string; extraPrice: number }[];
+  };
+  estimatedProductionHours: number;
+  departmentId: string;
+}
+
+export const customProductTemplates: CustomProductTemplate[] = [
+  {
+    id: 'template_001',
+    name: 'كيكة عيد ميلاد مخصصة',
+    nameEn: 'Custom Birthday Cake',
+    description: 'كيكة عيد ميلاد قابلة للتخصيص بالكامل',
+    category: 'custom',
+    basePrice: 100,
+    options: {
+      sizes: [
+        { name: 'صغير (4 أشخاص)', priceMultiplier: 1 },
+        { name: 'متوسط (8 أشخاص)', priceMultiplier: 1.5 },
+        { name: 'كبير (12 شخص)', priceMultiplier: 2 },
+        { name: 'عائلي (20 شخص)', priceMultiplier: 3 },
+      ],
+      flavors: [
+        { name: 'فانيلا', extraPrice: 0 },
+        { name: 'شوكولاتة', extraPrice: 10 },
+        { name: 'ريد فيلفت', extraPrice: 20 },
+        { name: 'كراميل', extraPrice: 15 },
+      ],
+      decorations: [
+        { name: 'بدون', extraPrice: 0 },
+        { name: 'زهور كريمة', extraPrice: 30 },
+        { name: 'شخصيات كرتونية', extraPrice: 50 },
+        { name: 'طباعة صورة', extraPrice: 40 },
+      ],
+      toppings: [
+        { name: 'بدون', extraPrice: 0 },
+        { name: 'فواكه طازجة', extraPrice: 25 },
+        { name: 'شوكولاتة مزينة', extraPrice: 20 },
+        { name: 'مكسرات', extraPrice: 30 },
+      ],
+    },
+    estimatedProductionHours: 4,
+    departmentId: 'dept_cakes',
+  },
+  {
+    id: 'template_002',
+    name: 'كيكة زفاف مخصصة',
+    nameEn: 'Custom Wedding Cake',
+    description: 'كيكة زفاف فاخرة متعددة الطبقات',
+    category: 'custom',
+    basePrice: 500,
+    options: {
+      sizes: [
+        { name: 'طبقتين (30 شخص)', priceMultiplier: 1 },
+        { name: '3 طبقات (50 شخص)', priceMultiplier: 1.5 },
+        { name: '4 طبقات (80 شخص)', priceMultiplier: 2 },
+        { name: '5 طبقات (120 شخص)', priceMultiplier: 2.5 },
+      ],
+      flavors: [
+        { name: 'فانيلا كلاسيك', extraPrice: 0 },
+        { name: 'شوكولاتة بلجيكية', extraPrice: 100 },
+        { name: 'ليمون', extraPrice: 50 },
+        { name: 'فراولة', extraPrice: 75 },
+      ],
+      decorations: [
+        { name: 'كلاسيكية', extraPrice: 0 },
+        { name: 'زهور طبيعية', extraPrice: 200 },
+        { name: 'زهور سكرية', extraPrice: 150 },
+        { name: 'ذهبية', extraPrice: 300 },
+      ],
+      toppings: [
+        { name: 'بدون', extraPrice: 0 },
+        { name: 'توبر مخصص', extraPrice: 50 },
+        { name: 'شرائط ساتان', extraPrice: 30 },
+      ],
+    },
+    estimatedProductionHours: 12,
+    departmentId: 'dept_cakes',
+  },
+];
