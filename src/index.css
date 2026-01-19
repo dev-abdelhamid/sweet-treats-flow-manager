@@ -107,88 +107,12 @@
   /* RTL Support */
   [dir="rtl"] {
     direction: rtl;
-    text-align: right;
-  }
-
-  [dir="rtl"] * {
-    text-align: inherit;
   }
 
   /* Arabic Typography */
-  html[dir="rtl"], 
-  [dir="rtl"] body,
   .arabic-text {
     font-family: 'Alexandria', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.8;
-  }
-
-  /* RTL Card Fixes */
-  [dir="rtl"] .card,
-  [dir="rtl"] [class*="Card"] {
-    text-align: right;
-  }
-
-  [dir="rtl"] .flex {
-    flex-direction: row;
-  }
-
-  [dir="rtl"] .flex-row-reverse {
-    flex-direction: row-reverse;
-  }
-
-  /* RTL spacing fixes */
-  [dir="rtl"] .ms-auto {
-    margin-right: auto;
-    margin-left: 0;
-  }
-
-  [dir="rtl"] .me-auto {
-    margin-left: auto;
-    margin-right: 0;
-  }
-
-  [dir="rtl"] .ps-3 {
-    padding-right: 0.75rem;
-    padding-left: 0;
-  }
-
-  [dir="rtl"] .pe-3 {
-    padding-left: 0.75rem;
-    padding-right: 0;
-  }
-
-  /* RTL Icon positioning */
-  [dir="rtl"] .gap-2 > svg:first-child,
-  [dir="rtl"] .gap-3 > svg:first-child {
-    order: 0;
-  }
-
-  /* Fix card header alignment */
-  [dir="rtl"] [class*="CardHeader"] {
-    text-align: right;
-  }
-
-  [dir="rtl"] [class*="CardTitle"],
-  [dir="rtl"] [class*="CardDescription"] {
-    text-align: right;
-  }
-
-  /* Fix sidebar for RTL */
-  [dir="rtl"] [data-sidebar="sidebar"] {
-    text-align: right;
-  }
-
-  /* Fix form labels */
-  [dir="rtl"] label {
-    text-align: right;
-    display: block;
-  }
-
-  /* Fix select and input alignment */
-  [dir="rtl"] input,
-  [dir="rtl"] select,
-  [dir="rtl"] textarea {
-    text-align: right;
   }
 
   /* Custom Scrollbar */
@@ -228,54 +152,6 @@ button:focus {
 
 .main-content {
   padding: 1.5rem;
-}
-
-/* RTL specific utility classes */
-.rtl-space-x-reverse > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-x-reverse: 1;
-}
-
-.rtl-flex-row-reverse {
-  flex-direction: row-reverse;
-}
-
-/* Stats card RTL fix */
-[dir="rtl"] .stats-card .flex {
-  flex-direction: row-reverse;
-}
-
-[dir="rtl"] .stats-card .text-right {
-  text-align: left;
-}
-
-[dir="rtl"] .stats-card .text-left {
-  text-align: right;
-}
-
-/* Badge positioning for RTL */
-[dir="rtl"] .badge-container {
-  flex-direction: row-reverse;
-}
-
-/* Table RTL */
-[dir="rtl"] table {
-  text-align: right;
-}
-
-[dir="rtl"] th,
-[dir="rtl"] td {
-  text-align: right;
-}
-
-/* Dialog RTL */
-[dir="rtl"] [role="dialog"] {
-  text-align: right;
-}
-
-/* Dropdown RTL */
-[dir="rtl"] [role="menu"],
-[dir="rtl"] [role="listbox"] {
-  text-align: right;
 }
 
 @media (max-width: 768px) {
