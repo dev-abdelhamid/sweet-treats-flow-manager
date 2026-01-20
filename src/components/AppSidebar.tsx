@@ -15,19 +15,18 @@ import {
 } from '@/components/ui/sidebar';
 import { 
   LayoutDashboard, 
-  Building2, 
-  ShoppingCart, 
-  Users,
-  Package,
-  TrendingUp,
+  Package, 
+  Users, 
+  ClipboardList, 
+  TrendingUp, 
+  FileText, 
   Settings,
-  FileText,
-  ShieldCheck,
-  ClipboardList,
-  Factory,
+  Building2,
   LogOut,
-  Cake,
-  BarChart3
+  ChefHat,
+  RotateCcw,
+  Factory,
+  ShieldCheck
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -42,51 +41,34 @@ const AppSidebar = () => {
 
   const mainMenuItems = [
     { title: 'لوحة التحكم', url: '/dashboard', icon: LayoutDashboard },
-    { title: 'إدارة الإنتاج', url: '/admin/production', icon: Factory },
-    { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Package, badge: 'جديد' },
-    { title: 'مراجعة طلبات الإنتاج', url: '/admin/production-review', icon: ClipboardList },
     { title: 'إدارة المنتجات', url: '/admin/products', icon: Package },
-    { title: 'طلبات الفروع', url: '/admin/orders', icon: ShoppingCart },
-    { title: 'تعديل الطلبات', url: '/admin/orders-edit', icon: ClipboardList },
-    { title: 'الطلبات المخصصة', url: '/admin/custom-orders', icon: Cake, badge: 'جديد' },
-    { title: 'إدارة المرتجعات', url: '/admin/returns-management', icon: Package },
+    { title: 'إدارة الفروع', url: '/admin/branches', icon: Building2 },
+    { title: 'إدارة الشيفات', url: '/admin/chefs', icon: ChefHat },
+    { title: 'الأقسام', url: '/admin/departments', icon: Users },
+    { title: 'الطلبات', url: '/admin/orders', icon: ClipboardList, badge: '9+' },
+    { title: 'ملخص الطلبات', url: '/admin/order-review', icon: FileText },
+    { title: 'المرتجعات', url: '/admin/returns-management', icon: RotateCcw, badge: '9+' },
+  ];
+
+  const productionItems = [
+    { title: 'إدارة الإنتاج', url: '/admin/production', icon: Factory },
+    { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Package },
+    { title: 'مراجعة الإنتاج', url: '/admin/production-review', icon: ClipboardList },
+    { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
   ];
 
   const managementItems = [
-    { title: 'إدارة الفروع', url: '/admin/branches', icon: Building2 },
-    { title: 'إدارة الشيفات', url: '/admin/chefs', icon: Users },
-    { title: 'إدارة الأقسام', url: '/admin/departments', icon: Building2 },
-    { title: 'إدارة عملاء الجملة', url: '/admin/wholesale', icon: Users },
-    { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
-    { title: 'إدارة المستخدمين', url: '/admin/users', icon: Users },
+    { title: 'المستخدمين', url: '/admin/users', icon: Users },
+    { title: 'عملاء الجملة', url: '/admin/wholesale', icon: Building2 },
+    { title: 'تعديل الطلبات', url: '/admin/orders-edit', icon: FileText },
+    { title: 'الطلبات المخصصة', url: '/admin/custom-orders', icon: ClipboardList },
   ];
 
   const reportsItems = [
-    {
-      title: 'التقارير اليومية',
-      url: '/admin/reports/daily',
-      icon: FileText,
-    },
-    {
-      title: 'تقارير المبيعات',
-      url: '/admin/reports/sales',
-      icon: TrendingUp,
-    },
-    {
-      title: 'تقارير المخزون',
-      url: '/admin/reports/inventory',
-      icon: Package,
-    },
-    {
-      title: 'تقارير المرتجعات',
-      url: '/admin/reports/returns',
-      icon: Package,
-    },
-    {
-      title: 'تقارير الطلبات المخصصة',
-      url: '/admin/reports/custom-orders',
-      icon: BarChart3,
-    },
+    { title: 'التقارير اليومية', url: '/admin/reports/daily', icon: FileText },
+    { title: 'تقارير المبيعات', url: '/admin/reports/sales', icon: TrendingUp },
+    { title: 'تقارير المخزون', url: '/admin/reports/inventory', icon: Package },
+    { title: 'تقارير المرتجعات', url: '/admin/reports/returns', icon: RotateCcw },
   ];
 
   const settingsItems = [
