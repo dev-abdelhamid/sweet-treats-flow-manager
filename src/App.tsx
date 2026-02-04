@@ -82,6 +82,9 @@ import ChefInventory from './pages/chef/ChefInventory';
 // Sales Portal
 import SalesPortal from './pages/sales/SalesPortal';
 
+// Wholesale Portal
+import WholesalePortal from './pages/wholesale/WholesalePortal';
+
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -104,6 +107,7 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success" element={<OrderSuccess />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/wholesale-portal" element={<WholesalePortal />} />
             
             {/* Service Pages */}
             <Route path="/services/wedding-cakes" element={<WeddingCakes />} />

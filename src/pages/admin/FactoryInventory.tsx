@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,11 +26,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import {
   Package,
@@ -48,53 +48,101 @@ import {
   XCircle,
   ArrowRight,
   Warehouse,
-  BarChart3
+  BarChart3,
+  Zap,
+  Bell,
+  Settings,
+  Play,
+  ArrowUpDown,
+  Eye
 } from 'lucide-react';
-
-// بيانات تجريبية للمخزون
-const mockInventory = [
-  { id: '1', productId: 'P001', name: 'كيكة الشوكولاتة', department: 'الكيك', currentStock: 45, minStock: 20, maxStock: 100, unit: 'قطعة', status: 'in_stock', lastUpdated: '2024-01-15' },
-  { id: '2', productId: 'P002', name: 'بسبوسة تقليدية', department: 'الشعبيات', currentStock: 8, minStock: 15, maxStock: 80, unit: 'صينية', status: 'low_stock', lastUpdated: '2024-01-15' },
-  { id: '3', productId: 'P003', name: 'كنافة نابلسية', department: 'الشعبيات', currentStock: 0, minStock: 10, maxStock: 50, unit: 'صينية', status: 'out_of_stock', lastUpdated: '2024-01-14' },
-  { id: '4', productId: 'P004', name: 'تشيز كيك', department: 'الكيك', currentStock: 30, minStock: 15, maxStock: 60, unit: 'قطعة', status: 'in_stock', lastUpdated: '2024-01-15' },
-  { id: '5', productId: 'P005', name: 'معمول تمر', department: 'المعجنات', currentStock: 120, minStock: 50, maxStock: 200, unit: 'حبة', status: 'in_stock', lastUpdated: '2024-01-15' },
-  { id: '6', productId: 'P006', name: 'شابورة حلوة', department: 'الشعبيات', currentStock: 6, minStock: 10, maxStock: 500, unit: 'قطعة', status: 'low_stock', lastUpdated: '2024-01-15' },
-];
-
-// بيانات طلبات الإنتاج
-const mockProductionRequests = [
-  { id: 'PR001', productId: 'P002', productName: 'بسبوسة تقليدية', quantity: 20, requestedBy: 'النظام', assignedTo: 'شيف أحمد', department: 'الشعبيات', status: 'pending', priority: 'high', createdAt: '2024-01-15 09:00', dueDate: '2024-01-16' },
-  { id: 'PR002', productId: 'P003', productName: 'كنافة نابلسية', quantity: 15, requestedBy: 'مدير الإنتاج', assignedTo: null, department: 'الشعبيات', status: 'pending', priority: 'urgent', createdAt: '2024-01-15 10:00', dueDate: '2024-01-15' },
-  { id: 'PR003', productId: 'P001', productName: 'كيكة الشوكولاتة', quantity: 30, requestedBy: 'طلب فرع', assignedTo: 'شيف محمد', department: 'الكيك', status: 'in_progress', priority: 'medium', createdAt: '2024-01-14 14:00', dueDate: '2024-01-16' },
-  { id: 'PR004', productId: 'P006', productName: 'شابورة حلوة', quantity: 100, requestedBy: 'شيف سارة', assignedTo: 'شيف سارة', department: 'الشعبيات', status: 'approved', priority: 'medium', createdAt: '2024-01-15 08:00', dueDate: '2024-01-17' },
-];
-
-const departments = ['الكل', 'الكيك', 'الشعبيات', 'المعجنات', 'الحلويات الشرقية'];
-const chefs = [
-  { id: 'C001', name: 'شيف أحمد', department: 'الشعبيات' },
-  { id: 'C002', name: 'شيف محمد', department: 'الكيك' },
-  { id: 'C003', name: 'شيف سارة', department: 'الشعبيات' },
-  { id: 'C004', name: 'شيف علي', department: 'المعجنات' },
-];
+import { initialFactoryInventory, initialProductionRequests, type FactoryInventoryItem, type ProductionRequest } from '@/data/inventory';
+import { initialDepartments } from '@/data/departments';
+import { initialChefs } from '@/data/chefs';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const FactoryInventory = () => {
   const { toast } = useToast();
-  const [inventory, setInventory] = useState(mockInventory);
-  const [productionRequests, setProductionRequests] = useState(mockProductionRequests);
+  const { language } = useLanguage();
+  const isRTL = language === 'ar';
+  
+  const [inventory, setInventory] = useState<FactoryInventoryItem[]>(initialFactoryInventory);
+  const [productionRequests, setProductionRequests] = useState<ProductionRequest[]>(initialProductionRequests);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('الكل');
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<ProductionRequest | null>(null);
+  const [autoCreateEnabled, setAutoCreateEnabled] = useState(true);
+  const [autoAssignEnabled, setAutoAssignEnabled] = useState(false);
+  
   const [newRequest, setNewRequest] = useState({
     productId: '',
     quantity: '',
-    priority: 'medium',
+    priority: 'medium' as ProductionRequest['priority'],
     dueDate: '',
     notes: '',
-    assignedTo: ''
+    assignedChefId: ''
   });
+
+  // فحص المخزون المنخفض وإنشاء طلبات إنتاج تلقائية
+  const checkAndCreateAutoRequests = useCallback(() => {
+    if (!autoCreateEnabled) return;
+
+    const lowStockItems = inventory.filter(
+      item => item.currentQuantity <= item.reorderPoint && item.status !== 'reserved'
+    );
+
+    lowStockItems.forEach(item => {
+      // تحقق من عدم وجود طلب قائم لهذا المنتج
+      const existingRequest = productionRequests.find(
+        req => req.productId === item.productId && 
+        ['pending', 'approved', 'in_progress'].includes(req.status)
+      );
+
+      if (!existingRequest) {
+        const department = initialDepartments.find(d => d.id === item.departmentId);
+        const quantityNeeded = item.maxStock - item.currentQuantity;
+        
+        const newReq: ProductionRequest = {
+          id: `preq_auto_${Date.now()}_${item.productId}`,
+          productId: item.productId,
+          productCode: item.productCode,
+          productName: item.productName,
+          departmentId: item.departmentId,
+          departmentName: department?.name || 'غير محدد',
+          requestedQuantity: quantityNeeded,
+          producedQuantity: 0,
+          unit: item.unit,
+          status: 'pending',
+          priority: item.currentQuantity === 0 ? 'urgent' : 'high',
+          requestedDate: new Date().toISOString(),
+          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          reason: item.currentQuantity === 0 
+            ? 'نفد المخزون - طلب تلقائي عاجل'
+            : 'المخزون أقل من نقطة إعادة الطلب',
+          requestedBy: 'system',
+          requestedByName: 'النظام التلقائي',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        setProductionRequests(prev => [newReq, ...prev]);
+        
+        toast({
+          title: 'طلب إنتاج تلقائي',
+          description: `تم إنشاء طلب إنتاج ${item.productName} بكمية ${quantityNeeded} ${item.unit}`,
+        });
+      }
+    });
+  }, [autoCreateEnabled, inventory, productionRequests, toast]);
+
+  // تشغيل الفحص التلقائي عند تحميل الصفحة
+  useEffect(() => {
+    checkAndCreateAutoRequests();
+  }, []);
 
   // إحصائيات
   const stats = {
@@ -104,12 +152,13 @@ const FactoryInventory = () => {
     outOfStock: inventory.filter(i => i.status === 'out_of_stock').length,
     pendingRequests: productionRequests.filter(r => r.status === 'pending').length,
     inProgress: productionRequests.filter(r => r.status === 'in_progress').length,
+    totalValue: inventory.reduce((sum, i) => sum + i.totalValue, 0),
   };
 
   // تصفية المخزون
   const filteredInventory = inventory.filter(item => {
-    const matchesSearch = item.name.includes(searchTerm) || item.productId.includes(searchTerm);
-    const matchesDept = selectedDepartment === 'الكل' || item.department === selectedDepartment;
+    const matchesSearch = item.productName.includes(searchTerm) || item.productCode.includes(searchTerm);
+    const matchesDept = selectedDepartment === 'all' || item.departmentId === selectedDepartment;
     const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
     return matchesSearch && matchesDept && matchesStatus;
   });
@@ -122,6 +171,8 @@ const FactoryInventory = () => {
         return <Badge className="bg-yellow-100 text-yellow-800">مخزون منخفض</Badge>;
       case 'out_of_stock':
         return <Badge className="bg-red-100 text-red-800">نفد المخزون</Badge>;
+      case 'reserved':
+        return <Badge className="bg-blue-100 text-blue-800">محجوز</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -166,52 +217,112 @@ const FactoryInventory = () => {
     }
 
     const product = inventory.find(i => i.id === newRequest.productId);
-    const newPR = {
-      id: `PR${String(productionRequests.length + 1).padStart(3, '0')}`,
-      productId: newRequest.productId,
-      productName: product?.name || '',
-      quantity: parseInt(newRequest.quantity),
-      requestedBy: 'مدير الإنتاج',
-      assignedTo: newRequest.assignedTo || null,
-      department: product?.department || '',
-      status: newRequest.assignedTo ? 'approved' : 'pending',
+    if (!product) return;
+
+    const department = initialDepartments.find(d => d.id === product.departmentId);
+    const chef = initialChefs.find(c => c.id === newRequest.assignedChefId);
+    
+    const newPR: ProductionRequest = {
+      id: `preq_${Date.now()}`,
+      productId: product.productId,
+      productCode: product.productCode,
+      productName: product.productName,
+      departmentId: product.departmentId,
+      departmentName: department?.name || '',
+      requestedQuantity: parseInt(newRequest.quantity),
+      producedQuantity: 0,
+      unit: product.unit,
+      status: newRequest.assignedChefId ? 'approved' : 'pending',
       priority: newRequest.priority,
+      requestedDate: new Date().toISOString(),
+      dueDate: newRequest.dueDate || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      reason: 'طلب يدوي من مدير الإنتاج',
+      notes: newRequest.notes,
+      assignedChefId: newRequest.assignedChefId || undefined,
+      assignedChefName: chef?.name,
+      requestedBy: 'admin',
+      requestedByName: 'مدير الإنتاج',
       createdAt: new Date().toISOString(),
-      dueDate: newRequest.dueDate,
+      updatedAt: new Date().toISOString(),
     };
 
     setProductionRequests([newPR, ...productionRequests]);
     setShowCreateDialog(false);
-    setNewRequest({ productId: '', quantity: '', priority: 'medium', dueDate: '', notes: '', assignedTo: '' });
-    toast({ title: 'تم إنشاء طلب الإنتاج', description: `طلب إنتاج ${product?.name} بكمية ${newRequest.quantity}` });
+    setNewRequest({ productId: '', quantity: '', priority: 'medium', dueDate: '', notes: '', assignedChefId: '' });
+    toast({ title: 'تم إنشاء طلب الإنتاج', description: `طلب إنتاج ${product.productName} بكمية ${newRequest.quantity}` });
   };
 
-  const handleAssignChef = (requestId: string, chefName: string) => {
+  const handleAssignChef = (chefId: string) => {
+    if (!selectedRequest) return;
+    
+    const chef = initialChefs.find(c => c.id === chefId);
     setProductionRequests(prev => prev.map(r => 
-      r.id === requestId ? { ...r, assignedTo: chefName, status: 'approved' } : r
+      r.id === selectedRequest.id 
+        ? { ...r, assignedChefId: chefId, assignedChefName: chef?.name, status: 'approved' as const, updatedAt: new Date().toISOString() } 
+        : r
     ));
     setShowAssignDialog(false);
-    toast({ title: 'تم إسناد الطلب', description: `تم إسناد الطلب إلى ${chefName}` });
+    toast({ title: 'تم إسناد الطلب', description: `تم إسناد الطلب إلى ${chef?.name}` });
   };
 
   const handleApproveRequest = (requestId: string) => {
     setProductionRequests(prev => prev.map(r => 
-      r.id === requestId ? { ...r, status: 'approved' } : r
+      r.id === requestId ? { ...r, status: 'approved' as const, updatedAt: new Date().toISOString() } : r
     ));
     toast({ title: 'تم اعتماد الطلب' });
   };
 
   const handleRejectRequest = (requestId: string) => {
     setProductionRequests(prev => prev.map(r => 
-      r.id === requestId ? { ...r, status: 'rejected' } : r
+      r.id === requestId ? { ...r, status: 'rejected' as const, rejectionReason: 'مرفوض من الإدارة', updatedAt: new Date().toISOString() } : r
     ));
     toast({ title: 'تم رفض الطلب', variant: 'destructive' });
   };
 
+  const handleCompleteProduction = (requestId: string) => {
+    const request = productionRequests.find(r => r.id === requestId);
+    if (!request) return;
+
+    // تحديث المخزون
+    setInventory(prev => prev.map(item => {
+      if (item.productId === request.productId) {
+        const newQuantity = item.currentQuantity + request.requestedQuantity;
+        return {
+          ...item,
+          currentQuantity: newQuantity,
+          availableQuantity: newQuantity - item.reservedQuantity,
+          status: newQuantity > item.minStock ? 'in_stock' as const : 'low_stock' as const,
+          totalValue: newQuantity * item.unitCost,
+          lastProductionDate: new Date().toISOString(),
+          lastMovementDate: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      }
+      return item;
+    }));
+
+    // تحديث حالة الطلب
+    setProductionRequests(prev => prev.map(r => 
+      r.id === requestId 
+        ? { ...r, status: 'completed' as const, producedQuantity: r.requestedQuantity, completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } 
+        : r
+    ));
+
+    toast({ 
+      title: 'تم إكمال الإنتاج', 
+      description: `تمت إضافة ${request.requestedQuantity} ${request.unit} من ${request.productName} إلى المخزون` 
+    });
+  };
+
+  // الحصول على الشيفات المتاحين للقسم
+  const getAvailableChefs = (departmentId: string) => {
+    return initialChefs.filter(chef => chef.departmentId === departmentId && chef.status === 'active');
+  };
+
   return (
-    <DashboardLayout title="إدارة مخزون المصنع" subtitle="إدارة المخزون وطلبات الإنتاج والجدولة">
+    <DashboardLayout title="إدارة مخزون المصنع" subtitle="إدارة المخزون وطلبات الإنتاج التلقائية والجدولة">
       {/* الإحصائيات */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">
         <Card>
           <CardContent className="p-4 text-center">
             <Warehouse className="w-8 h-8 mx-auto mb-2 text-blue-500" />
@@ -254,12 +365,40 @@ const FactoryInventory = () => {
             <p className="text-sm text-muted-foreground">قيد الإنتاج</p>
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <BarChart3 className="w-8 h-8 mx-auto mb-2 text-emerald-500" />
+            <p className="text-2xl font-bold text-emerald-600">{stats.totalValue.toLocaleString()}</p>
+            <p className="text-sm text-muted-foreground">قيمة المخزون (ر.س)</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* أدوات التحكم */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        <Button onClick={() => setShowCreateDialog(true)}>
+          <Plus className="w-4 h-4 ml-2" />
+          طلب إنتاج جديد
+        </Button>
+        <Button variant="outline" onClick={checkAndCreateAutoRequests}>
+          <Zap className="w-4 h-4 ml-2" />
+          فحص المخزون المنخفض
+        </Button>
+        <Button variant="outline" onClick={() => setShowSettingsDialog(true)}>
+          <Settings className="w-4 h-4 ml-2" />
+          إعدادات التلقائية
+        </Button>
       </div>
 
       <Tabs defaultValue="inventory" className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="inventory">المخزون</TabsTrigger>
-          <TabsTrigger value="requests">طلبات الإنتاج</TabsTrigger>
+          <TabsTrigger value="requests">
+            طلبات الإنتاج
+            {stats.pendingRequests > 0 && (
+              <Badge className="mr-2 bg-red-500 text-white">{stats.pendingRequests}</Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="schedule">جدولة الإنتاج</TabsTrigger>
           <TabsTrigger value="movements">حركات المخزون</TabsTrigger>
         </TabsList>
@@ -288,8 +427,9 @@ const FactoryInventory = () => {
                       <SelectValue placeholder="القسم" />
                     </SelectTrigger>
                     <SelectContent>
-                      {departments.map(dept => (
-                        <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                      <SelectItem value="all">جميع الأقسام</SelectItem>
+                      {initialDepartments.map(dept => (
+                        <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -304,7 +444,7 @@ const FactoryInventory = () => {
                       <SelectItem value="out_of_stock">نفد المخزون</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button variant="outline" size="icon">
+                  <Button variant="outline" size="icon" onClick={() => setInventory([...initialFactoryInventory])}>
                     <RefreshCw className="w-4 h-4" />
                   </Button>
                 </div>
@@ -314,62 +454,68 @@ const FactoryInventory = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>رقم المنتج</TableHead>
+                    <TableHead>الكود</TableHead>
                     <TableHead>اسم المنتج</TableHead>
                     <TableHead>القسم</TableHead>
                     <TableHead>المخزون الحالي</TableHead>
-                    <TableHead>الحد الأدنى</TableHead>
-                    <TableHead>الحد الأقصى</TableHead>
+                    <TableHead>المحجوز</TableHead>
+                    <TableHead>المتاح</TableHead>
+                    <TableHead>نقطة إعادة الطلب</TableHead>
                     <TableHead>نسبة التوفر</TableHead>
                     <TableHead>الحالة</TableHead>
                     <TableHead>إجراءات</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredInventory.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-mono text-sm">{item.productId}</TableCell>
-                      <TableCell className="font-medium">{item.name}</TableCell>
-                      <TableCell>{item.department}</TableCell>
-                      <TableCell>
-                        <span className="font-bold">{item.currentStock}</span>
-                        <span className="text-muted-foreground text-sm mr-1">{item.unit}</span>
-                      </TableCell>
-                      <TableCell>{item.minStock}</TableCell>
-                      <TableCell>{item.maxStock}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Progress 
-                            value={(item.currentStock / item.maxStock) * 100} 
-                            className="w-20 h-2"
-                          />
-                          <span className="text-sm">{Math.round((item.currentStock / item.maxStock) * 100)}%</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>{getStatusBadge(item.status)}</TableCell>
-                      <TableCell>
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button 
-                              size="sm" 
-                              variant={item.status !== 'in_stock' ? 'default' : 'outline'}
-                              onClick={() => {
-                                setNewRequest({ 
-                                  ...newRequest, 
-                                  productId: item.id,
-                                  quantity: String(item.maxStock - item.currentStock)
-                                });
-                                setShowCreateDialog(true);
-                              }}
-                            >
-                              <Plus className="w-4 h-4 ml-1" />
-                              طلب إنتاج
-                            </Button>
-                          </DialogTrigger>
-                        </Dialog>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {filteredInventory.map((item) => {
+                    const dept = initialDepartments.find(d => d.id === item.departmentId);
+                    return (
+                      <TableRow key={item.id} className={item.status === 'out_of_stock' ? 'bg-red-50' : item.status === 'low_stock' ? 'bg-yellow-50' : ''}>
+                        <TableCell className="font-mono text-sm">{item.productCode}</TableCell>
+                        <TableCell className="font-medium">{item.productName}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{dept?.name || 'غير محدد'}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <span className="font-bold">{item.currentQuantity}</span>
+                          <span className="text-muted-foreground text-sm mr-1">{item.unit}</span>
+                        </TableCell>
+                        <TableCell className="text-blue-600">{item.reservedQuantity}</TableCell>
+                        <TableCell className="text-green-600 font-bold">{item.availableQuantity}</TableCell>
+                        <TableCell>{item.reorderPoint}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Progress 
+                              value={(item.currentQuantity / item.maxStock) * 100} 
+                              className="w-20 h-2"
+                            />
+                            <span className="text-sm">{Math.round((item.currentQuantity / item.maxStock) * 100)}%</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>{getStatusBadge(item.status)}</TableCell>
+                        <TableCell>
+                          <Button 
+                            size="sm" 
+                            variant={item.status !== 'in_stock' ? 'default' : 'outline'}
+                            onClick={() => {
+                              setNewRequest({ 
+                                productId: item.id,
+                                quantity: String(item.maxStock - item.currentQuantity),
+                                priority: item.status === 'out_of_stock' ? 'urgent' : 'high',
+                                dueDate: '',
+                                notes: '',
+                                assignedChefId: ''
+                              });
+                              setShowCreateDialog(true);
+                            }}
+                          >
+                            <Plus className="w-4 h-4 ml-1" />
+                            طلب إنتاج
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </CardContent>
@@ -380,16 +526,10 @@ const FactoryInventory = () => {
         <TabsContent value="requests" className="space-y-4">
           <Card>
             <CardHeader>
-              <div className="flex justify-between items-center">
-                <CardTitle className="flex items-center gap-2">
-                  <Factory className="w-5 h-5" />
-                  طلبات الإنتاج
-                </CardTitle>
-                <Button onClick={() => setShowCreateDialog(true)}>
-                  <Plus className="w-4 h-4 ml-2" />
-                  إنشاء طلب إنتاج
-                </Button>
-              </div>
+              <CardTitle className="flex items-center gap-2">
+                <Factory className="w-5 h-5" />
+                طلبات الإنتاج
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -400,37 +540,45 @@ const FactoryInventory = () => {
                     <TableHead>الكمية</TableHead>
                     <TableHead>القسم</TableHead>
                     <TableHead>الأولوية</TableHead>
+                    <TableHead>الشيف المعين</TableHead>
                     <TableHead>مقدم الطلب</TableHead>
-                    <TableHead>الشيف المسند</TableHead>
-                    <TableHead>تاريخ التسليم</TableHead>
                     <TableHead>الحالة</TableHead>
+                    <TableHead>تاريخ التسليم</TableHead>
                     <TableHead>إجراءات</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {productionRequests.map((request) => (
                     <TableRow key={request.id}>
-                      <TableCell className="font-mono">{request.id}</TableCell>
+                      <TableCell className="font-mono text-sm">{request.id.slice(0, 12)}</TableCell>
                       <TableCell className="font-medium">{request.productName}</TableCell>
-                      <TableCell className="font-bold">{request.quantity}</TableCell>
-                      <TableCell>{request.department}</TableCell>
-                      <TableCell>{getPriorityBadge(request.priority)}</TableCell>
-                      <TableCell>{request.requestedBy}</TableCell>
+                      <TableCell>{request.requestedQuantity} {request.unit}</TableCell>
                       <TableCell>
-                        {request.assignedTo ? (
-                          <span className="flex items-center gap-1">
-                            <ChefHat className="w-4 h-4" />
-                            {request.assignedTo}
-                          </span>
+                        <Badge variant="outline">{request.departmentName}</Badge>
+                      </TableCell>
+                      <TableCell>{getPriorityBadge(request.priority)}</TableCell>
+                      <TableCell>
+                        {request.assignedChefName ? (
+                          <Badge className="bg-green-100 text-green-800">
+                            <ChefHat className="w-3 h-3 ml-1" />
+                            {request.assignedChefName}
+                          </Badge>
                         ) : (
-                          <Badge variant="outline">غير مسند</Badge>
+                          <Badge variant="outline">غير معين</Badge>
                         )}
                       </TableCell>
-                      <TableCell>{request.dueDate}</TableCell>
+                      <TableCell>
+                        <span className="text-sm text-muted-foreground">
+                          {request.requestedByName}
+                        </span>
+                      </TableCell>
                       <TableCell>{getRequestStatusBadge(request.status)}</TableCell>
+                      <TableCell className="text-sm">
+                        {new Date(request.dueDate).toLocaleDateString('ar-SA')}
+                      </TableCell>
                       <TableCell>
                         <div className="flex gap-1">
-                          {request.status === 'pending' && !request.assignedTo && (
+                          {request.status === 'pending' && (
                             <>
                               <Button 
                                 size="sm" 
@@ -440,20 +588,18 @@ const FactoryInventory = () => {
                                   setShowAssignDialog(true);
                                 }}
                               >
-                                إسناد
+                                <ChefHat className="w-4 h-4" />
                               </Button>
                               <Button 
                                 size="sm" 
-                                variant="ghost"
-                                className="text-green-600"
+                                className="bg-green-600 hover:bg-green-700"
                                 onClick={() => handleApproveRequest(request.id)}
                               >
                                 <CheckCircle className="w-4 h-4" />
                               </Button>
                               <Button 
                                 size="sm" 
-                                variant="ghost"
-                                className="text-red-600"
+                                variant="destructive"
                                 onClick={() => handleRejectRequest(request.id)}
                               >
                                 <XCircle className="w-4 h-4" />
@@ -461,7 +607,26 @@ const FactoryInventory = () => {
                             </>
                           )}
                           {request.status === 'approved' && (
-                            <Badge className="bg-blue-100 text-blue-800">جاهز للتنفيذ</Badge>
+                            <Button 
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRequest(request);
+                                setShowAssignDialog(true);
+                              }}
+                            >
+                              <ChefHat className="w-4 h-4 ml-1" />
+                              إسناد
+                            </Button>
+                          )}
+                          {request.status === 'in_progress' && (
+                            <Button 
+                              size="sm"
+                              className="bg-green-600 hover:bg-green-700"
+                              onClick={() => handleCompleteProduction(request.id)}
+                            >
+                              <CheckCircle className="w-4 h-4 ml-1" />
+                              إكمال
+                            </Button>
                           )}
                         </div>
                       </TableCell>
@@ -473,43 +638,74 @@ const FactoryInventory = () => {
           </Card>
         </TabsContent>
 
-        {/* تبويب جدولة الإنتاج */}
+        {/* تبويب الجدولة */}
         <TabsContent value="schedule" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
-                جدول الإنتاج الأسبوعي
+                جدولة الإنتاج
               </CardTitle>
-              <CardDescription>جدولة طلبات الإنتاج حسب تاريخ التسليم والأولوية</CardDescription>
+              <CardDescription>
+                عرض الطلبات المجدولة حسب تاريخ التسليم
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
-                {['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'].map((day, index) => (
-                  <Card key={day} className={index === 0 ? 'ring-2 ring-primary' : ''}>
-                    <CardHeader className="p-3">
-                      <CardTitle className="text-sm text-center">{day}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-2 space-y-2">
-                      {productionRequests
-                        .filter(r => r.status !== 'completed' && r.status !== 'rejected')
-                        .slice(0, 2)
-                        .map(request => (
-                          <div 
-                            key={request.id} 
-                            className={`p-2 rounded text-xs ${
-                              request.priority === 'urgent' ? 'bg-red-100' :
-                              request.priority === 'high' ? 'bg-orange-100' :
-                              'bg-blue-100'
-                            }`}
-                          >
-                            <p className="font-medium truncate">{request.productName}</p>
-                            <p className="text-muted-foreground">{request.quantity} وحدة</p>
+              <div className="space-y-4">
+                {['today', 'tomorrow', 'week'].map((period) => {
+                  const now = new Date();
+                  const periodRequests = productionRequests.filter(r => {
+                    const dueDate = new Date(r.dueDate);
+                    if (period === 'today') {
+                      return dueDate.toDateString() === now.toDateString() && r.status !== 'completed' && r.status !== 'rejected';
+                    } else if (period === 'tomorrow') {
+                      const tomorrow = new Date(now);
+                      tomorrow.setDate(tomorrow.getDate() + 1);
+                      return dueDate.toDateString() === tomorrow.toDateString() && r.status !== 'completed' && r.status !== 'rejected';
+                    } else {
+                      const weekLater = new Date(now);
+                      weekLater.setDate(weekLater.getDate() + 7);
+                      return dueDate > now && dueDate <= weekLater && r.status !== 'completed' && r.status !== 'rejected';
+                    }
+                  });
+
+                  return (
+                    <Card key={period}>
+                      <CardHeader className="py-3">
+                        <CardTitle className="text-lg">
+                          {period === 'today' ? 'اليوم' : period === 'tomorrow' ? 'غداً' : 'هذا الأسبوع'}
+                          <Badge className="mr-2" variant="secondary">{periodRequests.length}</Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {periodRequests.length === 0 ? (
+                          <p className="text-muted-foreground text-center py-4">لا توجد طلبات</p>
+                        ) : (
+                          <div className="space-y-2">
+                            {periodRequests.map(req => (
+                              <div key={req.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                                <div className="flex items-center gap-3">
+                                  {getPriorityBadge(req.priority)}
+                                  <span className="font-medium">{req.productName}</span>
+                                  <span className="text-muted-foreground">{req.requestedQuantity} {req.unit}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {getRequestStatusBadge(req.status)}
+                                  {req.assignedChefName && (
+                                    <Badge variant="outline">
+                                      <ChefHat className="w-3 h-3 ml-1" />
+                                      {req.assignedChefName}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                    </CardContent>
-                  </Card>
-                ))}
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
@@ -520,8 +716,8 @@ const FactoryInventory = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5" />
-                حركات المخزون
+                <ArrowUpDown className="w-5 h-5" />
+                حركات المخزون الأخيرة
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -532,44 +728,30 @@ const FactoryInventory = () => {
                     <TableHead>المنتج</TableHead>
                     <TableHead>نوع الحركة</TableHead>
                     <TableHead>الكمية</TableHead>
-                    <TableHead>المخزون السابق</TableHead>
-                    <TableHead>المخزون الجديد</TableHead>
-                    <TableHead>المصدر/الوجهة</TableHead>
-                    <TableHead>بواسطة</TableHead>
+                    <TableHead>من</TableHead>
+                    <TableHead>إلى</TableHead>
+                    <TableHead>المرجع</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {[
-                    { date: '2024-01-15 14:30', product: 'كيكة الشوكولاتة', type: 'out', quantity: 10, prev: 55, new: 45, source: 'فرع الرياض', by: 'النظام' },
-                    { date: '2024-01-15 10:00', product: 'بسبوسة تقليدية', type: 'in', quantity: 20, prev: 8, new: 28, source: 'الإنتاج', by: 'شيف أحمد' },
-                    { date: '2024-01-15 09:00', product: 'تشيز كيك', type: 'out', quantity: 5, prev: 35, new: 30, source: 'فرع جدة', by: 'النظام' },
-                    { date: '2024-01-14 16:00', product: 'معمول تمر', type: 'in', quantity: 50, prev: 70, new: 120, source: 'الإنتاج', by: 'شيف علي' },
-                  ].map((movement, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="text-sm">{movement.date}</TableCell>
-                      <TableCell className="font-medium">{movement.product}</TableCell>
-                      <TableCell>
-                        <Badge className={movement.type === 'in' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}>
-                          {movement.type === 'in' ? (
-                            <span className="flex items-center gap-1">
-                              <TrendingUp className="w-3 h-3" />
-                              إدخال
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1">
-                              <TrendingDown className="w-3 h-3" />
-                              إخراج
-                            </span>
-                          )}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-bold">{movement.type === 'in' ? '+' : '-'}{movement.quantity}</TableCell>
-                      <TableCell>{movement.prev}</TableCell>
-                      <TableCell className="font-bold">{movement.new}</TableCell>
-                      <TableCell>{movement.source}</TableCell>
-                      <TableCell>{movement.by}</TableCell>
-                    </TableRow>
-                  ))}
+                  <TableRow>
+                    <TableCell>{new Date().toLocaleDateString('ar-SA')}</TableCell>
+                    <TableCell>شابورة حلوه</TableCell>
+                    <TableCell><Badge className="bg-green-100 text-green-800">إنتاج</Badge></TableCell>
+                    <TableCell className="text-green-600">+50</TableCell>
+                    <TableCell>الإنتاج</TableCell>
+                    <TableCell>المخزون</TableCell>
+                    <TableCell className="font-mono text-sm">PR-001</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>{new Date().toLocaleDateString('ar-SA')}</TableCell>
+                    <TableCell>كيكة الشوكولاتة</TableCell>
+                    <TableCell><Badge className="bg-blue-100 text-blue-800">تحويل</Badge></TableCell>
+                    <TableCell className="text-red-600">-10</TableCell>
+                    <TableCell>المخزون</TableCell>
+                    <TableCell>فرع الرياض</TableCell>
+                    <TableCell className="font-mono text-sm">ORD-123</TableCell>
+                  </TableRow>
                 </TableBody>
               </Table>
             </CardContent>
@@ -577,79 +759,81 @@ const FactoryInventory = () => {
         </TabsContent>
       </Tabs>
 
-      {/* Dialog إنشاء طلب إنتاج */}
+      {/* Dialog: إنشاء طلب إنتاج */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>إنشاء طلب إنتاج جديد</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>المنتج</Label>
-              <Select value={newRequest.productId} onValueChange={(v) => setNewRequest({ ...newRequest, productId: v })}>
+            <div>
+              <Label>المنتج *</Label>
+              <Select value={newRequest.productId} onValueChange={(v) => setNewRequest({...newRequest, productId: v})}>
                 <SelectTrigger>
                   <SelectValue placeholder="اختر المنتج" />
                 </SelectTrigger>
                 <SelectContent>
                   {inventory.map(item => (
                     <SelectItem key={item.id} value={item.id}>
-                      {item.name} - المخزون: {item.currentStock}
+                      {item.productName} ({item.currentQuantity} {item.unit})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>الكمية المطلوبة</Label>
-              <Input 
-                type="number" 
+            <div>
+              <Label>الكمية *</Label>
+              <Input
+                type="number"
                 value={newRequest.quantity}
-                onChange={(e) => setNewRequest({ ...newRequest, quantity: e.target.value })}
+                onChange={(e) => setNewRequest({...newRequest, quantity: e.target.value})}
+                placeholder="أدخل الكمية"
               />
             </div>
-            <div className="space-y-2">
+            <div>
               <Label>الأولوية</Label>
-              <Select value={newRequest.priority} onValueChange={(v) => setNewRequest({ ...newRequest, priority: v })}>
+              <Select value={newRequest.priority} onValueChange={(v: ProductionRequest['priority']) => setNewRequest({...newRequest, priority: v})}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="urgent">عاجل</SelectItem>
-                  <SelectItem value="high">عالي</SelectItem>
-                  <SelectItem value="medium">متوسط</SelectItem>
                   <SelectItem value="low">منخفض</SelectItem>
+                  <SelectItem value="medium">متوسط</SelectItem>
+                  <SelectItem value="high">عالي</SelectItem>
+                  <SelectItem value="urgent">عاجل</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>تاريخ التسليم المطلوب</Label>
-              <Input 
-                type="date" 
+            <div>
+              <Label>تاريخ التسليم</Label>
+              <Input
+                type="date"
                 value={newRequest.dueDate}
-                onChange={(e) => setNewRequest({ ...newRequest, dueDate: e.target.value })}
+                onChange={(e) => setNewRequest({...newRequest, dueDate: e.target.value})}
               />
             </div>
-            <div className="space-y-2">
-              <Label>إسناد إلى شيف (اختياري)</Label>
-              <Select value={newRequest.assignedTo} onValueChange={(v) => setNewRequest({ ...newRequest, assignedTo: v })}>
+            <div>
+              <Label>الشيف المعين (اختياري)</Label>
+              <Select value={newRequest.assignedChefId} onValueChange={(v) => setNewRequest({...newRequest, assignedChefId: v})}>
                 <SelectTrigger>
                   <SelectValue placeholder="اختر الشيف" />
                 </SelectTrigger>
                 <SelectContent>
-                  {chefs.map(chef => (
-                    <SelectItem key={chef.id} value={chef.name}>
-                      {chef.name} - {chef.department}
+                  <SelectItem value="">بدون تعيين</SelectItem>
+                  {initialChefs.filter(c => c.status === 'active').map(chef => (
+                    <SelectItem key={chef.id} value={chef.id}>
+                      {chef.name} - {initialDepartments.find(d => d.id === chef.departmentId)?.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
+            <div>
               <Label>ملاحظات</Label>
-              <Textarea 
+              <Textarea
                 value={newRequest.notes}
-                onChange={(e) => setNewRequest({ ...newRequest, notes: e.target.value })}
-                placeholder="أي ملاحظات إضافية..."
+                onChange={(e) => setNewRequest({...newRequest, notes: e.target.value})}
+                placeholder="ملاحظات إضافية"
               />
             </div>
           </div>
@@ -660,29 +844,81 @@ const FactoryInventory = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Dialog إسناد الطلب */}
+      {/* Dialog: إسناد الشيف */}
       <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>إسناد طلب الإنتاج</DialogTitle>
+            <DialogTitle>إسناد طلب الإنتاج لشيف</DialogTitle>
+          </DialogHeader>
+          {selectedRequest && (
+            <div className="space-y-4">
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="font-medium">{selectedRequest.productName}</p>
+                <p className="text-sm text-muted-foreground">
+                  الكمية: {selectedRequest.requestedQuantity} {selectedRequest.unit}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  القسم: {selectedRequest.departmentName}
+                </p>
+              </div>
+              
+              <div>
+                <Label>اختر الشيف</Label>
+                <div className="space-y-2 mt-2">
+                  {getAvailableChefs(selectedRequest.departmentId).map(chef => (
+                    <Button
+                      key={chef.id}
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={() => handleAssignChef(chef.id)}
+                    >
+                      <ChefHat className="w-4 h-4 ml-2" />
+                      {chef.name}
+                      <Badge className="mr-auto" variant="secondary">{chef.specialty}</Badge>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: إعدادات التلقائية */}
+      <Dialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>إعدادات الإنتاج التلقائي</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p>إسناد طلب إنتاج <strong>{selectedRequest?.productName}</strong> ({selectedRequest?.quantity} وحدة)</p>
-            <div className="space-y-2">
-              {chefs.filter(c => c.department === selectedRequest?.department || selectedRequest?.department === 'الكل').map(chef => (
-                <Button
-                  key={chef.id}
-                  variant="outline"
-                  className="w-full justify-start"
-                  onClick={() => handleAssignChef(selectedRequest?.id, chef.name)}
-                >
-                  <ChefHat className="w-4 h-4 ml-2" />
-                  {chef.name}
-                  <Badge variant="secondary" className="mr-auto">{chef.department}</Badge>
-                </Button>
-              ))}
+            <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div>
+                <p className="font-medium">إنشاء طلبات تلقائية</p>
+                <p className="text-sm text-muted-foreground">
+                  إنشاء طلب إنتاج تلقائياً عند انخفاض المخزون
+                </p>
+              </div>
+              <Switch
+                checked={autoCreateEnabled}
+                onCheckedChange={setAutoCreateEnabled}
+              />
+            </div>
+            <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div>
+                <p className="font-medium">إسناد تلقائي للشيفات</p>
+                <p className="text-sm text-muted-foreground">
+                  إسناد الطلبات تلقائياً لشيف القسم المختص
+                </p>
+              </div>
+              <Switch
+                checked={autoAssignEnabled}
+                onCheckedChange={setAutoAssignEnabled}
+              />
             </div>
           </div>
+          <DialogFooter>
+            <Button onClick={() => setShowSettingsDialog(false)}>حفظ</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </DashboardLayout>
