@@ -28,7 +28,7 @@ const UsersAdmin = () => {
       name: '',
       email: '',
       password: '',
-      role: 'branch',
+      role: 'branch_manager',
       isActive: true,
     },
   });
@@ -113,9 +113,12 @@ const UsersAdmin = () => {
       admin: { label: 'مدير النظام', className: 'bg-red-100 text-red-800' },
       technical: { label: 'مدير فني', className: 'bg-blue-100 text-blue-800' },
       chef: { label: 'شيف', className: 'bg-orange-100 text-orange-800' },
-      branch: { label: 'مدير فرع', className: 'bg-purple-100 text-purple-800' }
+      branch_manager: { label: 'مدير فرع', className: 'bg-purple-100 text-purple-800' },
+      cashier: { label: 'كاشير', className: 'bg-green-100 text-green-800' },
+      sales: { label: 'موظف مبيعات', className: 'bg-teal-100 text-teal-800' },
+      inventory_staff: { label: 'موظف مخزون', className: 'bg-amber-100 text-amber-800' }
     };
-    return roleMap[role as keyof typeof roleMap] || roleMap.branch;
+    return roleMap[role as keyof typeof roleMap] || roleMap.branch_manager;
   };
 
   const getStatusBadge = (isActive: boolean) => {
@@ -143,7 +146,7 @@ const UsersAdmin = () => {
       totalUsers: users.length,
       activeUsers: users.filter(u => u.isActive).length,
       adminUsers: users.filter(u => u.role === 'admin').length,
-      branchUsers: users.filter(u => u.role === 'branch').length,
+      branchUsers: users.filter(u => ['branch_manager', 'cashier', 'sales', 'inventory_staff'].includes(u.role)).length,
     };
   };
 
@@ -308,7 +311,10 @@ const UsersAdmin = () => {
                                 <SelectItem value="admin">مدير النظام</SelectItem>
                                 <SelectItem value="technical">مدير فني</SelectItem>
                                 <SelectItem value="chef">شيف</SelectItem>
-                                <SelectItem value="branch">مدير فرع</SelectItem>
+                                <SelectItem value="branch_manager">مدير فرع</SelectItem>
+                                <SelectItem value="cashier">كاشير</SelectItem>
+                                <SelectItem value="sales">موظف مبيعات</SelectItem>
+                                <SelectItem value="inventory_staff">موظف مخزون</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -316,7 +322,7 @@ const UsersAdmin = () => {
                         )}
                       />
 
-                      {form.watch('role') === 'branch' && (
+                      {['branch_manager', 'cashier', 'sales', 'inventory_staff'].includes(form.watch('role')) && (
                         <FormField
                           control={form.control}
                           name="branchId"

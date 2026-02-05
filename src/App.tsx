@@ -84,6 +84,7 @@ import SalesPortal from './pages/sales/SalesPortal';
 
 // Wholesale Portal
 import WholesalePortal from './pages/wholesale/WholesalePortal';
+import WholesaleProducts from './pages/wholesale/WholesaleProducts';
 
 import NotFound from './pages/NotFound';
 
@@ -108,6 +109,7 @@ function App() {
             <Route path="/order-success" element={<OrderSuccess />} />
             <Route path="/login" element={<Login />} />
             <Route path="/wholesale-portal" element={<WholesalePortal />} />
+            <Route path="/wholesale-products" element={<WholesaleProducts />} />
             
             {/* Service Pages */}
             <Route path="/services/wedding-cakes" element={<WeddingCakes />} />
@@ -303,62 +305,62 @@ function App() {
         
         {/* Branch Routes */}
         <Route path="/branch/dashboard" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales', 'inventory_staff']}>
             <BranchDashboard />
           </ProtectedRoute>
         } />
         <Route path="/branch/create-order" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <CreateOrder />
           </ProtectedRoute>
         } />
         <Route path="/branch/new-orders" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <NewOrders />
           </ProtectedRoute>
         } />
         <Route path="/branch/order-tracking" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales']}>
             <OrderTracking />
           </ProtectedRoute>
         } />
         <Route path="/branch/customers" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales']}>
             <Customers />
           </ProtectedRoute>
         } />
         <Route path="/branch/inventory" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'inventory_staff']}>
             <InventoryManagement />
           </ProtectedRoute>
         } />
         <Route path="/branch/daily-sales" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'cashier']}>
             <DailySales />
           </ProtectedRoute>
         } />
         <Route path="/branch/schedule" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager']}>
             <BranchDashboard />
           </ProtectedRoute>
         } />
         <Route path="/branch/custom-order" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <CustomOrderCreate />
           </ProtectedRoute>
         } />
         <Route path="/branch/custom-orders" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <CustomOrdersManagement />
           </ProtectedRoute>
         } />
         <Route path="/branch/custom-orders-tracking" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <CustomOrdersTracking />
           </ProtectedRoute>
         } />
         <Route path="/branch/custom-order-create" element={
-          <ProtectedRoute allowedRoles={['branch']}>
+          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
             <CustomOrderCreate />
           </ProtectedRoute>
         } />
