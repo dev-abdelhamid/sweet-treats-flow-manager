@@ -92,12 +92,33 @@ const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'reports.view'
   ],
   
-  branch: [
+  branch_manager: [
     // مدير الفرع
     'orders.create', 'orders.view', 'orders.edit',
     'products.view',
     'inventory.view', 'inventory.manage',
     'returns.create', 'returns.view',
+    'reports.view'
+  ],
+  
+  cashier: [
+    // الكاشير
+    'orders.create', 'orders.view',
+    'products.view',
+    'reports.view'
+  ],
+  
+  sales: [
+    // موظف مبيعات
+    'orders.create', 'orders.view',
+    'products.view',
+    'reports.view'
+  ],
+  
+  inventory_staff: [
+    // موظف مخزون
+    'inventory.view', 'inventory.manage',
+    'products.view',
     'reports.view'
   ]
 };
@@ -127,7 +148,7 @@ export const usePermissions = () => {
     adminPanel: () => hasPermission('system.settings'),
     productionDashboard: () => hasAnyPermission(['production.view', 'production.manage']),
     chefDashboard: () => user?.role === 'chef',
-    branchDashboard: () => user?.role === 'branch',
+    branchDashboard: () => ['branch_manager', 'cashier', 'sales', 'inventory_staff'].includes(user?.role || ''),
     
     // الميزات المحددة
     createOrder: () => hasPermission('orders.create'),

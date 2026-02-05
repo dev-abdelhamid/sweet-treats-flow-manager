@@ -8,10 +8,11 @@ export interface User {
   name: string;
   email: string;
   password: string;
-  role: 'admin' | 'technical' | 'chef' | 'branch';
+  role: 'admin' | 'technical' | 'chef' | 'branch_manager' | 'cashier' | 'sales' | 'inventory_staff';
   branchId?: string;
   departmentId?: string;
   isActive: boolean;
+  permissions?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -1222,7 +1223,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'خالد السعد',
             email: 'branch@aljoudia.com',
             password: '123456',
-            role: 'branch',
+            role: 'branch_manager',
             branchId: 'branch-1',
             isActive: true,
             createdAt: now,
