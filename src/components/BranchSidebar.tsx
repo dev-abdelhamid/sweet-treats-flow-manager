@@ -29,80 +29,104 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
+const ROLE_PERMISSIONS: Record<string, string[]> = {
+  branch_manager: [
+    '/branch/dashboard', '/branch/new-orders', '/branch/create-order',
+    '/branch/custom-order-create', '/branch/custom-orders', '/branch/custom-orders-tracking',
+    '/branch/order-tracking', '/branch/customers', '/branch/inventory',
+    '/branch/daily-sales', '/branch/schedule',
+  ],
+  cashier: [
+    '/branch/dashboard', '/branch/new-orders',
+    '/branch/order-tracking', '/branch/customers', '/branch/daily-sales',
+  ],
+  sales: [
+    '/branch/dashboard', '/branch/new-orders', '/branch/create-order',
+    '/branch/custom-order-create', '/branch/custom-orders', '/branch/custom-orders-tracking',
+    '/branch/order-tracking', '/branch/customers',
+  ],
+  inventory_staff: [
+    '/branch/dashboard', '/branch/inventory', '/branch/order-tracking',
+  ],
+};
+
 const BranchSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  const userRole = user?.role || 'branch_manager';
+  const allowed = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS.branch_manager;
 
   const handleLogout = () => {
     localStorage.removeItem('currentUser');
     navigate('/login');
   };
 
-  const mainMenuItems = [
-    {
-      title: 'لوحة التحكم',
-      url: '/branch/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      title: 'طلبات جديدة',
-      url: '/branch/new-orders',
-      icon: ShoppingCart,
-      badge: '12',
-    },
-    {
-      title: 'إنشاء طلب للمصنع',
-      url: '/branch/create-order',
-      icon: PlusCircle,
-    },
+  const roleLabels: Record<string, string> = {
+    branch_manager: 'مدير الفرع',
+    cashier: 'كاشير',
+    sales: 'موظف مبيعات',
+    inventory_staff: 'أمين مخزون',
+  };
+
+  const allMainItems = [
+    { title: 'لوحة التحكم', url: '/branch/dashboard', icon: LayoutDashboard },
+    { title: 'طلبات جديدة', url: '/branch/new-orders', icon: ShoppingCart, badge: '12' },
+    { title: 'إنشاء طلب للمصنع', url: '/branch/create-order', icon: PlusCircle },
   ];
 
-  const customOrderItems = [
-    {
-      title: 'إنشاء طلب مخصص',
-      url: '/branch/custom-order-create',
-      icon: Cake,
-    },
-    {
-      title: 'الطلبات المخصصة',
-      url: '/branch/custom-orders',
-      icon: ClipboardList,
-      badge: '5',
-    },
-    {
-      title: 'تتبع الطلبات المخصصة',
-      url: '/branch/custom-orders-tracking',
-      icon: Eye,
-    },
+  const allCustomOrderItems = [
+    { title: 'إنشاء طلب مخصص', url: '/branch/custom-order-create', icon: Cake },
+    { title: 'الطلبات المخصصة', url: '/branch/custom-orders', icon: ClipboardList, badge: '5' },
+    { title: 'تتبع الطلبات المخصصة', url: '/branch/custom-orders-tracking', icon: Eye },
   ];
 
-  const managementItems = [
-    {
-      title: 'متابعة الطلبات',
-      url: '/branch/order-tracking',
-      icon: Truck,
-    },
-    {
-      title: 'إدارة العملاء',
-      url: '/branch/customers',
-      icon: Users,
-    },
-    {
-      title: 'المخزون المحلي',
-      url: '/branch/inventory',
-      icon: Package,
-    },
-    {
-      title: 'المبيعات اليومية',
-      url: '/branch/daily-sales',
-      icon: TrendingUp,
-    },
-    {
-      title: 'الجدول الزمني',
-      url: '/branch/schedule',
-      icon: Calendar,
-    },
+  const allManagementItems = [
+    { title: 'متابعة الطلبات', url: '/branch/order-tracking', icon: Truck },
+    { title: 'إدارة العملاء', url: '/branch/customers', icon: Users },
+    { title: 'المخزون المحلي', url: '/branch/inventory', icon: Package },
+    { title: 'المبيعات اليومية', url: '/branch/daily-sales', icon: TrendingUp },
+    { title: 'الجدول الزمني', url: '/branch/schedule', icon: Calendar },
   ];
+
+  const filterByPermission = (items: typeof allMainItems) =>
+    items.filter(item => allowed.includes(item.url));
+
+  const mainMenuItems = filterByPermission(allMainItems);
+  const customOrderItems = filterByPermission(allCustomOrderItems);
+  const managementItems = filterByPermission(allManagementItems);
+
+  const renderMenuGroup = (label: string, items: typeof allMainItems) => {
+    if (items.length === 0) return null;
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel className="text-primary font-semibold">{label}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {items.map((item) => (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === item.url}
+                  className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
+                >
+                  <Link to={item.url} className="flex items-center gap-3">
+                    <item.icon className="w-4 h-4" />
+                    <span className="whitespace-nowrap">{item.title}</span>
+                    {'badge' in item && item.badge && (
+                      <Badge className="bg-primary text-primary-foreground text-xs ms-auto">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  };
 
   return (
     <Sidebar side="right" className="border-l border-primary/20">
@@ -113,96 +137,15 @@ const BranchSidebar = () => {
           </div>
           <div>
             <h2 className="font-bold text-foreground">فرع الرياض</h2>
-            <p className="text-xs text-muted-foreground">إدارة الفرع</p>
+            <p className="text-xs text-muted-foreground">{roleLabels[userRole] || 'إدارة الفرع'}</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Main Menu */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-primary font-semibold">
-            القائمة الرئيسية
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mainMenuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location.pathname === item.url}
-                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
-                  >
-                    <Link to={item.url} className="flex items-center gap-3">
-                      <item.icon className="w-4 h-4" />
-                      <span className="whitespace-nowrap">{item.title}</span>
-                      {item.badge && (
-                        <Badge className="bg-primary text-primary-foreground text-xs ms-auto">
-                          {item.badge}
-                        </Badge>
-                      )}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Custom Orders */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-primary font-semibold">
-            الطلبات المخصصة
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {customOrderItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location.pathname === item.url}
-                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
-                  >
-                    <Link to={item.url} className="flex items-center gap-3">
-                      <item.icon className="w-4 h-4" />
-                      <span className="whitespace-nowrap">{item.title}</span>
-                      {item.badge && (
-                        <Badge className="bg-accent text-accent-foreground text-xs ms-auto">
-                          {item.badge}
-                        </Badge>
-                      )}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Management */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-primary font-semibold">
-            الإدارة
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {managementItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location.pathname === item.url}
-                    className="hover:bg-primary/10 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
-                  >
-                    <Link to={item.url} className="flex items-center gap-3">
-                      <item.icon className="w-4 h-4" />
-                      <span className="whitespace-nowrap">{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {renderMenuGroup('القائمة الرئيسية', mainMenuItems)}
+        {renderMenuGroup('الطلبات المخصصة', customOrderItems)}
+        {renderMenuGroup('الإدارة', managementItems)}
       </SidebarContent>
 
       <SidebarFooter className="border-t border-primary/10 p-4">
