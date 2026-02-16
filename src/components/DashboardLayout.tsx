@@ -15,11 +15,16 @@ interface DashboardLayoutProps {
   subtitle?: string;
 }
 
+const BRANCH_ROLES = ['branch_manager', 'cashier', 'sales', 'inventory_staff'];
+
 const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }: DashboardLayoutProps) => {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   
+  const isBranchRole = user && BRANCH_ROLES.includes(user.role);
+
   const getSidebarComponent = () => {
     if (!user) return <AppSidebar />;
+    if (isBranchRole) return <BranchSidebar />;
     
     switch (user.role) {
       case 'admin':
@@ -28,8 +33,6 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
         return <TechnicalSidebar />;
       case 'chef':
         return <ChefSidebar />;
-      case 'branch':
-        return <BranchSidebar />;
       default:
         return <AppSidebar />;
     }
@@ -37,35 +40,43 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
 
   const getUserDisplayName = () => {
     if (!user) return 'مستخدم';
+    if (user.name) return user.name;
     
-    switch (user.role) {
-      case 'admin':
-        return 'مدير النظام';
-      case 'technical':
-        return 'المدير الفني';
-      case 'chef':
-        return 'شيف الحلويات';
-      case 'branch':
-        return 'مدير الفرع';
-      default:
-        return 'مستخدم';
-    }
+    const roleNames: Record<string, string> = {
+      admin: 'مدير النظام',
+      technical: 'المدير الفني',
+      chef: 'شيف الحلويات',
+      branch_manager: 'مدير الفرع',
+      cashier: 'كاشير',
+      sales: 'موظف مبيعات',
+      inventory_staff: 'أمين مخزون',
+    };
+    return roleNames[user.role] || 'مستخدم';
+  };
+
+  const getRoleBadge = () => {
+    if (!user) return null;
+    const roleLabels: Record<string, string> = {
+      admin: 'إدارة',
+      technical: 'فني',
+      chef: 'شيف',
+      branch_manager: 'مدير فرع',
+      cashier: 'كاشير',
+      sales: 'مبيعات',
+      inventory_staff: 'مخزون',
+    };
+    return roleLabels[user.role] || user.role;
   };
 
   const getThemeColor = () => {
     if (!user) return 'emerald';
+    if (isBranchRole) return 'purple';
     
     switch (user.role) {
-      case 'admin':
-        return 'emerald';
-      case 'technical':
-        return 'blue';
-      case 'chef':
-        return 'orange';
-      case 'branch':
-        return 'purple';
-      default:
-        return 'emerald';
+      case 'admin': return 'emerald';
+      case 'technical': return 'blue';
+      case 'chef': return 'orange';
+      default: return 'emerald';
     }
   };
 
@@ -76,7 +87,6 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
       <div className="min-h-screen flex w-full bg-stone-50" dir="rtl">
         {getSidebarComponent()}
         <SidebarInset className="flex-1">
-          {/* Header */}
           <header className={`bg-white border-b border-${themeColor}-100 px-4 lg:px-6 py-3 sticky top-0 z-40`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -108,7 +118,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
                       {getUserDisplayName()}
                     </div>
                     <div className={`text-xs text-${themeColor}-600`}>
-                      متصل الآن
+                      {getRoleBadge()}
                     </div>
                   </div>
                   <Badge className="bg-green-500 text-white text-xs whitespace-nowrap">
@@ -119,7 +129,6 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
             </div>
           </header>
 
-          {/* Content */}
           <main className="flex-1 p-4 lg:p-6 overflow-auto">
             {children}
           </main>
