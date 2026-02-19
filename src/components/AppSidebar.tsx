@@ -11,12 +11,15 @@ import {
   DollarSign, Eye, Layers, CalendarDays, Truck
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useAljoudiaStore } from '@/store/aljoudiaStore';
 
 const AppSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const logout = useAljoudiaStore(state => state.logout);
 
   const handleLogout = () => {
+    logout();
     localStorage.removeItem('currentUser');
     navigate('/login');
   };

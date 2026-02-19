@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,90 +6,77 @@ import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChefHat, Building2, User, Settings, ShoppingCart, Package, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAljoudiaStore } from '@/store/aljoudiaStore';
+import { useToast } from '@/hooks/use-toast';
 
 const LoginForm = () => {
   const [userType, setUserType] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const login = useAljoudiaStore(state => state.login);
+  const currentUser = useAljoudiaStore(state => state.currentUser);
+  const initializeSampleData = useAljoudiaStore(state => state.initializeSampleData);
+  const users = useAljoudiaStore(state => state.users);
+
+  // Initialize sample data if no users exist
+  useEffect(() => {
+    if (users.length === 0) {
+      initializeSampleData();
+    }
+  }, [users.length, initializeSampleData]);
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (currentUser) {
+      const dashboard = getDashboard(currentUser.role);
+      navigate(dashboard);
+    }
+  }, [currentUser, navigate]);
+
+  const getDashboard = (role: string) => {
+    switch (role) {
+      case 'admin': return '/dashboard';
+      case 'technical': return '/technical/dashboard';
+      case 'chef': return '/chef/dashboard';
+      case 'branch_manager':
+      case 'cashier':
+      case 'sales':
+      case 'inventory_staff':
+        return '/branch/dashboard';
+      default: return '/dashboard';
+    }
+  };
 
   const userTypes = [
-    { 
-      value: 'admin', 
-      label: 'الإدارة المركزية', 
-      description: 'صلاحيات كاملة لإدارة النظام',
-      icon: Settings,
-      color: 'bg-emerald-500',
-      dashboard: '/dashboard'
-    },
-    { 
-      value: 'technical', 
-      label: 'المدير الفني', 
-      description: 'مراجعة واعتماد الطلبات',
-      icon: User,
-      color: 'bg-teal-500',
-      dashboard: '/technical/dashboard'
-    },
-    { 
-      value: 'chef', 
-      label: 'شيف الحلويات', 
-      description: 'تنفيذ الطلبات المعتمدة',
-      icon: ChefHat,
-      color: 'bg-orange-400',
-      dashboard: '/chef/dashboard'
-    },
-    { 
-      value: 'branch_manager', 
-      label: 'مدير فرع', 
-      description: 'إدارة كاملة للفرع والموظفين',
-      icon: Building2,
-      color: 'bg-purple-500',
-      dashboard: '/branch/dashboard'
-    },
-    { 
-      value: 'cashier', 
-      label: 'كاشير', 
-      description: 'نقاط البيع والمبيعات اليومية',
-      icon: CreditCard,
-      color: 'bg-indigo-500',
-      dashboard: '/branch/dashboard'
-    },
-    { 
-      value: 'sales', 
-      label: 'موظف مبيعات', 
-      description: 'إدارة الطلبات والعملاء',
-      icon: ShoppingCart,
-      color: 'bg-pink-500',
-      dashboard: '/branch/dashboard'
-    },
-    { 
-      value: 'inventory_staff', 
-      label: 'أمين مخزون', 
-      description: 'إدارة مخزون الفرع',
-      icon: Package,
-      color: 'bg-cyan-500',
-      dashboard: '/branch/dashboard'
-    },
+    { value: 'admin', label: 'الإدارة المركزية', description: 'صلاحيات كاملة لإدارة النظام', icon: Settings, color: 'bg-emerald-500', email: 'admin@aljoudia.com' },
+    { value: 'technical', label: 'المدير الفني', description: 'مراجعة واعتماد الطلبات والإنتاج', icon: User, color: 'bg-teal-500', email: 'technical@aljoudia.com' },
+    { value: 'chef', label: 'شيف الحلويات', description: 'تنفيذ الطلبات المعتمدة', icon: ChefHat, color: 'bg-orange-400', email: 'chef@aljoudia.com' },
+    { value: 'branch_manager', label: 'مدير فرع', description: 'إدارة كاملة للفرع والموظفين', icon: Building2, color: 'bg-purple-500', email: 'branch@aljoudia.com' },
+    { value: 'cashier', label: 'كاشير', description: 'نقاط البيع والمبيعات اليومية', icon: CreditCard, color: 'bg-indigo-500', email: 'cashier@aljoudia.com' },
+    { value: 'sales', label: 'موظف مبيعات', description: 'إدارة الطلبات والعملاء', icon: ShoppingCart, color: 'bg-pink-500', email: 'sales@aljoudia.com' },
+    { value: 'inventory_staff', label: 'أمين مخزون', description: 'إدارة مخزون الفرع', icon: Package, color: 'bg-cyan-500', email: 'inventory@aljoudia.com' },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    const selectedType = userTypes.find(t => t.value === userType);
-    const userData = {
-      role: userType,
-      email,
-      name: selectedType?.label || userType,
-      loginTime: new Date().toISOString()
-    };
-    localStorage.setItem('currentUser', JSON.stringify(userData));
-    
-    navigate(selectedType?.dashboard || '/dashboard');
+    const user = login(email, password);
+    if (user) {
+      // Also set in localStorage for ProtectedRoute compatibility
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      toast({ title: 'تم تسجيل الدخول', description: `مرحباً ${user.name}` });
+      navigate(getDashboard(user.role));
+    } else {
+      toast({ title: 'خطأ', description: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', variant: 'destructive' });
+    }
   };
 
   const handleQuickLogin = (type: string) => {
+    const selectedType = userTypes.find(t => t.value === type);
     setUserType(type);
-    setEmail(`${type}@aljodia.com`);
+    setEmail(selectedType?.email || `${type}@aljoudia.com`);
     setPassword('123456');
   };
 
@@ -114,7 +101,11 @@ const LoginForm = () => {
                 <Label htmlFor="userType" className="block text-sm font-medium text-gray-700 mb-2">
                   نوع المستخدم
                 </Label>
-                <Select value={userType} onValueChange={setUserType}>
+                <Select value={userType} onValueChange={(val) => {
+                  setUserType(val);
+                  const type = userTypes.find(t => t.value === val);
+                  if (type) setEmail(type.email);
+                }}>
                   <SelectTrigger className="w-full border-emerald-200 focus:border-emerald-400">
                     <SelectValue placeholder="اختر نوع المستخدم" />
                   </SelectTrigger>
@@ -211,7 +202,7 @@ const LoginForm = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-gray-900 text-sm">{type.label}</h4>
-                      <p className="text-xs text-gray-600 truncate">{type.description}</p>
+                      <p className="text-xs text-gray-600 truncate">{type.email}</p>
                     </div>
                     <Button 
                       size="sm"

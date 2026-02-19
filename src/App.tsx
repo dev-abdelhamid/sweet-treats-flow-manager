@@ -66,6 +66,7 @@ import CustomOrdersManagement from './pages/branch/CustomOrdersManagement';
 import CustomOrdersTracking from './pages/branch/CustomOrdersTracking';
 import CustomerOrderTracking from './pages/OrderTracking';
 import CreateOrder from './pages/branch/CreateOrder';
+import POSSystem from './pages/branch/POSSystem';
 
 // Admin Custom Orders
 import CustomOrdersReview from './pages/admin/CustomOrdersReview';
@@ -87,6 +88,9 @@ import WholesalePortal from './pages/wholesale/WholesalePortal';
 import WholesaleProducts from './pages/wholesale/WholesaleProducts';
 
 import NotFound from './pages/NotFound';
+
+const ADMIN_TECHNICAL = ['admin', 'technical'];
+const BRANCH_ALL = ['branch_manager', 'cashier', 'sales', 'inventory_staff'];
 
 function App() {
   return (
@@ -116,272 +120,277 @@ function App() {
             <Route path="/services/occasion-sweets" element={<OccasionSweets />} />
             <Route path="/services/delivery" element={<DeliveryService />} />
         
-        {/* Protected Routes */}
-        <Route path="/dashboard" element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        } />
-        
-            {/* Admin Routes */}
-            <Route path="/admin/production" element={
+            {/* Admin Dashboard */}
+            <Route path="/dashboard" element={
               <ProtectedRoute allowedRoles={['admin']}>
+                <Dashboard />
+              </ProtectedRoute>
+            } />
+        
+            {/* Admin + Technical shared routes */}
+            <Route path="/admin/production" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <ProductionDashboard />
               </ProtectedRoute>
             } />
             <Route path="/admin/production-management" element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <ProductionManagement />
               </ProtectedRoute>
             } />
             <Route path="/admin/factory-inventory" element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <FactoryInventory />
               </ProtectedRoute>
             } />
             <Route path="/admin/production-review" element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <ProductionReview />
               </ProtectedRoute>
             } />
             <Route path="/admin/departments" element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <DepartmentsManagement />
               </ProtectedRoute>
             } />
+            <Route path="/admin/available-products" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <AvailableProductsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/products" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ProductsAdmin />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/add-product" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <AddProduct />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <OrdersAdmin />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/order-review" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <OrderReviewAdmin />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/returns-management" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReturnsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/orders-edit" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <OrdersEditAdmin />
+              </ProtectedRoute>
+            } />
+            
+            {/* Admin only routes */}
             <Route path="/admin/wholesale" element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <WholesaleManagement />
               </ProtectedRoute>
             } />
-            <Route path="/admin/available-products" element={
+            <Route path="/admin/branches" element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AvailableProductsManagement />
+                <BranchesAdmin />
               </ProtectedRoute>
             } />
-            <Route path="/admin/orders-edit" element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <OrdersEditAdmin />
+            <Route path="/admin/chefs" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ChefsAdmin />
               </ProtectedRoute>
             } />
-            <Route path="/admin/products" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ProductsAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/add-product" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <AddProduct />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/orders" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <OrdersAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/branches" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <BranchesAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/chefs" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <ChefsAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/users" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <UsersAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/order-review" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <OrderReviewAdmin />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/returns-management" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReturnsManagement />
-          </ProtectedRoute>
-        } />
+            <Route path="/admin/users" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <UsersAdmin />
+              </ProtectedRoute>
+            } />
         
-        {/* Reports Routes */}
-        <Route path="/admin/reports/daily" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReportsDaily />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/reports/sales" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReportsSales />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/reports/inventory" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReportsInventory />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/reports/returns" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReportsReturns />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/reports/custom-orders" element={
-          <ProtectedRoute allowedRoles={['admin', 'technical']}>
-            <ReportsCustomOrders />
-          </ProtectedRoute>
-        } />
+            {/* Reports Routes */}
+            <Route path="/admin/reports/daily" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReportsDaily />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports/sales" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReportsSales />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports/inventory" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReportsInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports/returns" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReportsReturns />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports/custom-orders" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ReportsCustomOrders />
+              </ProtectedRoute>
+            } />
         
-        {/* Settings Routes */}
-        <Route path="/admin/settings" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <Settings />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/permissions" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <Permissions />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/branch-settings" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <BranchSettings />
-          </ProtectedRoute>
-        } />
+            {/* Settings Routes */}
+            <Route path="/admin/settings" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Settings />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/permissions" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Permissions />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/branch-settings" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <BranchSettings />
+              </ProtectedRoute>
+            } />
         
-        {/* Technical Routes */}
-        <Route path="/technical/dashboard" element={
-          <ProtectedRoute allowedRoles={['technical']}>
-            <TechnicalDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/technical/order-approval" element={
-          <ProtectedRoute allowedRoles={['technical']}>
-            <OrderApproval />
-          </ProtectedRoute>
-        } />
+            {/* Technical Routes - also accessible by admin */}
+            <Route path="/technical/dashboard" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <TechnicalDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/technical/order-approval" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <OrderApproval />
+              </ProtectedRoute>
+            } />
         
-        {/* Chef Routes */}
-        <Route path="/chef/dashboard" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/orders-management" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <OrdersManagement />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/approved-orders" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <ApprovedOrders />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/orders-in-progress" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <OrdersInProgress />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/completed-orders" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <CompletedOrders />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/recipes" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/inventory" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <ChefInventory />
-          </ProtectedRoute>
-        } />
-        <Route path="/chef/ingredients" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <ChefDashboard />
-          </ProtectedRoute>
-        } />
+            {/* Chef Routes */}
+            <Route path="/chef/dashboard" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <ChefDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/orders-management" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <OrdersManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/approved-orders" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <ApprovedOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/orders-in-progress" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <OrdersInProgress />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/completed-orders" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <CompletedOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/recipes" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <ChefDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/inventory" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <ChefInventory />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/ingredients" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <ChefDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/chef/custom-orders" element={
+              <ProtectedRoute allowedRoles={['chef']}>
+                <CustomOrdersChef />
+              </ProtectedRoute>
+            } />
         
-        {/* Branch Routes */}
-        <Route path="/branch/dashboard" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales', 'inventory_staff']}>
-            <BranchDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/create-order" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <CreateOrder />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/new-orders" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <NewOrders />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/order-tracking" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales']}>
-            <OrderTracking />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/customers" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales']}>
-            <Customers />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/inventory" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'inventory_staff']}>
-            <InventoryManagement />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/daily-sales" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'cashier']}>
-            <DailySales />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/schedule" element={
-          <ProtectedRoute allowedRoles={['branch_manager']}>
-            <BranchDashboard />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/custom-order" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <CustomOrderCreate />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/custom-orders" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <CustomOrdersManagement />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/custom-orders-tracking" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <CustomOrdersTracking />
-          </ProtectedRoute>
-        } />
-        <Route path="/branch/custom-order-create" element={
-          <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
-            <CustomOrderCreate />
-          </ProtectedRoute>
-        } />
+            {/* Branch Routes - all branch roles */}
+            <Route path="/branch/dashboard" element={
+              <ProtectedRoute allowedRoles={BRANCH_ALL}>
+                <BranchDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/pos" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'cashier']}>
+                <POSSystem />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/create-order" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <CreateOrder />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/new-orders" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <NewOrders />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/order-tracking" element={
+              <ProtectedRoute allowedRoles={BRANCH_ALL}>
+                <OrderTracking />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/customers" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'cashier', 'sales']}>
+                <Customers />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/inventory" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'inventory_staff']}>
+                <InventoryManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/daily-sales" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'cashier']}>
+                <DailySales />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/schedule" element={
+              <ProtectedRoute allowedRoles={['branch_manager']}>
+                <BranchDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/custom-order" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <CustomOrderCreate />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/custom-orders" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <CustomOrdersManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/custom-orders-tracking" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <CustomOrdersTracking />
+              </ProtectedRoute>
+            } />
+            <Route path="/branch/custom-order-create" element={
+              <ProtectedRoute allowedRoles={['branch_manager', 'sales']}>
+                <CustomOrderCreate />
+              </ProtectedRoute>
+            } />
 
-        {/* Chef Custom Orders */}
-        <Route path="/chef/custom-orders" element={
-          <ProtectedRoute allowedRoles={['chef']}>
-            <CustomOrdersChef />
-          </ProtectedRoute>
-        } />
+            {/* Admin Custom Orders Review */}
+            <Route path="/admin/custom-orders" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <CustomOrdersReview />
+              </ProtectedRoute>
+            } />
 
-        {/* Admin Custom Orders Review */}
-        <Route path="/admin/custom-orders" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <CustomOrdersReview />
-          </ProtectedRoute>
-        } />
-
-        {/* Customer Order Tracking */}
-        <Route path="/track-order" element={<CustomerOrderTracking />} />
-        <Route path="/track-order/:orderId" element={<CustomerOrderTracking />} />
+            {/* Customer Order Tracking */}
+            <Route path="/track-order" element={<CustomerOrderTracking />} />
+            <Route path="/track-order/:orderId" element={<CustomerOrderTracking />} />
         
             <Route path="*" element={<NotFound />} />
           </Routes>
