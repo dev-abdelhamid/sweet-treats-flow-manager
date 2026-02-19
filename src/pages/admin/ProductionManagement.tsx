@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import AppSidebar from '@/components/AppSidebar';
+import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -114,29 +113,8 @@ const ProductionManagement = () => {
   };
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gradient-to-br from-purple-50 to-white" dir={dir}>
-        <AppSidebar />
-        
-        <main className="flex-1 p-6 overflow-auto">
-          <div className="max-w-7xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                  <Factory className="w-7 h-7 text-primary" />
-                  {language === 'ar' ? 'إدارة الإنتاج' : 'Production Management'}
-                </h1>
-                <p className="text-muted-foreground">
-                  {language === 'ar' ? 'مراجعة طلبات الفروع وتوزيع المهام على الشيفات' : 'Review branch orders and distribute tasks to chefs'}
-                </p>
-              </div>
-              <Button variant="outline" className="gap-2">
-                <RefreshCw className="w-4 h-4" />
-                {language === 'ar' ? 'تحديث' : 'Refresh'}
-              </Button>
-            </div>
-
+    <DashboardLayout title={language === 'ar' ? 'إدارة الإنتاج' : 'Production Management'} subtitle={language === 'ar' ? 'مراجعة طلبات الفروع وتوزيع المهام على الشيفات' : 'Review branch orders and distribute tasks to chefs'}>
+          <div className="space-y-6">
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card className="bg-yellow-50 border-yellow-200">
@@ -450,9 +428,7 @@ const ProductionManagement = () => {
               </TabsContent>
             </Tabs>
           </div>
-        </main>
-      </div>
-    </SidebarProvider>
+    </DashboardLayout>
   );
 };
 

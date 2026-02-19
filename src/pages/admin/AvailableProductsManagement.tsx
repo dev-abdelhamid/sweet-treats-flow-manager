@@ -20,7 +20,7 @@ import {
   Warehouse,
   TrendingUp
 } from 'lucide-react';
-import { aljoudiaStore, type Product, type Branch } from '@/store/aljoudiaStore';
+import { useAljoudiaStore, type Product, type Branch } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
 
 interface ProductAvailability {
@@ -33,6 +33,8 @@ interface ProductAvailability {
 }
 
 const AvailableProductsManagement = () => {
+  const storeProducts = useAljoudiaStore(state => state.products);
+  const storeBranches = useAljoudiaStore(state => state.branches);
   const [products, setProducts] = useState<Product[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [availability, setAvailability] = useState<ProductAvailability[]>([]);
@@ -45,9 +47,9 @@ const AvailableProductsManagement = () => {
   }, []);
 
   const loadData = () => {
-    const allProducts = aljoudiaStore.getProducts().filter(p => p.isActive);
+    const allProducts = storeProducts.filter(p => p.isActive);
     setProducts(allProducts);
-    setBranches(aljoudiaStore.getBranches());
+    setBranches(storeBranches);
 
     // تحميل إعدادات التوفر
     const savedAvailability = JSON.parse(localStorage.getItem('productAvailability') || '[]');

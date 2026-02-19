@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import {
   Sidebar,
   SidebarContent,
@@ -25,25 +26,26 @@ import {
   Cake,
   PlusCircle,
   ClipboardList,
-  Truck
+  Truck,
+  CreditCard
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const ROLE_PERMISSIONS: Record<string, string[]> = {
   branch_manager: [
-    '/branch/dashboard', '/branch/new-orders', '/branch/create-order',
+    '/branch/dashboard', '/branch/pos', '/branch/new-orders', '/branch/create-order',
     '/branch/custom-order-create', '/branch/custom-orders', '/branch/custom-orders-tracking',
     '/branch/order-tracking', '/branch/customers', '/branch/inventory',
     '/branch/daily-sales', '/branch/schedule',
   ],
   cashier: [
-    '/branch/dashboard', '/branch/new-orders',
+    '/branch/dashboard', '/branch/pos', '/branch/new-orders',
     '/branch/order-tracking', '/branch/customers', '/branch/daily-sales',
   ],
   sales: [
     '/branch/dashboard', '/branch/new-orders', '/branch/create-order',
     '/branch/custom-order-create', '/branch/custom-orders', '/branch/custom-orders-tracking',
-    '/branch/order-tracking', '/branch/customers',
+    '/branch/order-tracking', '/branch/customers', '/branch/daily-sales',
   ],
   inventory_staff: [
     '/branch/dashboard', '/branch/inventory', '/branch/order-tracking',
@@ -53,11 +55,15 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
 const BranchSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  const storeUser = useAljoudiaStore(state => state.currentUser);
+  const storeLogout = useAljoudiaStore(state => state.logout);
+  const localUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  const user = storeUser || localUser;
   const userRole = user?.role || 'branch_manager';
   const allowed = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS.branch_manager;
 
   const handleLogout = () => {
+    storeLogout();
     localStorage.removeItem('currentUser');
     navigate('/login');
   };
@@ -71,6 +77,7 @@ const BranchSidebar = () => {
 
   const allMainItems = [
     { title: 'لوحة التحكم', url: '/branch/dashboard', icon: LayoutDashboard },
+    { title: 'نقطة البيع (POS)', url: '/branch/pos', icon: CreditCard, badge: 'جديد' },
     { title: 'طلبات جديدة', url: '/branch/new-orders', icon: ShoppingCart, badge: '12' },
     { title: 'إنشاء طلب للمصنع', url: '/branch/create-order', icon: PlusCircle },
   ];
