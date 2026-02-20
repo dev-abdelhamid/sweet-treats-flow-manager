@@ -36,7 +36,9 @@ const AppSidebar = () => {
   const productionItems = [
     { title: 'إدارة الإنتاج', url: '/admin/production', icon: Factory },
     { title: 'إدارة الإنتاج (تفصيلية)', url: '/admin/production-management', icon: CalendarDays },
+    { title: 'جدولة الإنتاج', url: '/admin/production-schedule', icon: CalendarDays },
     { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Warehouse },
+    { title: 'حركة المخزون', url: '/admin/inventory-movements', icon: Truck },
     { title: 'مراجعة الإنتاج', url: '/admin/production-review', icon: Eye },
     { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
   ];
