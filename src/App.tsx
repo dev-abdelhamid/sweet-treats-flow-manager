@@ -76,6 +76,8 @@ import AvailableProductsManagement from './pages/admin/AvailableProductsManageme
 import FactoryInventory from './pages/admin/FactoryInventory';
 import DepartmentsManagement from './pages/admin/DepartmentsManagement';
 import ProductionReview from './pages/admin/ProductionReview';
+import ProductionSchedule from './pages/admin/ProductionSchedule';
+import InventoryMovements from './pages/admin/InventoryMovements';
 
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
@@ -146,6 +148,16 @@ function App() {
             <Route path="/admin/production-review" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <ProductionReview />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/production-schedule" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ProductionSchedule />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/inventory-movements" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <InventoryMovements />
               </ProtectedRoute>
             } />
             <Route path="/admin/departments" element={

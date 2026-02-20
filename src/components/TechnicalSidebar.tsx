@@ -8,7 +8,7 @@ import {
 import { 
   LayoutDashboard, Settings, ClipboardList, CheckCircle, Users, Package,
   TrendingUp, RotateCcw, FileText, LogOut, Factory, Eye, Building2, 
-  BarChart3, AlertTriangle, Shield, Truck
+  BarChart3, AlertTriangle, Shield, Truck, CalendarDays, Warehouse
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -31,7 +31,9 @@ const TechnicalSidebar = () => {
 
   const productionItems = [
     { title: 'إدارة الإنتاج', url: '/admin/production', icon: Factory },
-    { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Package },
+    { title: 'جدولة الإنتاج', url: '/admin/production-schedule', icon: CalendarDays },
+    { title: 'مخزون المصنع', url: '/admin/factory-inventory', icon: Warehouse },
+    { title: 'حركة المخزون', url: '/admin/inventory-movements', icon: Truck },
     { title: 'مراجعة الإنتاج', url: '/admin/production-review', icon: Eye },
     { title: 'إدارة المنتجات', url: '/admin/products', icon: Package },
   ];
