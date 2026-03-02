@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChefHat, Building2, User, Settings, ShoppingCart, Package, CreditCard } from 'lucide-react';
+import { ChefHat, Building2, User, Settings, ShoppingCart, Package, CreditCard, Truck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
@@ -42,9 +42,12 @@ const LoginForm = () => {
       case 'chef': return '/chef/dashboard';
       case 'branch_manager':
       case 'cashier':
-      case 'sales':
       case 'inventory_staff':
         return '/branch/dashboard';
+      case 'sales':
+        return '/sales/portal';
+      case 'wholesale':
+        return '/wholesale-portal';
       default: return '/dashboard';
     }
   };
@@ -55,29 +58,45 @@ const LoginForm = () => {
     { value: 'chef', label: 'شيف الحلويات', description: 'تنفيذ الطلبات المعتمدة', icon: ChefHat, color: 'bg-orange-400', email: 'chef@aljoudia.com' },
     { value: 'branch_manager', label: 'مدير فرع', description: 'إدارة كاملة للفرع والموظفين', icon: Building2, color: 'bg-purple-500', email: 'branch@aljoudia.com' },
     { value: 'cashier', label: 'كاشير', description: 'نقاط البيع والمبيعات اليومية', icon: CreditCard, color: 'bg-indigo-500', email: 'cashier@aljoudia.com' },
-    { value: 'sales', label: 'موظف مبيعات', description: 'إدارة الطلبات والعملاء', icon: ShoppingCart, color: 'bg-pink-500', email: 'sales@aljoudia.com' },
+    { value: 'sales', label: 'موظف مبيعات', description: 'إدارة طلبات الجملة والعملاء', icon: ShoppingCart, color: 'bg-pink-500', email: 'sales@aljoudia.com' },
     { value: 'inventory_staff', label: 'أمين مخزون', description: 'إدارة مخزون الفرع', icon: Package, color: 'bg-cyan-500', email: 'inventory@aljoudia.com' },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!email || !password) {
+      toast({ title: 'خطأ', description: 'يرجى إدخال البريد الإلكتروني وكلمة المرور', variant: 'destructive' });
+      return;
+    }
+
     const user = login(email, password);
     if (user) {
-      // Also set in localStorage for ProtectedRoute compatibility
       localStorage.setItem('currentUser', JSON.stringify(user));
       toast({ title: 'تم تسجيل الدخول', description: `مرحباً ${user.name}` });
       navigate(getDashboard(user.role));
     } else {
-      toast({ title: 'خطأ', description: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', variant: 'destructive' });
+      toast({ title: 'خطأ في تسجيل الدخول', description: 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من البيانات وحاول مرة أخرى.', variant: 'destructive' });
     }
   };
 
   const handleQuickLogin = (type: string) => {
     const selectedType = userTypes.find(t => t.value === type);
-    setUserType(type);
-    setEmail(selectedType?.email || `${type}@aljoudia.com`);
-    setPassword('123456');
+    if (selectedType) {
+      setUserType(type);
+      setEmail(selectedType.email);
+      setPassword('123456');
+      
+      // Auto-submit after setting credentials
+      setTimeout(() => {
+        const user = useAljoudiaStore.getState().login(selectedType.email, '123456');
+        if (user) {
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          toast({ title: 'تم تسجيل الدخول', description: `مرحباً ${user.name}` });
+          navigate(getDashboard(user.role));
+        }
+      }, 100);
+    }
   };
 
   return (
@@ -92,14 +111,14 @@ const LoginForm = () => {
               </div>
             </div>
             <h2 className="text-3xl font-bold text-gray-900 mb-2">نظام إدارة الجودية</h2>
-            <p className="text-gray-600">اختر حسابك للدخول إلى لوحة التحكم</p>
+            <p className="text-gray-600">سجل الدخول للوصول إلى لوحة التحكم</p>
           </div>
 
           <Card className="p-8 bg-white/80 backdrop-blur-sm shadow-xl border-emerald-100">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <Label htmlFor="userType" className="block text-sm font-medium text-gray-700 mb-2">
-                  نوع المستخدم
+                  نوع المستخدم (اختياري)
                 </Label>
                 <Select value={userType} onValueChange={(val) => {
                   setUserType(val);
@@ -163,11 +182,21 @@ const LoginForm = () => {
               <Button 
                 type="submit" 
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg font-medium shadow-lg"
-                disabled={!userType}
               >
                 تسجيل الدخول
               </Button>
             </form>
+
+            <div className="mt-4 flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                className="flex-1 text-sm"
+                onClick={() => navigate('/wholesale-portal')}
+              >
+                <Truck className="w-4 h-4 ml-2" />
+                بوابة عملاء الجملة
+              </Button>
+            </div>
 
             <div className="mt-6 p-4 bg-stone-50 rounded-lg">
               <p className="text-xs text-gray-600 mb-1">
@@ -212,7 +241,7 @@ const LoginForm = () => {
                         handleQuickLogin(type.value);
                       }}
                     >
-                      اختر
+                      دخول
                     </Button>
                   </div>
                 </Card>
