@@ -78,6 +78,7 @@ import DepartmentsManagement from './pages/admin/DepartmentsManagement';
 import ProductionReview from './pages/admin/ProductionReview';
 import ProductionSchedule from './pages/admin/ProductionSchedule';
 import InventoryMovements from './pages/admin/InventoryMovements';
+import ProductChannelManagement from './pages/admin/ProductChannelManagement';
 
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
@@ -168,6 +169,11 @@ function App() {
             <Route path="/admin/available-products" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <AvailableProductsManagement />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/product-channels" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <ProductChannelManagement />
               </ProtectedRoute>
             } />
             <Route path="/admin/products" element={
@@ -397,6 +403,13 @@ function App() {
             <Route path="/admin/custom-orders" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <CustomOrdersReview />
+              </ProtectedRoute>
+            } />
+
+            {/* Sales Portal - accessible by sales role and admin */}
+            <Route path="/sales/portal" element={
+              <ProtectedRoute allowedRoles={['admin', 'sales']}>
+                <SalesPortal />
               </ProtectedRoute>
             } />
 

@@ -26,9 +26,10 @@ const ProtectedRoute = ({ children, allowedRoles, requireAuth = true }: Protecte
         return <Navigate to="/technical/dashboard" replace />;
       case 'chef':
         return <Navigate to="/chef/dashboard" replace />;
+      case 'sales':
+        return <Navigate to="/sales/portal" replace />;
       case 'branch_manager':
       case 'cashier':
-      case 'sales':
       case 'inventory_staff':
         return <Navigate to="/branch/dashboard" replace />;
       default:

@@ -8,7 +8,7 @@ import {
 import { 
   LayoutDashboard, Package, Users, ClipboardList, TrendingUp, FileText, Settings,
   Building2, LogOut, ChefHat, RotateCcw, Factory, ShieldCheck, Warehouse,
-  DollarSign, Eye, Layers, CalendarDays, Truck
+  DollarSign, Eye, Layers, CalendarDays, Truck, Store, ShoppingCart
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
@@ -41,6 +41,7 @@ const AppSidebar = () => {
     { title: 'حركة المخزون', url: '/admin/inventory-movements', icon: Truck },
     { title: 'مراجعة الإنتاج', url: '/admin/production-review', icon: Eye },
     { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
+    { title: 'قنوات البيع والأسعار', url: '/admin/product-channels', icon: Store },
   ];
 
   const managementItems = [
@@ -50,6 +51,7 @@ const AppSidebar = () => {
     { title: 'الأقسام', url: '/admin/departments', icon: Layers },
     { title: 'المستخدمين', url: '/admin/users', icon: Users },
     { title: 'عملاء الجملة', url: '/admin/wholesale', icon: Truck },
+    { title: 'لوحة المبيعات', url: '/sales/portal', icon: ShoppingCart },
   ];
 
   const reportsItems = [
