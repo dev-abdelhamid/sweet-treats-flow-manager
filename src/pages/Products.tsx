@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Search, Filter, Eye } from 'lucide-react';
-import { productService } from '@/utils/localStorage';
+import { useWebsiteProducts } from '@/hooks/useStoreProducts';
+import { productCategories } from '@/data/products';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -23,12 +24,13 @@ const Products = () => {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name');
   
-  const products = productService.getAll();
-  const categories = [...new Set(products.map(p => p.category))];
+  // Now using store-linked products filtered for website visibility
+  const products = useWebsiteProducts();
   
   const filteredProducts = products
     .filter(product => {
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const name = language === 'ar' ? product.name : product.nameEn;
+      const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = categoryFilter === 'all' || product.category === categoryFilter;
       return matchesSearch && matchesCategory;
     })
@@ -60,19 +62,10 @@ const Products = () => {
           </div>
         </div>
 
-        {/* Categories */}
         <CategoriesSection />
-
-        {/* Trending */}
         <TrendingProductsSection />
-
-        {/* Chef Specials */}
         <ChefSpecialsSection />
-
-        {/* Seasonal Products */}
         <SeasonalProductsSection />
-
-        {/* Product Packages */}
         <ProductComparisonSection />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
@@ -96,8 +89,10 @@ const Products = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t('allCategories')}</SelectItem>
-                  {categories.map(category => (
-                    <SelectItem key={category} value={category}>{category}</SelectItem>
+                  {productCategories.map(cat => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {language === 'ar' ? cat.name : cat.nameEn}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -125,8 +120,8 @@ const Products = () => {
             <Card key={product.id} className="overflow-hidden group hover:shadow-lg transition-all border-border/50">
               <div className="aspect-square overflow-hidden relative bg-secondary/20">
                 <img
-                  src={product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400'}
-                  alt={product.name}
+                  src={product.image}
+                  alt={language === 'ar' ? product.name : product.nameEn}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center">
@@ -137,11 +132,25 @@ const Products = () => {
                     </Button>
                   </Link>
                 </div>
-                <Badge className="absolute top-2 right-2 text-xs bg-primary/90">{product.category}</Badge>
+                <Badge className="absolute top-2 right-2 text-xs bg-primary/90">
+                  {language === 'ar' 
+                    ? productCategories.find(c => c.id === product.category)?.name || product.category
+                    : productCategories.find(c => c.id === product.category)?.nameEn || product.category
+                  }
+                </Badge>
+                {!product.inStock && (
+                  <Badge className="absolute bottom-2 right-2 text-xs bg-destructive">
+                    {language === 'ar' ? 'نفذ المخزون' : 'Out of stock'}
+                  </Badge>
+                )}
               </div>
               <CardContent className="p-3">
-                <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-1">{product.name}</h3>
-                <p className="text-muted-foreground text-xs mb-2 line-clamp-1">{product.description || ''}</p>
+                <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-1">
+                  {language === 'ar' ? product.name : product.nameEn}
+                </h3>
+                <p className="text-muted-foreground text-xs mb-2 line-clamp-1">
+                  {language === 'ar' ? product.description : product.descriptionEn}
+                </p>
                 <div className="flex items-center justify-between">
                   <span className="text-primary font-bold text-sm">{product.price} {t('sar')}</span>
                   <Link to={`/products/${product.id}`}>

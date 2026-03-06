@@ -4,12 +4,12 @@ import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ArrowLeft, ArrowRight, Eye } from 'lucide-react';
-import { productService } from '@/utils/localStorage';
+import { useWebsiteProducts } from '@/hooks/useStoreProducts';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const FeaturedProducts = () => {
   const { t, language } = useLanguage();
-  const products = productService.getAll().slice(0, 4);
+  const products = useWebsiteProducts().slice(0, 4);
   const Arrow = language === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
@@ -37,8 +37,8 @@ const FeaturedProducts = () => {
             <Card key={product.id} className="overflow-hidden group hover:shadow-lg transition-all duration-300 border-border/50">
               <div className="aspect-square overflow-hidden relative bg-secondary/20">
                 <img
-                  src={product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400'}
-                  alt={product.name}
+                  src={product.image}
+                  alt={language === 'ar' ? product.name : product.nameEn}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
@@ -55,10 +55,17 @@ const FeaturedProducts = () => {
                 <Badge className="absolute top-2 right-2 text-xs bg-primary/90">
                   {product.category}
                 </Badge>
+                {!product.inStock && (
+                  <Badge className="absolute bottom-2 right-2 text-xs bg-destructive">
+                    {language === 'ar' ? 'نفذ' : 'Out of stock'}
+                  </Badge>
+                )}
               </div>
               
               <CardContent className="p-3">
-                <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-1">{product.name}</h3>
+                <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-1">
+                  {language === 'ar' ? product.name : product.nameEn}
+                </h3>
                 <div className="flex items-center justify-between">
                   <span className="text-primary font-bold text-sm">{product.price} {t('sar')}</span>
                 </div>
