@@ -15,7 +15,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { productService } from '@/utils/localStorage';
+import { useBranchProducts } from '@/hooks/useStoreProducts';
+import { productCategories } from '@/data/products';
 import { realBranches, getBranchById } from '@/data/realBranches';
 
 const BranchDetails = () => {
@@ -30,12 +31,12 @@ const BranchDetails = () => {
   // Get branch from real data
   const branch = getBranchById(id || '') || realBranches[0];
 
-  // Branch inventory
-  const products = productService.getAll();
-  const branchInventory = products.map(product => ({
+  // Branch products linked to factory/store inventory
+  const branchProducts = useBranchProducts(id || '');
+  const branchInventory = branchProducts.map(product => ({
     ...product,
-    stock: Math.floor(Math.random() * 50) + 5,
-    status: Math.random() > 0.2 ? 'in_stock' : 'low_stock'
+    stock: product.branchStock,
+    status: product.branchStock > 5 ? 'in_stock' : 'low_stock'
   }));
 
   const categories = [
