@@ -91,6 +91,10 @@ import SalesPortal from './pages/sales/SalesPortal';
 import WholesalePortal from './pages/wholesale/WholesalePortal';
 import WholesaleProducts from './pages/wholesale/WholesaleProducts';
 
+// Accountant Pages
+import AccountantDashboard from './pages/accountant/AccountantDashboard';
+import FinancialReports from './pages/accountant/FinancialReports';
+
 import NotFound from './pages/NotFound';
 
 const ADMIN_TECHNICAL = ['admin', 'technical'];
@@ -416,6 +420,18 @@ function App() {
             <Route path="/sales/portal" element={
               <ProtectedRoute allowedRoles={['admin', 'sales']}>
                 <SalesPortal />
+              </ProtectedRoute>
+            } />
+
+            {/* Accountant Routes */}
+            <Route path="/accountant/dashboard" element={
+              <ProtectedRoute allowedRoles={['accountant', 'admin']}>
+                <AccountantDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/accountant/financial-reports" element={
+              <ProtectedRoute allowedRoles={['accountant', 'admin']}>
+                <FinancialReports />
               </ProtectedRoute>
             } />
 

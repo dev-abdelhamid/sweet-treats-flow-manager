@@ -46,6 +46,8 @@ const LoginForm = () => {
         return '/branch/dashboard';
       case 'sales':
         return '/sales/portal';
+      case 'accountant':
+        return '/accountant/dashboard';
       case 'wholesale':
         return '/wholesale-portal';
       default: return '/dashboard';
@@ -60,6 +62,7 @@ const LoginForm = () => {
     { value: 'cashier', label: 'كاشير', description: 'نقاط البيع والمبيعات اليومية', icon: CreditCard, color: 'bg-indigo-500', email: 'cashier@aljoudia.com' },
     { value: 'sales', label: 'موظف مبيعات', description: 'إدارة طلبات الجملة والعملاء', icon: ShoppingCart, color: 'bg-pink-500', email: 'sales@aljoudia.com' },
     { value: 'inventory_staff', label: 'أمين مخزون', description: 'إدارة مخزون الفرع', icon: Package, color: 'bg-cyan-500', email: 'inventory@aljoudia.com' },
+    { value: 'accountant', label: 'المحاسب', description: 'التقارير المالية والفواتير والحسابات', icon: CreditCard, color: 'bg-blue-500', email: 'accountant@aljodia.com' },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
