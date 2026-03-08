@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
+import { getProductImage } from '@/utils/productImages';
 
 interface POSItem {
   productId: string;
