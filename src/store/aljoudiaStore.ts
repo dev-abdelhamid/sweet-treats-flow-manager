@@ -1369,7 +1369,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             phone: '0509988776',
             specialty: 'الحلويات الشرقية',
             experience: 12,
-            departmentId: 'dept-2',
+            departmentId: 'dept_eastern',
             status: 'active',
             workingHours: '07:00 - 15:00',
             completedOrders: 67,
