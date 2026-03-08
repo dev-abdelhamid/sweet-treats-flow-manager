@@ -697,7 +697,7 @@ const WholesalePortal = () => {
                     >
                       <div className="text-right">
                         <p className="font-medium">{product.name}</p>
-                        <p className="text-xs text-muted-foreground">{product.pricing.wholesale} ر.س</p>
+                        <p className="text-xs text-muted-foreground">{product.priceWholesale || product.price} ر.س</p>
                       </div>
                     </Button>
                   ))}
