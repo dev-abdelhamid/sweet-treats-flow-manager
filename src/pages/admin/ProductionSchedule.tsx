@@ -534,7 +534,7 @@ const dept = initialDepartments.find(d => chef.departmentIds.includes(d.id));
           <TabsContent value="capacity" className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {chefCapacity.map(chef => {
-                const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds?.includes(d.id));
                 return (
                   <Card key={chef.id}>
                     <CardContent className="p-5">
