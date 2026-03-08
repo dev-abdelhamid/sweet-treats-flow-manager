@@ -8,7 +8,7 @@ export interface User {
   name: string;
   email: string;
   password: string;
-  role: 'admin' | 'technical' | 'chef' | 'branch_manager' | 'cashier' | 'sales' | 'inventory_staff';
+  role: 'admin' | 'technical' | 'chef' | 'branch_manager' | 'cashier' | 'sales' | 'inventory_staff' | 'accountant';
   branchId?: string;
   departmentId?: string;
   isActive: boolean;
