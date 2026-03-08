@@ -436,6 +436,13 @@ function App() {
               </ProtectedRoute>
             } />
 
+            {/* Packing & Shipping */}
+            <Route path="/admin/packing" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <PackingShipping />
+              </ProtectedRoute>
+            } />
+
             {/* Customer Order Tracking */}
             <Route path="/track-order" element={<CustomerOrderTracking />} />
             <Route path="/track-order/:orderId" element={<CustomerOrderTracking />} />
