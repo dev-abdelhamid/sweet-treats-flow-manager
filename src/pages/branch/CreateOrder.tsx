@@ -381,7 +381,7 @@ const CreateOrder = () => {
                         <div className="flex flex-col gap-3">
                           <div>
                             <h4 className="font-semibold text-foreground">{product.name}</h4>
-                            <Badge variant="outline" className="mt-1">{product.category}</Badge>
+                            <Badge variant="outline" className="mt-1">{getDeptName(product)}</Badge>
                           </div>
                           <p className="text-lg font-bold text-primary">{product.price} ر.س</p>
                           <div className="grid grid-cols-3 gap-2">
