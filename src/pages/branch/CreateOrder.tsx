@@ -159,45 +159,39 @@ const CreateOrder = () => {
       return;
     }
 
-    const orderProducts = cart.map(item => ({
+    // Build BranchOrder items
+    const orderItems = cart.map(item => ({
       productId: item.productId,
-      productName: `${item.productName} (${item.unit === 'piece' ? 'حبة' : item.unit === 'kg' ? 'كيلو' : 'صندوق'})`,
-      quantity: item.quantity,
-      price: item.price,
-      unit: item.unit,
-      notes: item.notes
+      productName: `${item.productName} (${item.unit === 'piece' ? 'قطعة' : item.unit === 'kg' ? 'كيلو' : 'صينية'})`,
+      requestedQuantity: item.quantity,
+      availableQuantity: 0,
+      status: 'pending_production' as const,
     }));
 
-    const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-    const orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'> = {
-      branchId,
-      branchName: branch?.name || 'فرع غير محدد',
-      products: orderProducts,
-      totalAmount,
-      status: 'pending',
-      priority,
-      requestedDeliveryDate: new Date(requestedDate).toISOString(),
-      notes: notes || undefined
-    };
-
     try {
-      store.addOrder(orderData);
+      store.createBranchOrder({
+        branchId,
+        branchName: branch?.name || 'فرع غير محدد',
+        items: orderItems,
+        totalItems: cart.reduce((sum, item) => sum + item.quantity, 0),
+        priority,
+        requestedDate: new Date(requestedDate).toISOString(),
+        notes: notes || undefined,
+      });
       
       store.addNotification({
         userId: 'technical',
         title: 'طلب جديد من الفرع',
-        message: `طلب جديد من ${branch?.name} بقيمة ${totalAmount} ريال - ${cart.length} منتج`,
+        message: `طلب جديد من ${branch?.name} - ${cart.length} منتج`,
         type: 'info',
         isRead: false,
       });
 
       toast({
         title: "تم إرسال الطلب بنجاح",
-        description: "سيتم مراجعة طلبك من قبل الإدارة التقنية"
+        description: "سيتم مراجعة طلبك من قبل إدارة الإنتاج"
       });
 
-      // إعادة تعيين النموذج
       clearCart();
       loadRecentOrders();
       const tomorrow = new Date();
