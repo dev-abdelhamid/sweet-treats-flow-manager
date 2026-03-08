@@ -1235,7 +1235,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             email: 'chef@aljoudia.com',
             password: '123456',
             role: 'chef',
-            departmentId: 'dept-1',
+            departmentId: 'dept_cakes',
             isActive: true,
             createdAt: now,
             updatedAt: now,
@@ -1305,22 +1305,40 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample departments
+        // Sample departments - متوافق مع MongoDB الحقيقي
         const sampleDepartments: Department[] = [
           {
-            id: 'dept-1',
-            name: 'قسم الكيك',
-            description: 'قسم متخصص في إنتاج جميع أنواع الكيك',
+            id: 'dept_eastern',
+            name: 'نواشف',
+            description: 'Eastern sweets - قسم النواشف والحلويات الشرقية',
+            chefs: ['chef-2'],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'dept_pastries',
+            name: 'معجنات',
+            description: 'Pastries - قسم المعجنات والفطائر',
+            chefs: [],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'dept_cakes',
+            name: 'كيك وتورت',
+            description: 'Cakes and tortes - قسم الكيك والتورتات',
             chefs: ['chef-1'],
             status: 'active',
             createdAt: now,
             updatedAt: now,
           },
           {
-            id: 'dept-2',
-            name: 'قسم الحلويات الشرقية',
-            description: 'قسم متخصص في الحلويات الشرقية التقليدية',
-            chefs: ['chef-2'],
+            id: 'dept_bakery',
+            name: 'مخبوزات',
+            description: 'Bakery items - قسم المخبوزات والخبز',
+            chefs: [],
             status: 'active',
             createdAt: now,
             updatedAt: now,
@@ -1336,7 +1354,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             phone: '0501112233',
             specialty: 'كيك الزفاف',
             experience: 8,
-            departmentId: 'dept-1',
+            departmentId: 'dept_cakes',
             status: 'active',
             workingHours: '08:00 - 16:00',
             completedOrders: 45,
@@ -1351,7 +1369,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             phone: '0509988776',
             specialty: 'الحلويات الشرقية',
             experience: 12,
-            departmentId: 'dept-2',
+            departmentId: 'dept_eastern',
             status: 'active',
             workingHours: '07:00 - 15:00',
             completedOrders: 67,
@@ -1530,7 +1548,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Ensure all required sample users exist (handles stale persisted data)
+          // Check for required users
           const requiredEmails = [
             'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
             'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
@@ -1538,7 +1556,13 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           ];
           const existingEmails = state.users.map(u => u.email);
           const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
-          if (state.users.length === 0 || missingUsers) {
+          
+          // Check for updated departments (EAST/PAST/CAKE/BAKE)
+          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery'];
+          const existingDepts = state.departments.map(d => d.id);
+          const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
+          
+          if (state.users.length === 0 || missingUsers || missingDepts) {
             state.initializeSampleData();
           }
         }
