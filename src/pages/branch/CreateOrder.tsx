@@ -28,6 +28,7 @@ import { useAljoudiaStore, type Product, type Order } from '@/store/aljoudiaStor
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { initialProducts } from '@/data/products';
+import { initialDepartments } from '@/data/departments';
 
 interface CartItem {
   productId: string;
