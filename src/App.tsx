@@ -91,6 +91,10 @@ import SalesPortal from './pages/sales/SalesPortal';
 import WholesalePortal from './pages/wholesale/WholesalePortal';
 import WholesaleProducts from './pages/wholesale/WholesaleProducts';
 
+// Accountant Pages
+import AccountantDashboard from './pages/accountant/AccountantDashboard';
+import FinancialReports from './pages/accountant/FinancialReports';
+
 import NotFound from './pages/NotFound';
 
 const ADMIN_TECHNICAL = ['admin', 'technical'];
