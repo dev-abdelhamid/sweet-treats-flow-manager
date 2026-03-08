@@ -302,7 +302,7 @@ export const ProductionDashboard = () => {
               {departments
                 .filter(dept => selectedDepartment === 'all' || dept.id === selectedDepartment)
                 .map((dept) => {
-                  const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+                  const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                   const deptInventory = inventory.filter(i => i.departmentId === dept.id);
                   const deptRequests = productionRequests.filter(r => r.departmentId === dept.id);
                   
