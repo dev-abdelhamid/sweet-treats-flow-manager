@@ -1548,7 +1548,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Ensure all required sample users exist (handles stale persisted data)
+          // Check for required users
           const requiredEmails = [
             'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
             'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
@@ -1556,7 +1556,13 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           ];
           const existingEmails = state.users.map(u => u.email);
           const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
-          if (state.users.length === 0 || missingUsers) {
+          
+          // Check for updated departments (EAST/PAST/CAKE/BAKE)
+          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery'];
+          const existingDepts = state.departments.map(d => d.id);
+          const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
+          
+          if (state.users.length === 0 || missingUsers || missingDepts) {
             state.initializeSampleData();
           }
         }
