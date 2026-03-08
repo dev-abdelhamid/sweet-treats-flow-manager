@@ -316,7 +316,7 @@ const FactoryInventory = () => {
 
   // الحصول على الشيفات المتاحين للقسم
   const getAvailableChefs = (departmentId: string) => {
-    return initialChefs.filter(chef => chef.departmentId === departmentId && chef.status === 'active');
+    return initialChefs.filter(chef => chef.departmentIds.includes(departmentId) && chef.status === 'active');
   };
 
   return (
