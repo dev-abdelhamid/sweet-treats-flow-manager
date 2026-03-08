@@ -60,13 +60,25 @@ export interface Chef {
 
 export interface Product {
   id: string;
+  code?: string;
   name: string;
+  nameEn?: string;
   category: string;
   price: number;
+  priceInternal?: number;
+  priceWholesale?: number;
   description: string;
+  descriptionEn?: string;
   image?: string;
   departmentId?: string;
+  unit?: string;
+  unitEn?: string;
   isActive: boolean;
+  availableForWebsite?: boolean;
+  availableForBranches?: boolean;
+  availableForWholesale?: boolean;
+  preparationTime?: number;
+  expiryDays?: number;
   createdAt: string;
   updatedAt: string;
 }
