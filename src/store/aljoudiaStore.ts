@@ -1719,9 +1719,9 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
 
         // Sample customers
         const sampleCustomers: Customer[] = [
-          { id: 'cust-1', branchId: 'branch-1', name: 'عبدالله الراشد', phone: '0551234567', email: 'abdullah@email.com', totalOrders: 15, totalSpent: 2500, createdAt: now, updatedAt: now },
-          { id: 'cust-2', branchId: 'branch-1', name: 'نورة السالم', phone: '0559876543', email: 'noura@email.com', totalOrders: 8, totalSpent: 1200, createdAt: now, updatedAt: now },
-          { id: 'cust-3', branchId: 'branch-2', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
+          { id: 'cust-1', branchId: 'branch-alassiyah', name: 'عبدالله الراشد', phone: '0551234567', email: 'abdullah@email.com', totalOrders: 15, totalSpent: 2500, createdAt: now, updatedAt: now },
+          { id: 'cust-2', branchId: 'branch-alkabra', name: 'نورة السالم', phone: '0559876543', email: 'noura@email.com', totalOrders: 8, totalSpent: 1200, createdAt: now, updatedAt: now },
+          { id: 'cust-3', branchId: 'branch-alqawara', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
         ];
 
         // Sample orders from real branches
