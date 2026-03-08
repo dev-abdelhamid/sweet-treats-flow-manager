@@ -1786,7 +1786,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         ];
 
         set({
-          users: sampleUsers,
+          users: [...sampleUsers, ...realBranchUsers],
           branches: sampleBranches,
           departments: sampleDepartments,
           chefs: sampleChefs,
