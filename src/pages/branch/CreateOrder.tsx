@@ -392,7 +392,7 @@ const CreateOrder = () => {
                               className="text-xs"
                             >
                               <Plus className="w-3 h-3 ml-1" />
-                              حبة
+                              قطعة
                             </Button>
                             <Button
                               size="sm"
