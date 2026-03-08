@@ -16,9 +16,41 @@ export const productUnits = [
   { value: 'tray', label: 'صينية', labelEn: 'Tray' },
 ];
 
-// الأقسام تُستخدم كفئات - لا حاجة لجدول فئات منفصل
-export const getDepartmentLabel = (departmentId: string, lang: 'ar' | 'en' = 'ar') => {
-  const { initialDepartments } = require('./departments');
-  const dept = initialDepartments.find((d: any) => d.id === departmentId);
-  return lang === 'ar' ? dept?.name || departmentId : dept?.nameEn || departmentId;
-};
+import { initialDepartments } from './departments';
+
+// الأقسام تُستخدم كفئات
+export const productCategories = initialDepartments.map(d => ({
+  id: d.id,
+  name: d.name,
+  nameEn: d.nameEn,
+  departmentCode: d.code,
+}));
+
+// Backward-compatible ProductData type
+export interface ProductData {
+  id: string;
+  code: string;
+  name: string;
+  nameEn: string;
+  description: string;
+  descriptionEn: string;
+  category: string;
+  departmentId: string;
+  image: string;
+  pricing: { internal: number; wholesale: number; retail: number };
+  defaultUnit: string;
+  unit?: string;
+  isActive: boolean;
+  status: string;
+  availableForBranches: boolean;
+  availableForWholesale: boolean;
+  availableForWebsite: boolean;
+  limits: { minOrder: number; maxOrder: number; minStock: number; maxStock: number };
+  expiryDays: number;
+  preparationTime?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Empty array - all products come from Zustand store now
+export const initialProducts: ProductData[] = [];
