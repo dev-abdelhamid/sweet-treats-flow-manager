@@ -171,7 +171,7 @@ const AddProduct = () => {
               <Card>
                 <CardHeader><CardTitle>معلومات المنتج الأساسية</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <Label htmlFor="name">اسم المنتج (عربي) *</Label>
                       <Input id="name" value={formData.name} onChange={(e) => handleInputChange('name', e.target.value)} placeholder="مثال: كيك الشوكولاتة" required />
@@ -179,6 +179,10 @@ const AddProduct = () => {
                     <div>
                       <Label htmlFor="nameEn">اسم المنتج (إنجليزي)</Label>
                       <Input id="nameEn" value={formData.nameEn} onChange={(e) => handleInputChange('nameEn', e.target.value)} placeholder="e.g. Chocolate Cake" />
+                    </div>
+                    <div>
+                      <Label htmlFor="code">كود المنتج</Label>
+                      <Input id="code" value={formData.code} onChange={(e) => handleInputChange('code', e.target.value)} placeholder="مثال: B2-11" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -205,15 +209,21 @@ const AddProduct = () => {
                       </Select>
                     </div>
                   </div>
-                  <div>
-                    <Label htmlFor="description">الوصف</Label>
-                    <Textarea id="description" value={formData.description} onChange={(e) => handleInputChange('description', e.target.value)} placeholder="وصف مفصل للمنتج..." rows={3} />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="description">الوصف (عربي)</Label>
+                      <Textarea id="description" value={formData.description} onChange={(e) => handleInputChange('description', e.target.value)} placeholder="وصف مفصل للمنتج..." rows={2} />
+                    </div>
+                    <div>
+                      <Label htmlFor="descriptionEn">الوصف (إنجليزي)</Label>
+                      <Textarea id="descriptionEn" value={formData.descriptionEn} onChange={(e) => handleInputChange('descriptionEn', e.target.value)} placeholder="Product description..." rows={2} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardHeader><CardTitle>التسعير المتعدد</CardTitle></CardHeader>
+                <CardHeader><CardTitle>التسعير والوحدات</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -229,10 +239,10 @@ const AddProduct = () => {
                       <Input type="number" step="0.01" value={formData.priceWholesale} onChange={(e) => handleInputChange('priceWholesale', e.target.value)} placeholder="0.00" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                       <Label>وحدة القياس</Label>
-                      <Select value={formData.unit} onValueChange={(v) => handleInputChange('unit', v)}>
+                      <Select value={formData.unit} onValueChange={handleUnitChange}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {units.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
@@ -242,6 +252,14 @@ const AddProduct = () => {
                     <div>
                       <Label>المخزون الأولي</Label>
                       <Input type="number" value={formData.initialStock} onChange={(e) => handleInputChange('initialStock', e.target.value)} placeholder="0" />
+                    </div>
+                    <div>
+                      <Label>وقت التحضير (دقيقة)</Label>
+                      <Input type="number" value={formData.preparationTime} onChange={(e) => handleInputChange('preparationTime', e.target.value)} placeholder="60" />
+                    </div>
+                    <div>
+                      <Label>مدة الصلاحية (يوم)</Label>
+                      <Input type="number" value={formData.expiryDays} onChange={(e) => handleInputChange('expiryDays', e.target.value)} placeholder="7" />
                     </div>
                   </div>
                 </CardContent>
