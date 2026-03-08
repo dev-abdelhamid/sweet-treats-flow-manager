@@ -187,6 +187,11 @@ function App() {
                 <AddProduct />
               </ProtectedRoute>
             } />
+            <Route path="/admin/edit-product/:id" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <EditProduct />
+              </ProtectedRoute>
+            } />
             <Route path="/admin/orders" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <OrdersAdmin />
