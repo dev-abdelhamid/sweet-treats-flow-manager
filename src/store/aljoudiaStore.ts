@@ -1803,15 +1803,10 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         const sampleReturns: Return[] = [
           {
             id: 'return-1',
-            branchId: 'branch-2',
-            branchName: 'فرع جدة',
+            branchId: 'branch-alkabra',
+            branchName: 'رياض الخبراء',
             products: [
-              {
-                productId: 'product-2',
-                productName: 'بقلاوة مشكلة',
-                quantity: 1,
-                reason: 'منتج تالف',
-              },
+              { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 2, reason: 'منتج تالف' },
             ],
             reason: 'وصول المنتج في حالة تالفة',
             status: 'pending',
