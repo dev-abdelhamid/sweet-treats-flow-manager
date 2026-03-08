@@ -447,4 +447,8 @@ Frontend (React + Vite)
 ---
 
 *آخر تحديث: مارس 2026*
-*نسخة التوثيق: 3.0*
+*نسخة التوثيق: 4.0*
+*عدد الأدوار: 9 (Admin, Technical, Chef, Branch Manager, Cashier, Sales, Inventory, Accountant, Wholesale)*
+*عدد الفروع المفعلة: 4 (الاسياح، رياض الخبراء، القوارة، المبيعات)*
+*عدد أقسام الإنتاج: 9*
+*عدد المنتجات: 10*
