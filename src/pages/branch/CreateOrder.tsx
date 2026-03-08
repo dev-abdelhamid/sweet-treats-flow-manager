@@ -67,22 +67,14 @@ const CreateOrder = () => {
   const loadProducts = () => {
     const storeProducts = store.getProducts().filter(p => p.isActive && p.availableForBranches !== false);
     const branchProducts = storeProducts.map(p => ({ ...p, price: p.priceInternal || p.price }));
-      setProducts(storeProducts);
-    } else {
-      // استخدام البيانات المحلية
-      setProducts(initialProducts.map(p => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        price: p.pricing.retail,
-        description: p.description,
-        image: p.image,
-        departmentId: p.departmentId,
-        isActive: p.status === 'active',
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt,
-      })));
+    if (branchProducts.length > 0) {
+      setProducts(branchProducts);
     }
+  };
+
+  const getDeptName = (product: Product) => {
+    const dept = initialDepartments.find(d => d.id === product.departmentId);
+    return dept?.name || product.category || '-';
   };
 
   const loadRecentOrders = () => {
