@@ -79,6 +79,11 @@ export interface Product {
   availableForWholesale?: boolean;
   preparationTime?: number;
   expiryDays?: number;
+  // Backward-compat fields
+  pricing?: { internal: number; wholesale: number; retail: number };
+  defaultUnit?: string;
+  limits?: { minOrder: number; maxOrder: number; minStock: number; maxStock: number };
+  status?: string;
   createdAt: string;
   updatedAt: string;
 }
