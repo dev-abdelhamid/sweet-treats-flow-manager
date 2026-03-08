@@ -152,13 +152,11 @@ const WholesalePortal = () => {
   const getAvailableProducts = () => {
     if (!currentCustomer) return [];
     
-    const availableProducts = products.filter(p => 
-      p.availableForWholesale && 
-      p.status === 'active' &&
+    return storeProducts.filter(p => 
+      p.isActive &&
+      (p.availableForWholesale) &&
       (currentCustomer.allowedProducts.length === 0 || currentCustomer.allowedProducts.includes(p.id))
     );
-    
-    return availableProducts;
   };
 
   // إضافة منتج للطلب
