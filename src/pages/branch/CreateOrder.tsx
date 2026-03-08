@@ -65,8 +65,8 @@ const CreateOrder = () => {
   }, []);
 
   const loadProducts = () => {
-    const storeProducts = store.getProducts().filter(p => p.isActive);
-    if (storeProducts.length > 0) {
+    const storeProducts = store.getProducts().filter(p => p.isActive && p.availableForBranches !== false);
+    const branchProducts = storeProducts.map(p => ({ ...p, price: p.priceInternal || p.price }));
       setProducts(storeProducts);
     } else {
       // استخدام البيانات المحلية
