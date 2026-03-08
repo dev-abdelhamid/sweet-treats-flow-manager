@@ -117,22 +117,38 @@ const AddProduct = () => {
       return;
     }
 
-    const productId = 'prod_' + Date.now().toString(36);
+    const unitLabel = units.find(u => u.value === formData.unit)?.label || 'قطعة';
 
-    // الصورة: حالياً تُحفظ كـ DataURL - عند الربط بالسيرفر ترفع وتحفظ المسار
     addProduct({
+      code: formData.code || undefined,
       name: formData.name,
+      nameEn: formData.nameEn || undefined,
       category: formData.category,
       price: parseFloat(formData.priceRetail),
+      priceInternal: formData.priceInternal ? parseFloat(formData.priceInternal) : undefined,
+      priceWholesale: formData.priceWholesale ? parseFloat(formData.priceWholesale) : undefined,
       description: formData.description,
+      descriptionEn: formData.descriptionEn || undefined,
       image: imagePreview || '/placeholder.svg',
-      departmentId: formData.departmentId,
+      departmentId: formData.departmentId || undefined,
+      unit: unitLabel,
+      unitEn: formData.unitEn,
       isActive: true,
+      availableForWebsite: formData.availableForWebsite,
+      availableForBranches: formData.availableForBranches,
+      availableForWholesale: formData.availableForWholesale,
+      preparationTime: formData.preparationTime ? parseInt(formData.preparationTime) : undefined,
+      expiryDays: formData.expiryDays ? parseInt(formData.expiryDays) : undefined,
     });
 
     const stock = parseInt(formData.initialStock) || 0;
     if (stock > 0) {
-      updateFactoryInventory(productId, stock);
+      // Use the latest product id from store
+      const products = useAljoudiaStore.getState().products;
+      const lastProduct = products[products.length - 1];
+      if (lastProduct) {
+        updateFactoryInventory(lastProduct.id, stock);
+      }
     }
 
     toast({ title: 'تم الحفظ', description: `تمت إضافة "${formData.name}" بنجاح` });
