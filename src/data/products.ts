@@ -37,9 +37,13 @@ export interface ProductData {
   category: string;
   departmentId: string;
   image: string;
+  price: number;
+  priceInternal?: number;
+  priceWholesale?: number;
   pricing: { internal: number; wholesale: number; retail: number };
   defaultUnit: string;
   unit?: string;
+  unitEn?: string;
   isActive: boolean;
   status: string;
   availableForBranches: boolean;
