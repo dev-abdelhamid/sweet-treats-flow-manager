@@ -1,402 +1,299 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { 
-  Package, 
-  Clock, 
-  CheckCircle, 
-  XCircle,
-  AlertTriangle,
-  Eye,
-  Plus,
-  Search,
-  RotateCcw
+  Package, Clock, CheckCircle, XCircle, Search, Factory, 
+  Truck, Eye, RotateCcw, Building2, ClipboardCheck, Warehouse
 } from 'lucide-react';
+import { useAljoudiaStore, type BranchOrder } from '@/store/aljoudiaStore';
+import { useToast } from '@/hooks/use-toast';
 
 const OrderTracking = () => {
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
-  const [returnReason, setReturnReason] = useState('');
-  const [returnNotes, setReturnNotes] = useState('');
+  const [confirmDialog, setConfirmDialog] = useState<BranchOrder | null>(null);
+  const [receivedQuantities, setReceivedQuantities] = useState<Record<string, number>>({});
 
-  const branchOrders = [
-    {
-      id: 'ORD-301',
-      department: 'كيك',
-      chef: 'أحمد محمد',
-      products: [
-        { name: 'كيك شوكولاتة', quantity: 5 },
-        { name: 'كيك فانيليا', quantity: 3 }
-      ],
-      status: 'completed',
-      requestDate: '2024-06-08 09:00',
-      approvalDate: '2024-06-08 10:30',
-      startDate: '2024-06-08 11:00',
-      completionDate: '2024-06-08 14:30',
-      estimatedDelivery: '2024-06-08 16:00',
-      notes: 'مطلوب للحفل الخاص',
-      chefNotes: 'تم التحضير بجودة عالية'
-    },
-    {
-      id: 'ORD-302',
-      department: 'شرقي',
-      chef: 'فاطمة أحمد',
-      products: [
-        { name: 'كنافة نابلسية', quantity: 10 },
-        { name: 'بقلاوة بالفستق', quantity: 15 }
-      ],
-      status: 'in_progress',
-      requestDate: '2024-06-08 10:00',
-      approvalDate: '2024-06-08 11:00',
-      startDate: '2024-06-08 12:00',
-      completionDate: null,
-      estimatedDelivery: '2024-06-08 17:00',
-      notes: '',
-      chefNotes: 'جاري العمل على التحضير'
-    },
-    {
-      id: 'ORD-303',
-      department: 'تارت',
-      chef: 'محمد سالم',
-      products: [
-        { name: 'تارت فراولة', quantity: 8 }
-      ],
-      status: 'pending_technical',
-      requestDate: '2024-06-08 11:00',
-      approvalDate: null,
-      startDate: null,
-      completionDate: null,
-      estimatedDelivery: '2024-06-08 18:00',
-      notes: 'مطلوب فراولة طازجة',
-      chefNotes: ''
-    }
-  ];
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  const branchId = currentUser.branchId || '';
 
-  const getStatusInfo = (status: string) => {
-    switch (status) {
-      case 'pending_technical':
-        return { 
-          label: 'في انتظار الاعتماد الفني', 
-          className: 'bg-yellow-100 text-yellow-800',
-          icon: Clock 
-        };
-      case 'approved':
-        return { 
-          label: 'معتمد - في انتظار الشيف', 
-          className: 'bg-blue-100 text-blue-800',
-          icon: CheckCircle 
-        };
-      case 'in_progress':
-        return { 
-          label: 'قيد التحضير', 
-          className: 'bg-purple-100 text-purple-800',
-          icon: Clock 
-        };
-      case 'completed':
-        return { 
-          label: 'مكتمل وجاهز للاستلام', 
-          className: 'bg-green-100 text-green-800',
-          icon: CheckCircle 
-        };
-      case 'rejected':
-        return { 
-          label: 'مرفوض', 
-          className: 'bg-red-100 text-red-800',
-          icon: XCircle 
-        };
-      default:
-        return { 
-          label: status, 
-          className: 'bg-gray-100 text-gray-800',
-          icon: Package 
-        };
-    }
-  };
+  const branchOrders = useAljoudiaStore(s => s.branchOrders);
+  const productionTasks = useAljoudiaStore(s => s.productionTasks);
+  const confirmBranchOrderDelivery = useAljoudiaStore(s => s.confirmBranchOrderDelivery);
+  const addNotification = useAljoudiaStore(s => s.addNotification);
 
-  const handleReportReturn = (orderId: string) => {
-    console.log(`Reporting return for order: ${orderId}`);
-    console.log(`Reason: ${returnReason}`);
-    console.log(`Notes: ${returnNotes}`);
-  };
-
-  const filteredOrders = branchOrders.filter(order =>
-    order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.department.toLowerCase().includes(searchTerm.toLowerCase())
+  const myOrders = useMemo(() =>
+    branchOrders
+      .filter(o => o.branchId === branchId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [branchOrders, branchId]
   );
 
+  const stats = useMemo(() => ({
+    pending: myOrders.filter(o => o.status === 'pending').length,
+    inProduction: myOrders.filter(o => ['processing', 'partially_fulfilled', 'in_production'].includes(o.status)).length,
+    ready: myOrders.filter(o => o.status === 'ready').length,
+    delivered: myOrders.filter(o => o.status === 'delivered').length,
+  }), [myOrders]);
+
+  const filtered = myOrders.filter(o => {
+    if (!searchTerm) return true;
+    return o.id.toLowerCase().includes(searchTerm.toLowerCase());
+  });
+
+  const getStatusInfo = (status: BranchOrder['status']) => {
+    const map: Record<string, { label: string; cls: string; icon: any; step: number }> = {
+      pending: { label: 'في انتظار الاعتماد', cls: 'bg-yellow-100 text-yellow-800', icon: Clock, step: 1 },
+      processing: { label: 'قيد المعالجة', cls: 'bg-blue-100 text-blue-800', icon: Factory, step: 2 },
+      partially_fulfilled: { label: 'متوفر جزئياً - قيد الإنتاج', cls: 'bg-orange-100 text-orange-800', icon: Factory, step: 2 },
+      in_production: { label: 'قيد الإنتاج', cls: 'bg-purple-100 text-purple-800', icon: Factory, step: 2 },
+      ready: { label: 'جاهز للاستلام', cls: 'bg-emerald-100 text-emerald-800', icon: Package, step: 3 },
+      delivered: { label: 'تم الاستلام', cls: 'bg-green-100 text-green-800', icon: CheckCircle, step: 4 },
+      cancelled: { label: 'مرفوض / ملغي', cls: 'bg-red-100 text-red-800', icon: XCircle, step: 0 },
+    };
+    return map[status] || { label: status, cls: 'bg-muted text-muted-foreground', icon: Package, step: 0 };
+  };
+
+  const openConfirmReceipt = (order: BranchOrder) => {
+    const quantities: Record<string, number> = {};
+    order.items.forEach(item => {
+      quantities[item.productId] = item.requestedQuantity;
+    });
+    setReceivedQuantities(quantities);
+    setConfirmDialog(order);
+  };
+
+  const handleConfirmReceipt = () => {
+    if (!confirmDialog) return;
+    confirmBranchOrderDelivery(confirmDialog.id);
+    addNotification({
+      userId: 'admin',
+      title: 'تأكيد استلام',
+      message: `الفرع ${confirmDialog.branchName} أكد استلام الطلب ${confirmDialog.id.slice(0, 8)}`,
+      type: 'success',
+      isRead: false,
+    });
+    setConfirmDialog(null);
+    toast({ title: 'تم تأكيد الاستلام', description: 'تم تحديث المخزون تلقائياً' });
+  };
+
+  const getOrderTasks = (orderId: string) => productionTasks.filter(t => t.branchOrderId === orderId);
+
+  const stages = [
+    { label: 'إرسال الطلب', icon: Building2 },
+    { label: 'اعتماد ومعالجة', icon: ClipboardCheck },
+    { label: 'إنتاج وتجهيز', icon: Factory },
+    { label: 'جاهز للاستلام', icon: Package },
+    { label: 'تم الاستلام', icon: Truck },
+  ];
+
   return (
-    <DashboardLayout 
-      title="متابعة الطلبات" 
-      subtitle="متابعة حالة طلبات الفرع وإدارة المرتجعات"
-    >
+    <DashboardLayout title="متابعة الطلبات" subtitle="تتبع حالة طلباتك من المصنع وتأكيد الاستلام">
       <div className="space-y-6">
-        {/* الإحصائيات */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="border-yellow-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-yellow-700">
-                في الانتظار
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-yellow-800">3</div>
+            <CardContent className="p-4 text-center">
+              <Clock className="w-6 h-6 mx-auto mb-1 text-yellow-600" />
+              <p className="text-2xl font-bold text-yellow-800">{stats.pending}</p>
+              <p className="text-xs text-yellow-600">في الانتظار</p>
             </CardContent>
           </Card>
-          
           <Card className="border-purple-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-purple-700">
-                قيد التحضير
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-800">5</div>
+            <CardContent className="p-4 text-center">
+              <Factory className="w-6 h-6 mx-auto mb-1 text-purple-600" />
+              <p className="text-2xl font-bold text-purple-800">{stats.inProduction}</p>
+              <p className="text-xs text-purple-600">قيد الإنتاج</p>
             </CardContent>
           </Card>
-          
+          <Card className="border-emerald-200">
+            <CardContent className="p-4 text-center">
+              <Package className="w-6 h-6 mx-auto mb-1 text-emerald-600" />
+              <p className="text-2xl font-bold text-emerald-800">{stats.ready}</p>
+              <p className="text-xs text-emerald-600">جاهز للاستلام</p>
+            </CardContent>
+          </Card>
           <Card className="border-green-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-green-700">
-                جاهز للاستلام
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-800">2</div>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-red-200">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-red-700">
-                مرتجعات اليوم
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-800">1</div>
+            <CardContent className="p-4 text-center">
+              <CheckCircle className="w-6 h-6 mx-auto mb-1 text-green-600" />
+              <p className="text-2xl font-bold text-green-800">{stats.delivered}</p>
+              <p className="text-xs text-green-600">تم الاستلام</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* البحث وإضافة طلب جديد */}
+        {/* Search + New Order */}
         <Card>
-          <CardContent className="p-6">
-            <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+          <CardContent className="p-4">
+            <div className="flex gap-4 items-center">
               <div className="relative flex-1">
-                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  placeholder="البحث في الطلبات..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pr-10"
-                />
+                <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input placeholder="البحث برقم الطلب..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pr-10" />
               </div>
-              <Button className="bg-purple-600 hover:bg-purple-700">
-                <Plus className="w-4 h-4 mr-2" />
-                طلب جديد
+              <Button onClick={() => window.location.href = '/branch/create-order'} className="bg-primary">
+                إنشاء طلب جديد
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* قائمة الطلبات */}
+        {/* Orders List */}
         <div className="space-y-4">
-          {filteredOrders.map((order) => {
-            const statusInfo = getStatusInfo(order.status);
-            const StatusIcon = statusInfo.icon;
-            
-            return (
-              <Card key={order.id} className="border-purple-200">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Package className="w-5 h-5 text-purple-600" />
-                        {order.id} - قسم {order.department}
-                      </CardTitle>
-                      <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-                        <span>الشيف: {order.chef}</span>
-                        <span>طُلب في: {order.requestDate}</span>
+          {filtered.length === 0 ? (
+            <Card className="p-12 text-center">
+              <Package className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-40" />
+              <h3 className="text-lg font-semibold mb-2">لا توجد طلبات</h3>
+              <p className="text-muted-foreground">أنشئ طلب جديد من المصنع</p>
+            </Card>
+          ) : (
+            filtered.map(order => {
+              const status = getStatusInfo(order.status);
+              const StatusIcon = status.icon;
+              const tasks = getOrderTasks(order.id);
+              const completedTasks = tasks.filter(t => t.status === 'completed').length;
+
+              return (
+                <Card key={order.id} className="hover:shadow-md transition-shadow">
+                  <CardHeader className="pb-2">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                          <Package className="w-5 h-5 text-primary" />
+                          {order.id.slice(0, 8)}
+                          {order.priority === 'high' && <Badge className="bg-red-500 text-white">عاجل</Badge>}
+                        </CardTitle>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {new Date(order.createdAt).toLocaleDateString('ar-SA')} | {order.items.length} منتج
+                        </p>
                       </div>
+                      <Badge className={status.cls}>
+                        <StatusIcon className="w-3 h-3 ml-1" />
+                        {status.label}
+                      </Badge>
                     </div>
-                    <Badge className={statusInfo.className}>
-                      <StatusIcon className="w-3 h-3 mr-1" />
-                      {statusInfo.label}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {/* المنتجات */}
-                    <div>
-                      <h4 className="font-medium mb-2">المنتجات:</h4>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Progress Steps */}
+                      <div className="flex items-center justify-between px-4">
+                        {stages.map((stage, i) => {
+                          const active = i <= status.step;
+                          const Icon = stage.icon;
+                          return (
+                            <div key={i} className="flex flex-col items-center gap-1">
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${active ? 'bg-green-500' : 'bg-muted'}`}>
+                                <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-muted-foreground'}`} />
+                              </div>
+                              <span className={`text-[10px] ${active ? 'text-green-700 font-medium' : 'text-muted-foreground'}`}>{stage.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Items */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {order.products.map((product, index) => (
-                          <div key={index} className="flex justify-between items-center p-2 bg-purple-50 rounded">
-                            <span className="font-medium">{product.name}</span>
-                            <span className="text-sm text-gray-600">الكمية: {product.quantity}</span>
+                        {order.items.map((item, i) => (
+                          <div key={i} className="flex justify-between items-center p-2 bg-muted/50 rounded text-sm">
+                            <span className="font-medium">{item.productName}</span>
+                            <div className="flex items-center gap-2">
+                              <span>{item.requestedQuantity} وحدة</span>
+                              {item.status === 'available' && <Warehouse className="w-3 h-3 text-green-600" />}
+                              {item.status === 'pending_production' && <Factory className="w-3 h-3 text-purple-600" />}
+                            </div>
                           </div>
                         ))}
                       </div>
-                    </div>
 
-                    {/* تتبع المراحل */}
-                    <div>
-                      <h4 className="font-medium mb-3">تتبع المراحل:</h4>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                            <CheckCircle className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">تم إرسال الطلب</span>
-                            <p className="text-sm text-gray-600">{order.requestDate}</p>
+                      {/* Production progress */}
+                      {tasks.length > 0 && (
+                        <div className="text-xs text-muted-foreground">
+                          مهام الإنتاج: {completedTasks}/{tasks.length} مكتمل
+                          <div className="w-full bg-muted rounded-full h-1.5 mt-1">
+                            <div className="bg-green-500 h-1.5 rounded-full transition-all" style={{ width: `${tasks.length > 0 ? (completedTasks / tasks.length) * 100 : 0}%` }} />
                           </div>
                         </div>
-                        
-                        <div className={`flex items-center gap-3 ${order.approvalDate ? 'opacity-100' : 'opacity-50'}`}>
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                            order.approvalDate ? 'bg-green-500' : 'bg-gray-300'
-                          }`}>
-                            <CheckCircle className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">اعتماد فني</span>
-                            {order.approvalDate && (
-                              <p className="text-sm text-gray-600">{order.approvalDate}</p>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className={`flex items-center gap-3 ${order.startDate ? 'opacity-100' : 'opacity-50'}`}>
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                            order.startDate ? 'bg-green-500' : 'bg-gray-300'
-                          }`}>
-                            <Clock className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">بدء التحضير</span>
-                            {order.startDate && (
-                              <p className="text-sm text-gray-600">{order.startDate}</p>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className={`flex items-center gap-3 ${order.completionDate ? 'opacity-100' : 'opacity-50'}`}>
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                            order.completionDate ? 'bg-green-500' : 'bg-gray-300'
-                          }`}>
-                            <CheckCircle className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">اكتمال التحضير</span>
-                            {order.completionDate && (
-                              <p className="text-sm text-gray-600">{order.completionDate}</p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                      )}
 
-                    {/* ملاحظات */}
-                    {(order.notes || order.chefNotes) && (
-                      <div className="space-y-2">
-                        {order.notes && (
-                          <div className="p-3 bg-blue-50 rounded-lg">
-                            <p className="text-sm font-medium text-blue-800">ملاحظات الفرع:</p>
-                            <p className="text-sm text-blue-700">{order.notes}</p>
-                          </div>
-                        )}
-                        {order.chefNotes && (
-                          <div className="p-3 bg-orange-50 rounded-lg">
-                            <p className="text-sm font-medium text-orange-800">ملاحظات الشيف:</p>
-                            <p className="text-sm text-orange-700">{order.chefNotes}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* الإجراءات */}
-                    <div className="border-t pt-4">
-                      <div className="flex flex-col sm:flex-row gap-4 justify-between">
-                        <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
-                            <Eye className="w-4 h-4 mr-2" />
-                            عرض التفاصيل
+                      {/* Actions */}
+                      {order.status === 'ready' && (
+                        <div className="pt-2 border-t">
+                          <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => openConfirmReceipt(order)}>
+                            <ClipboardCheck className="w-4 h-4 ml-2" />
+                            تأكيد استلام الطلب
                           </Button>
                         </div>
-                        
-                        {order.status === 'completed' && (
-                          <div className="flex gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="border-red-200 text-red-700 hover:bg-red-50"
-                            >
-                              <RotateCcw className="w-4 h-4 mr-2" />
-                              الإبلاغ عن مرتجع
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                      )}
 
-                    {/* نموذج الإبلاغ عن مرتجع */}
-                    {order.status === 'completed' && (
-                      <div className="border-t pt-4 space-y-4">
-                        <h5 className="font-medium text-red-700">الإبلاغ عن مرتجع:</h5>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                              سبب المرتجع:
-                            </label>
-                            <Select value={returnReason} onValueChange={setReturnReason}>
-                              <SelectTrigger>
-                                <SelectValue placeholder="اختر سبب المرتجع" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="quality">مشكلة في الجودة</SelectItem>
-                                <SelectItem value="wrong_order">طلب خاطئ</SelectItem>
-                                <SelectItem value="damaged">تلف أثناء النقل</SelectItem>
-                                <SelectItem value="customer_complaint">شكوى العميل</SelectItem>
-                                <SelectItem value="other">أخرى</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                              تفاصيل إضافية:
-                            </label>
-                            <Textarea
-                              placeholder="أضف تفاصيل حول المرتجع..."
-                              value={returnNotes}
-                              onChange={(e) => setReturnNotes(e.target.value)}
-                              className="h-10"
-                            />
-                          </div>
+                      {order.notes && (
+                        <div className="p-2 bg-yellow-50 rounded text-sm text-yellow-800">
+                          <strong>ملاحظات:</strong> {order.notes}
                         </div>
-                        
-                        <Button 
-                          onClick={() => handleReportReturn(order.id)}
-                          className="bg-red-600 hover:bg-red-700"
-                          disabled={!returnReason}
-                        >
-                          <AlertTriangle className="w-4 h-4 mr-2" />
-                          إرسال بلاغ المرتجع
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
         </div>
+
+        {/* Confirm Receipt Dialog */}
+        <Dialog open={!!confirmDialog} onOpenChange={() => setConfirmDialog(null)}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ClipboardCheck className="w-5 h-5 text-green-600" />
+                تأكيد استلام الطلب {confirmDialog?.id.slice(0, 8)}
+              </DialogTitle>
+            </DialogHeader>
+            {confirmDialog && (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">تأكد من الكميات المستلمة لكل منتج:</p>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>المنتج</TableHead>
+                      <TableHead>المطلوب</TableHead>
+                      <TableHead>المستلم</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {confirmDialog.items.map(item => (
+                      <TableRow key={item.productId}>
+                        <TableCell className="font-medium">{item.productName}</TableCell>
+                        <TableCell>{item.requestedQuantity}</TableCell>
+                        <TableCell>
+                          <Input
+                            type="number"
+                            className="w-20 h-8"
+                            value={receivedQuantities[item.productId] || 0}
+                            onChange={e => setReceivedQuantities(prev => ({
+                              ...prev,
+                              [item.productId]: parseInt(e.target.value) || 0
+                            }))}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+            <DialogFooter>
+              <Button className="bg-green-600 hover:bg-green-700" onClick={handleConfirmReceipt}>
+                <CheckCircle className="w-4 h-4 ml-1" />تأكيد الاستلام
+              </Button>
+              <Button variant="outline" onClick={() => setConfirmDialog(null)}>إلغاء</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
   );
