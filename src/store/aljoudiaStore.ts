@@ -1724,25 +1724,50 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           { id: 'cust-3', branchId: 'branch-2', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
         ];
 
-        // Sample orders
+        // Sample orders from real branches
         const sampleOrders: Order[] = [
           {
             id: 'order-1',
-            branchId: 'branch-1',
-            branchName: 'فرع الرياض الرئيسي',
+            branchId: 'branch-alassiyah',
+            branchName: 'الاسياح',
             products: [
-              {
-                productId: 'product-1',
-                productName: 'كيك الشوكولاتة الفاخر',
-                quantity: 2,
-                price: 150,
-              },
+              { productId: 'product-1', productName: 'شابورة حلوه', quantity: 50, price: 8 },
+              { productId: 'product-3', productName: 'بسبوسة', quantity: 10, price: 20 },
             ],
-            totalAmount: 300,
+            totalAmount: 600,
             status: 'pending',
             priority: 'high',
             requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
             createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'order-2',
+            branchId: 'branch-alkabra',
+            branchName: 'رياض الخبراء',
+            products: [
+              { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 5, price: 45 },
+              { productId: 'product-6', productName: 'فطيرة جبن', quantity: 30, price: 5 },
+            ],
+            totalAmount: 375,
+            status: 'approved',
+            priority: 'medium',
+            requestedDeliveryDate: new Date(Date.now() + 2 * 86400000).toISOString(),
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            updatedAt: now,
+          },
+          {
+            id: 'order-3',
+            branchId: 'branch-alqawara',
+            branchName: 'القوارة',
+            products: [
+              { productId: 'product-4', productName: 'كنافة نابلسية', quantity: 8, price: 30 },
+            ],
+            totalAmount: 240,
+            status: 'in_progress',
+            priority: 'medium',
+            requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
+            createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
             updatedAt: now,
           },
         ];
