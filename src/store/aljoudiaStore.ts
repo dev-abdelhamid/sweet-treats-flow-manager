@@ -1295,6 +1295,17 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         // Real branch accounts from MongoDB
         const realBranchUsers: User[] = [
           {
+            id: 'user-alassiyah',
+            name: 'الاسياح',
+            email: 'alassiyah',
+            password: '123456',
+            role: 'branch_manager',
+            branchId: 'branch-alassiyah',
+            isActive: true,
+            createdAt: '2025-11-11T13:24:21.473Z',
+            updatedAt: '2025-11-11T13:24:22.032Z',
+          },
+          {
             id: 'user-alkabra',
             name: 'Alkabra',
             email: 'alkabra',
@@ -1321,7 +1332,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'Sales',
             email: 'sales2',
             password: '123456',
-            role: 'branch_manager',
+            role: 'sales',
             branchId: 'branch-sales',
             isActive: true,
             createdAt: '2025-12-04T15:29:49.413Z',
@@ -1339,71 +1350,58 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample branches
+        // Sample branches - الفروع الحقيقية فقط
         const sampleBranches: Branch[] = [
           {
-            id: 'branch-1',
-            name: 'فرع الرياض الرئيسي',
-            location: 'الرياض - حي النخيل',
-            manager: 'خالد السعد',
-            phone: '0501234567',
-            email: 'riyadh@aljoudia.com',
+            id: 'branch-alassiyah',
+            name: 'الاسياح',
+            location: 'خصيبة - الاسياح',
+            manager: 'Alassiyah',
+            phone: '0551173350',
+            email: 'alassiyah@aljoudia.com',
             isActive: true,
-            totalOrders: 150,
-            totalReturns: 5,
-            createdAt: now,
-            updatedAt: now,
-          },
-          {
-            id: 'branch-2',
-            name: 'فرع جدة',
-            location: 'جدة - حي الحمراء',
-            manager: 'فاطمة الحربي',
-            phone: '0507654321',
-            email: 'jeddah@aljoudia.com',
-            isActive: true,
-            totalOrders: 120,
-            totalReturns: 3,
-            createdAt: now,
+            totalOrders: 45,
+            totalReturns: 2,
+            createdAt: '2025-11-11T13:24:21.473Z',
             updatedAt: now,
           },
           {
             id: 'branch-alkabra',
-            name: 'فرع الاسياح (الكبرى)',
-            location: 'الاسياح',
+            name: 'رياض الخبراء',
+            location: 'النهضة - الخبراء',
             manager: 'Alkabra',
-            phone: '',
+            phone: '0559798101',
             email: 'alkabra@aljoudia.com',
             isActive: true,
-            totalOrders: 0,
-            totalReturns: 0,
-            createdAt: '2025-11-11T13:26:37.106Z',
+            totalOrders: 60,
+            totalReturns: 3,
+            createdAt: '2025-11-11T13:26:36.867Z',
             updatedAt: now,
           },
           {
             id: 'branch-alqawara',
-            name: 'فرع القوارة',
-            location: 'القوارة',
+            name: 'القوارة',
+            location: 'القوارة مول - القوارة',
             manager: 'AlQawara',
-            phone: '',
+            phone: '0550495255',
             email: 'alqawara@aljoudia.com',
             isActive: true,
-            totalOrders: 0,
-            totalReturns: 0,
-            createdAt: '2025-11-11T13:28:24.163Z',
+            totalOrders: 35,
+            totalReturns: 1,
+            createdAt: '2025-11-11T13:28:23.987Z',
             updatedAt: now,
           },
           {
             id: 'branch-sales',
-            name: 'فرع المبيعات',
-            location: '',
+            name: 'المبيعات',
+            location: 'بريدة',
             manager: 'Sales',
-            phone: '',
-            email: 'sales2@aljoudia.com',
+            phone: '0553810099',
+            email: 'sales@aljoudia.com',
             isActive: true,
-            totalOrders: 0,
-            totalReturns: 0,
-            createdAt: '2025-12-04T15:29:49.413Z',
+            totalOrders: 120,
+            totalReturns: 5,
+            createdAt: '2025-12-04T15:29:49.313Z',
             updatedAt: now,
           },
         ];
@@ -1690,49 +1688,86 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample factory inventory
-        const sampleFactoryInventory: FactoryInventory[] = [
-          { id: 'fi-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 25, minQuantity: 10, lastUpdated: now },
-          { id: 'fi-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 50, minQuantity: 20, lastUpdated: now },
-          { id: 'fi-3', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 15, minQuantity: 10, lastUpdated: now },
-          { id: 'fi-4', productId: 'product-4', productName: 'تارت الفواكه', quantity: 30, minQuantity: 15, lastUpdated: now },
-        ];
+        // Sample factory inventory for all products
+        const sampleFactoryInventory: FactoryInventory[] = sampleProducts.map((p, i) => ({
+          id: `fi-${i + 1}`,
+          productId: p.id,
+          productName: p.name,
+          quantity: Math.floor(Math.random() * 80) + 20,
+          minQuantity: 10,
+          lastUpdated: now,
+        }));
 
-        // Sample branch inventory
-        const sampleBranchInventory: InventoryItem[] = [
-          { id: 'bi-1', branchId: 'branch-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 10, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
-          { id: 'bi-2', branchId: 'branch-1', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 20, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
-          { id: 'bi-3', branchId: 'branch-1', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 8, minQuantity: 5, maxQuantity: 40, lastUpdated: now },
-          { id: 'bi-4', branchId: 'branch-2', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 5, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
-          { id: 'bi-5', branchId: 'branch-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 15, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
-        ];
+        // Sample branch inventory - distribute to real branches
+        const branchIds = ['branch-alassiyah', 'branch-alkabra', 'branch-alqawara', 'branch-sales'];
+        const sampleBranchInventory: InventoryItem[] = [];
+        let biCounter = 1;
+        branchIds.forEach(branchId => {
+          sampleProducts.filter(p => p.isActive && p.availableForBranches).forEach(p => {
+            sampleBranchInventory.push({
+              id: `bi-${biCounter++}`,
+              branchId,
+              productId: p.id,
+              productName: p.name,
+              quantity: Math.floor(Math.random() * 30) + 5,
+              minQuantity: 5,
+              maxQuantity: 100,
+              lastUpdated: now,
+            });
+          });
+        });
 
         // Sample customers
         const sampleCustomers: Customer[] = [
-          { id: 'cust-1', branchId: 'branch-1', name: 'عبدالله الراشد', phone: '0551234567', email: 'abdullah@email.com', totalOrders: 15, totalSpent: 2500, createdAt: now, updatedAt: now },
-          { id: 'cust-2', branchId: 'branch-1', name: 'نورة السالم', phone: '0559876543', email: 'noura@email.com', totalOrders: 8, totalSpent: 1200, createdAt: now, updatedAt: now },
-          { id: 'cust-3', branchId: 'branch-2', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
+          { id: 'cust-1', branchId: 'branch-alassiyah', name: 'عبدالله الراشد', phone: '0551234567', email: 'abdullah@email.com', totalOrders: 15, totalSpent: 2500, createdAt: now, updatedAt: now },
+          { id: 'cust-2', branchId: 'branch-alkabra', name: 'نورة السالم', phone: '0559876543', email: 'noura@email.com', totalOrders: 8, totalSpent: 1200, createdAt: now, updatedAt: now },
+          { id: 'cust-3', branchId: 'branch-alqawara', name: 'محمد العتيبي', phone: '0551112233', totalOrders: 5, totalSpent: 800, createdAt: now, updatedAt: now },
         ];
 
-        // Sample orders
+        // Sample orders from real branches
         const sampleOrders: Order[] = [
           {
             id: 'order-1',
-            branchId: 'branch-1',
-            branchName: 'فرع الرياض الرئيسي',
+            branchId: 'branch-alassiyah',
+            branchName: 'الاسياح',
             products: [
-              {
-                productId: 'product-1',
-                productName: 'كيك الشوكولاتة الفاخر',
-                quantity: 2,
-                price: 150,
-              },
+              { productId: 'product-1', productName: 'شابورة حلوه', quantity: 50, price: 8 },
+              { productId: 'product-3', productName: 'بسبوسة', quantity: 10, price: 20 },
             ],
-            totalAmount: 300,
+            totalAmount: 600,
             status: 'pending',
             priority: 'high',
             requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
             createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'order-2',
+            branchId: 'branch-alkabra',
+            branchName: 'رياض الخبراء',
+            products: [
+              { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 5, price: 45 },
+              { productId: 'product-6', productName: 'فطيرة جبن', quantity: 30, price: 5 },
+            ],
+            totalAmount: 375,
+            status: 'approved',
+            priority: 'medium',
+            requestedDeliveryDate: new Date(Date.now() + 2 * 86400000).toISOString(),
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            updatedAt: now,
+          },
+          {
+            id: 'order-3',
+            branchId: 'branch-alqawara',
+            branchName: 'القوارة',
+            products: [
+              { productId: 'product-4', productName: 'كنافة نابلسية', quantity: 8, price: 30 },
+            ],
+            totalAmount: 240,
+            status: 'in_progress',
+            priority: 'medium',
+            requestedDeliveryDate: new Date(Date.now() + 86400000).toISOString(),
+            createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
             updatedAt: now,
           },
         ];
@@ -1768,15 +1803,10 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         const sampleReturns: Return[] = [
           {
             id: 'return-1',
-            branchId: 'branch-2',
-            branchName: 'فرع جدة',
+            branchId: 'branch-alkabra',
+            branchName: 'رياض الخبراء',
             products: [
-              {
-                productId: 'product-2',
-                productName: 'بقلاوة مشكلة',
-                quantity: 1,
-                reason: 'منتج تالف',
-              },
+              { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 2, reason: 'منتج تالف' },
             ],
             reason: 'وصول المنتج في حالة تالفة',
             status: 'pending',
@@ -1811,30 +1841,25 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Check for required users including real branch accounts
-          const requiredEmails = [
-            'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
-            'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
-            'inventory@aljoudia.com', 'alkabra', 'alqawara', 'accountant@aljodia.com'
-          ];
-          const existingEmails = state.users.map(u => u.email);
-          const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
-          
-          // Check for real branches
-          const requiredBranches = ['branch-alkabra', 'branch-alqawara'];
+          // Check for all 4 real branches
+          const requiredBranches = ['branch-alassiyah', 'branch-alkabra', 'branch-alqawara', 'branch-sales'];
           const existingBranches = state.branches.map(b => b.id);
           const missingBranches = requiredBranches.some(id => !existingBranches.includes(id));
 
+          // Check for real users including alassiyah
+          const requiredEmails = ['admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com', 'alassiyah', 'alkabra', 'alqawara', 'sales2', 'accountant@aljodia.com'];
+          const existingEmails = state.users.map(u => u.email);
+          const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
+          
           // Check for 9 departments
           const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery', 'dept_chocolate', 'dept_boxes', 'dept_basbousa', 'dept_baklava', 'dept_shaebiat'];
           const existingDepts = state.departments.map(d => d.id);
           const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
 
-          // Check for new product structure
+          // Check for product structure
           const hasNewProducts = state.products.some(p => p.id === 'product-10');
-          const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           
-          if (state.users.length === 0 || missingUsers || missingDepts || needsProductRefresh || missingBranches) {
+          if (state.users.length === 0 || missingUsers || missingDepts || !hasNewProducts || missingBranches) {
             state.initializeSampleData();
           }
         }

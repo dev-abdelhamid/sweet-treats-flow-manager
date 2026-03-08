@@ -53,8 +53,7 @@ import {
   type WholesaleOrderItem
 } from '@/data/wholesaleCustomers';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
-import { initialProducts } from '@/data/products';
-type ProductData = Product;
+import { initialDepartments } from '@/data/departments';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const WholesalePortal = () => {
@@ -68,12 +67,13 @@ const WholesalePortal = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   
+  const storeProducts = useAljoudiaStore(state => state.products);
+  
   // البيانات
   const [orders, setOrders] = useState<WholesaleOrder[]>([]);
   const [invoices, setInvoices] = useState<WholesaleInvoice[]>([]);
   const [payments, setPayments] = useState<WholesalePayment[]>([]);
   const [returns, setReturns] = useState<WholesaleReturn[]>([]);
-  const [products] = useState<ProductData[]>(initialProducts);
   
   // Dialogs
   const [showOrderDialog, setShowOrderDialog] = useState(false);
@@ -152,17 +152,15 @@ const WholesalePortal = () => {
   const getAvailableProducts = () => {
     if (!currentCustomer) return [];
     
-    const availableProducts = products.filter(p => 
-      p.availableForWholesale && 
-      p.status === 'active' &&
+    return storeProducts.filter(p => 
+      p.isActive &&
+      (p.availableForWholesale) &&
       (currentCustomer.allowedProducts.length === 0 || currentCustomer.allowedProducts.includes(p.id))
     );
-    
-    return availableProducts;
   };
 
   // إضافة منتج للطلب
-  const addProductToOrder = (product: ProductData) => {
+  const addProductToOrder = (product: Product) => {
     if (!currentCustomer) return;
     
     setOrderForm(prev => {
@@ -173,15 +171,15 @@ const WholesalePortal = () => {
         items[existingIndex].total = items[existingIndex].quantity * items[existingIndex].unitPrice * (1 - currentCustomer.discount / 100);
         return { ...prev, items };
       } else {
-        const unitPrice = product.pricing.wholesale;
+        const unitPrice = product.priceWholesale || product.price;
         return {
           ...prev,
           items: [...prev.items, {
             productId: product.id,
-            productCode: product.code,
+            productCode: product.code || '',
             productName: product.name,
             quantity: 1,
-            unit: product.defaultUnit === 'piece' ? 'قطعة' : product.defaultUnit === 'kg' ? 'كيلو' : product.defaultUnit,
+            unit: product.unit || 'قطعة',
             unitPrice,
             discount: currentCustomer.discount,
             total: unitPrice * (1 - currentCustomer.discount / 100)
@@ -699,7 +697,7 @@ const WholesalePortal = () => {
                     >
                       <div className="text-right">
                         <p className="font-medium">{product.name}</p>
-                        <p className="text-xs text-muted-foreground">{product.pricing.wholesale} ر.س</p>
+                        <p className="text-xs text-muted-foreground">{product.priceWholesale || product.price} ر.س</p>
                       </div>
                     </Button>
                   ))}

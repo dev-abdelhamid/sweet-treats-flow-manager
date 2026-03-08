@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,8 +18,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
-import { initialProducts } from '@/data/products';
-type ProductData = Product;
+import { initialDepartments } from '@/data/departments';
 import { 
   initialWholesaleCustomers, initialWholesaleOrders, 
   generateOrderNumber, generateReturnNumber,
@@ -40,6 +39,7 @@ interface CartItem {
 const SalesPortal = () => {
   const { toast } = useToast();
   const currentUser = useAljoudiaStore(state => state.currentUser);
+  const storeProducts = useAljoudiaStore(state => state.products);
 
   // State
   const [selectedCustomer, setSelectedCustomer] = useState<WholesaleCustomer | null>(null);
@@ -55,19 +55,26 @@ const SalesPortal = () => {
   const [returnItems, setReturnItems] = useState<{ productId: string; productName: string; quantity: number; reason: string }[]>([]);
   const [returnReason, setReturnReason] = useState('');
 
-  // المنتجات المتاحة للمبيعات
-  const availableProducts = initialProducts.filter(p => 
-    p.status === 'active' && 
-    (p.name.includes(searchTerm) || p.code.includes(searchTerm))
+  // المنتجات المتاحة للمبيعات (من الـ store مباشرة)
+  const availableProducts = storeProducts.filter(p => 
+    p.isActive && 
+    (p.availableForWholesale || p.availableForBranches) &&
+    (p.name.includes(searchTerm) || (p.code || '').includes(searchTerm) || (p.nameEn || '').toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const getCustomerPrice = (product: ProductData) => {
-    if (!selectedCustomer) return product.pricing.wholesale;
-    const discountedPrice = product.pricing.wholesale * (1 - selectedCustomer.discount / 100);
+  const getDeptName = (product: Product) => {
+    const dept = initialDepartments.find(d => d.id === product.departmentId);
+    return dept?.name || product.category || '-';
+  };
+
+  const getCustomerPrice = (product: Product) => {
+    const basePrice = product.priceWholesale || product.price;
+    if (!selectedCustomer) return basePrice;
+    const discountedPrice = basePrice * (1 - selectedCustomer.discount / 100);
     return Math.round(discountedPrice * 100) / 100;
   };
 
-  const addToCart = (product: ProductData) => {
+  const addToCart = (product: Product) => {
     if (!selectedCustomer) {
       toast({ title: 'خطأ', description: 'اختر العميل أولاً', variant: 'destructive' });
       return;
@@ -85,10 +92,10 @@ const SalesPortal = () => {
       }
       return [...prev, {
         productId: product.id,
-        productCode: product.code,
+        productCode: product.code || '',
         productName: product.name,
         quantity: 1,
-        unit: product.defaultUnit === 'piece' ? 'قطعة' : product.defaultUnit === 'kg' ? 'كيلو' : product.defaultUnit,
+        unit: product.unit || 'قطعة',
         unitPrice: price,
         discount: selectedCustomer.discount,
         total: price,
@@ -139,6 +146,23 @@ const SalesPortal = () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+
+    // Also add to main store as order
+    useAljoudiaStore.getState().addOrder({
+      branchId: 'branch-sales',
+      branchName: `جملة: ${selectedCustomer.companyName || selectedCustomer.name}`,
+      products: cart.map(item => ({
+        productId: item.productId,
+        productName: item.productName,
+        quantity: item.quantity,
+        price: item.unitPrice,
+      })),
+      totalAmount: total,
+      status: 'pending',
+      priority: 'medium',
+      requestedDeliveryDate: new Date(Date.now() + 2 * 86400000).toISOString(),
+      notes: `طلب جملة - ${selectedCustomer.companyName} - ${newOrder.orderNumber}`,
+    });
 
     setOrders(prev => [newOrder, ...prev]);
     setLastOrder(newOrder);
@@ -205,10 +229,7 @@ const SalesPortal = () => {
                 <Card 
                   key={customer.id}
                   className={`cursor-pointer transition-all hover:shadow-md ${selectedCustomer?.id === customer.id ? 'ring-2 ring-primary bg-primary/5' : ''}`}
-                  onClick={() => {
-                    setSelectedCustomer(customer);
-                    setCart([]);
-                  }}
+                  onClick={() => { setSelectedCustomer(customer); setCart([]); }}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
@@ -265,7 +286,7 @@ const SalesPortal = () => {
               <div className="lg:col-span-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">المنتجات المتاحة</CardTitle>
+                    <CardTitle className="text-base">المنتجات المتاحة ({availableProducts.length})</CardTitle>
                     <div className="relative mt-2">
                       <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -286,14 +307,18 @@ const SalesPortal = () => {
                             onClick={() => addToCart(product)}
                           >
                             <CardContent className="p-3 text-center">
-                              <p className="text-xs text-muted-foreground">{product.code}</p>
+                              <p className="text-xs text-muted-foreground">{product.code || '-'}</p>
                               <h4 className="font-semibold text-sm mt-1">{product.name}</h4>
-                              {selectedCustomer && (
+                              <Badge variant="outline" className="text-xs mt-1">{getDeptName(product)}</Badge>
+                              {selectedCustomer ? (
                                 <>
-                                  <p className="text-xs text-muted-foreground line-through mt-1">{product.pricing.wholesale} ر.س</p>
+                                  <p className="text-xs text-muted-foreground line-through mt-1">{product.priceWholesale || product.price} ر.س</p>
                                   <p className="text-primary font-bold text-sm">{getCustomerPrice(product)} ر.س</p>
                                 </>
+                              ) : (
+                                <p className="text-primary font-bold text-sm mt-1">{product.priceWholesale || product.price} ر.س</p>
                               )}
+                              <p className="text-xs text-muted-foreground">{product.unit || 'قطعة'}</p>
                               <Button size="sm" className="mt-2 w-full text-xs" disabled={!selectedCustomer}>
                                 <Plus className="w-3 h-3 ml-1" />
                                 إضافة
@@ -301,6 +326,11 @@ const SalesPortal = () => {
                             </CardContent>
                           </Card>
                         ))}
+                        {availableProducts.length === 0 && (
+                          <div className="col-span-3 text-center py-8 text-muted-foreground">
+                            لا توجد منتجات متاحة
+                          </div>
+                        )}
                       </div>
                     </ScrollArea>
                   </CardContent>
@@ -329,13 +359,20 @@ const SalesPortal = () => {
                             <div key={index} className="flex items-center justify-between py-2 border-b">
                               <div className="flex-1 min-w-0">
                                 <p className="font-medium text-sm truncate">{item.productName}</p>
-                                <p className="text-xs text-muted-foreground">{item.unitPrice} ر.س × {item.quantity}</p>
+                                <p className="text-xs text-muted-foreground">{item.unitPrice} ر.س × {item.quantity} {item.unit}</p>
                               </div>
                               <div className="flex items-center gap-1">
                                 <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => updateQuantity(index, item.quantity - 1)}>
                                   <Minus className="w-3 h-3" />
                                 </Button>
-                                <span className="w-8 text-center text-sm">{item.quantity}</span>
+                                <Input
+                                  type="number"
+                                  className="w-14 h-6 text-center text-sm p-0"
+                                  value={item.quantity}
+                                  step={item.unit === 'كيلو' ? 0.25 : 1}
+                                  min={item.unit === 'كيلو' ? 0.25 : 1}
+                                  onChange={(e) => updateQuantity(index, Number(e.target.value))}
+                                />
                                 <Button size="icon" variant="outline" className="h-6 w-6" onClick={() => updateQuantity(index, item.quantity + 1)}>
                                   <Plus className="w-3 h-3" />
                                 </Button>
@@ -416,7 +453,7 @@ const SalesPortal = () => {
                       </div>
                     ))}
                     <Select onValueChange={(val) => {
-                      const product = initialProducts.find(p => p.id === val);
+                      const product = storeProducts.find(p => p.id === val);
                       if (product) {
                         setReturnItems(prev => [...prev, { productId: product.id, productName: product.name, quantity: 1, reason: '' }]);
                       }
@@ -425,7 +462,7 @@ const SalesPortal = () => {
                         <SelectValue placeholder="إضافة منتج للمرتجع..." />
                       </SelectTrigger>
                       <SelectContent>
-                        {initialProducts.map(p => (
+                        {storeProducts.filter(p => p.isActive).map(p => (
                           <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                         ))}
                       </SelectContent>
@@ -588,7 +625,7 @@ const SalesPortal = () => {
                     {lastOrder.items.map((item, i) => (
                       <TableRow key={i}>
                         <TableCell>{item.productName}</TableCell>
-                        <TableCell className="text-center">{item.quantity}</TableCell>
+                        <TableCell className="text-center">{item.quantity} {item.unit}</TableCell>
                         <TableCell className="text-center font-mono">{item.unitPrice}</TableCell>
                         <TableCell className="text-center font-mono">{item.total.toFixed(2)}</TableCell>
                       </TableRow>
