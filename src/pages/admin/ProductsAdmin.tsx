@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { initialDepartments } from '@/data/departments';
 import { useToast } from '@/hooks/use-toast';
+import { getProductImage } from '@/utils/productImages';
 
 const ProductsAdmin = () => {
   const [searchTerm, setSearchTerm] = useState('');
