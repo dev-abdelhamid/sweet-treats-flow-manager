@@ -333,7 +333,7 @@ const TechnicalDashboard = () => {
                           <div className="flex justify-between text-xs text-muted-foreground">
                             <span>{deptChefs.length} شيف</span>
                             <span>{deptPending.length} طلب معلق</span>
-                            <span>{dept.workingHours.start} - {dept.workingHours.end}</span>
+                            <span>{dept.description}</span>
                           </div>
                           <Progress value={efficiency} className="h-1.5 mt-2" />
                         </div>

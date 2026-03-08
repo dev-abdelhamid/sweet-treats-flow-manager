@@ -381,7 +381,7 @@ export const ProductionDashboard = () => {
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mb-2">
-                          {language === 'ar' ? chef.departmentName : chef.departmentName}
+                          {initialDepartments.find(d => chef.departmentIds?.includes(d.id))?.name || '-'}
                         </p>
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div className="bg-muted/50 rounded p-2 text-center">

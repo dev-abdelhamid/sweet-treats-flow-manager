@@ -27,7 +27,7 @@ import {
 import { useAljoudiaStore, type Product, type Order } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { initialProducts } from '@/data/products';
+// Products come from the Zustand store
 
 interface CartItem {
   productId: string;

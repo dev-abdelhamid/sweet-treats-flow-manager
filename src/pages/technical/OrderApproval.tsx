@@ -398,8 +398,8 @@ const OrderApproval = () => {
                       <SelectValue placeholder="اختر الشيف..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {initialChefs.filter(c => c.status === 'active').map(chef => (
-                        <SelectItem key={chef.id} value={chef.id}>{chef.name} - {chef.departmentName}</SelectItem>
+{initialChefs.filter(c => c.status === 'active').map(chef => (
+                        <SelectItem key={chef.id} value={chef.id}>{chef.name} - {initialDepartments.find(d => chef.departmentIds.includes(d.id))?.name || ''}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

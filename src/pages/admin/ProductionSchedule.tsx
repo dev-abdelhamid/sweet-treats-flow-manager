@@ -698,7 +698,7 @@ const dept = initialDepartments.find(d => chef.departmentIds?.includes(d.id));
                 <SelectContent>
                   {initialChefs.filter(c => c.status === 'active').map(chef => {
                     const cap = chefCapacity.find(c => c.id === chef.id);
-                    const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds.includes(d.id));
                     return (
                       <SelectItem key={chef.id} value={chef.id}>
                         {chef.name} ({dept?.name}) - متاح: {cap?.availableMinutes || 0} دقيقة

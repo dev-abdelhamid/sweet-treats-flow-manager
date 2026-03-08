@@ -52,7 +52,8 @@ import {
   type WholesaleReturn,
   type WholesaleOrderItem
 } from '@/data/wholesaleCustomers';
-import { initialProducts, type ProductData } from '@/data/products';
+import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+type ProductData = Product;
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const WholesalePortal = () => {

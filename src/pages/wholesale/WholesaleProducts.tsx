@@ -16,7 +16,9 @@
  } from 'lucide-react';
  import { useToast } from '@/hooks/use-toast';
  import { useNavigate } from 'react-router-dom';
- import { initialProducts, productCategories, type ProductData } from '@/data/products';
+import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+ import { initialDepartments } from '@/data/departments';
+ type ProductData = Product;
  import { 
    initialWholesaleCustomers,
    type WholesaleCustomer
