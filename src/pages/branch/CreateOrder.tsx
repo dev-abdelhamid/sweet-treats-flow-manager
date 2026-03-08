@@ -410,7 +410,7 @@ const CreateOrder = () => {
                               className="text-xs"
                             >
                               <Plus className="w-3 h-3 ml-1" />
-                              صندوق
+                              صينية
                             </Button>
                           </div>
                         </div>
