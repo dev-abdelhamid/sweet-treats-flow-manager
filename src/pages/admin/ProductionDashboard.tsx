@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import { initialDepartments } from '@/data/departments';
 import { initialChefs } from '@/data/chefs';
 import { initialFactoryInventory, initialProductionRequests } from '@/data/inventory';
-import { initialProducts } from '@/data/products';
+// Products now come from Zustand store
 
 export const ProductionDashboard = () => {
   const { canAccess } = usePermissions();
