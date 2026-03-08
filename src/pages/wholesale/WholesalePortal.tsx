@@ -160,7 +160,7 @@ const WholesalePortal = () => {
   };
 
   // إضافة منتج للطلب
-  const addProductToOrder = (product: ProductData) => {
+  const addProductToOrder = (product: Product) => {
     if (!currentCustomer) return;
     
     setOrderForm(prev => {
@@ -171,15 +171,15 @@ const WholesalePortal = () => {
         items[existingIndex].total = items[existingIndex].quantity * items[existingIndex].unitPrice * (1 - currentCustomer.discount / 100);
         return { ...prev, items };
       } else {
-        const unitPrice = product.pricing.wholesale;
+        const unitPrice = product.priceWholesale || product.price;
         return {
           ...prev,
           items: [...prev.items, {
             productId: product.id,
-            productCode: product.code,
+            productCode: product.code || '',
             productName: product.name,
             quantity: 1,
-            unit: product.defaultUnit === 'piece' ? 'قطعة' : product.defaultUnit === 'kg' ? 'كيلو' : product.defaultUnit,
+            unit: product.unit || 'قطعة',
             unitPrice,
             discount: currentCustomer.discount,
             total: unitPrice * (1 - currentCustomer.discount / 100)
