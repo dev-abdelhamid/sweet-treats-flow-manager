@@ -1846,30 +1846,25 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Check for required users including real branch accounts
-          const requiredEmails = [
-            'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
-            'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
-            'inventory@aljoudia.com', 'alkabra', 'alqawara', 'accountant@aljodia.com'
-          ];
-          const existingEmails = state.users.map(u => u.email);
-          const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
-          
-          // Check for real branches
-          const requiredBranches = ['branch-alkabra', 'branch-alqawara'];
+          // Check for all 4 real branches
+          const requiredBranches = ['branch-alassiyah', 'branch-alkabra', 'branch-alqawara', 'branch-sales'];
           const existingBranches = state.branches.map(b => b.id);
           const missingBranches = requiredBranches.some(id => !existingBranches.includes(id));
 
+          // Check for real users including alassiyah
+          const requiredEmails = ['admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com', 'alassiyah', 'alkabra', 'alqawara', 'sales2', 'accountant@aljodia.com'];
+          const existingEmails = state.users.map(u => u.email);
+          const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
+          
           // Check for 9 departments
           const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery', 'dept_chocolate', 'dept_boxes', 'dept_basbousa', 'dept_baklava', 'dept_shaebiat'];
           const existingDepts = state.departments.map(d => d.id);
           const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
 
-          // Check for new product structure
+          // Check for product structure
           const hasNewProducts = state.products.some(p => p.id === 'product-10');
-          const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           
-          if (state.users.length === 0 || missingUsers || missingDepts || needsProductRefresh || missingBranches) {
+          if (state.users.length === 0 || missingUsers || missingDepts || !hasNewProducts || missingBranches) {
             state.initializeSampleData();
           }
         }
