@@ -1,38 +1,23 @@
-import React, { useState } from 'react';
+
+import React, { useState, useMemo } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Package, Search, Edit, Store, Globe, ShoppingCart, Building2, 
-  DollarSign, Save, Filter, Tag, Users, Check
+  Users, Save
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
-import { initialProducts } from '@/data/products';
-type ProductData = Product;
-import { initialWholesaleCustomers, type WholesaleCustomer } from '@/data/wholesaleCustomers';
-
-interface ProductChannelConfig {
-  productId: string;
-  // 4 قنوات سعر
-  priceBranch: number;      // سعر الفرع
-  priceWholesale: number;   // سعر الجملة
-  priceOccasion: number;    // سعر المناسبات
-  priceProduction: number;  // سعر الإنتاج/التكلفة
-  // قنوات العرض
-  showInBranch: boolean;
-  showInWholesale: boolean;
-  showOnWebsite: boolean;
-  showInSales: boolean;
-}
+import { getProductImage } from '@/utils/productImages';
+import { initialWholesaleCustomers } from '@/data/wholesaleCustomers';
 
 interface CustomerSpecialPrice {
   customerId: string;
@@ -40,130 +25,102 @@ interface CustomerSpecialPrice {
   productId: string;
   productName: string;
   specialPrice: number;
-  isExcluded: boolean; // استثناء العميل من هذا المنتج
+  isExcluded: boolean;
 }
 
 const ProductChannelManagement = () => {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedProduct, setSelectedProduct] = useState<ProductData | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showPricingDialog, setShowPricingDialog] = useState(false);
-  const [showCustomerPricingDialog, setShowCustomerPricingDialog] = useState(false);
-
-  // Initialize channel configs from products
-  const [channelConfigs, setChannelConfigs] = useState<ProductChannelConfig[]>(
-    initialProducts.map(p => ({
-      productId: p.id,
-      priceBranch: p.pricing.retail,
-      priceWholesale: p.pricing.wholesale,
-      priceOccasion: Math.round(p.pricing.retail * 1.2),
-      priceProduction: p.pricing.internal,
-      showInBranch: p.availableForBranches,
-      showInWholesale: p.availableForWholesale,
-      showOnWebsite: p.availableForWebsite,
-      showInSales: true,
-    }))
-  );
-
-  // أسعار خاصة لكل عميل
+  const [pricingForm, setPricingForm] = useState({ price: 0, priceInternal: 0, priceWholesale: 0 });
   const [customerPrices, setCustomerPrices] = useState<CustomerSpecialPrice[]>([]);
-  const [selectedCustomer, setSelectedCustomer] = useState<string>('');
-  const [editingPrice, setEditingPrice] = useState<{ productId: string; price: number } | null>(null);
 
-  const filteredProducts = initialProducts.filter(p => 
-    p.name.includes(searchTerm) || p.code.includes(searchTerm)
+  const products = useAljoudiaStore(s => s.products);
+  const updateProduct = useAljoudiaStore(s => s.updateProduct);
+
+  const filteredProducts = useMemo(() => 
+    products.filter(p => p.name.includes(searchTerm) || (p.code || '').includes(searchTerm)),
+    [products, searchTerm]
   );
 
-  const getConfig = (productId: string) => {
-    return channelConfigs.find(c => c.productId === productId);
-  };
+  const channelStats = useMemo(() => ({
+    branch: products.filter(p => p.availableForBranches).length,
+    wholesale: products.filter(p => p.availableForWholesale).length,
+    website: products.filter(p => p.availableForWebsite).length,
+    total: products.length,
+  }), [products]);
 
-  const updateConfig = (productId: string, updates: Partial<ProductChannelConfig>) => {
-    setChannelConfigs(prev => prev.map(c => 
-      c.productId === productId ? { ...c, ...updates } : c
-    ));
-  };
-
-  const toggleChannel = (productId: string, channel: keyof ProductChannelConfig) => {
-    const config = getConfig(productId);
-    if (config) {
-      updateConfig(productId, { [channel]: !config[channel] });
-      toast({ title: 'تم التحديث', description: 'تم تحديث قنوات العرض' });
+  const toggleChannel = (productId: string, field: keyof Product) => {
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      updateProduct(productId, { [field]: !product[field] });
+      toast({ title: 'تم التحديث' });
     }
   };
 
-  const openPricingDialog = (product: ProductData) => {
+  const openPricing = (product: Product) => {
     setSelectedProduct(product);
+    setPricingForm({
+      price: product.price,
+      priceInternal: product.priceInternal || 0,
+      priceWholesale: product.priceWholesale || 0,
+    });
     setShowPricingDialog(true);
   };
 
-  const savePricing = (productId: string, prices: { priceBranch: number; priceWholesale: number; priceOccasion: number; priceProduction: number }) => {
-    updateConfig(productId, prices);
+  const savePricing = () => {
+    if (!selectedProduct) return;
+    updateProduct(selectedProduct.id, pricingForm);
     setShowPricingDialog(false);
-    toast({ title: 'تم حفظ الأسعار', description: 'تم تحديث أسعار القنوات بنجاح' });
+    toast({ title: 'تم حفظ الأسعار' });
   };
 
   const addCustomerPrice = (customerId: string, productId: string, price: number) => {
     const customer = initialWholesaleCustomers.find(c => c.id === customerId);
-    const product = initialProducts.find(p => p.id === productId);
+    const product = products.find(p => p.id === productId);
     if (!customer || !product) return;
-
     setCustomerPrices(prev => {
-      const existing = prev.findIndex(cp => cp.customerId === customerId && cp.productId === productId);
-      if (existing >= 0) {
+      const idx = prev.findIndex(cp => cp.customerId === customerId && cp.productId === productId);
+      if (idx >= 0) {
         const updated = [...prev];
-        updated[existing] = { ...updated[existing], specialPrice: price };
+        updated[idx] = { ...updated[idx], specialPrice: price };
         return updated;
       }
-      return [...prev, {
-        customerId,
-        customerName: customer.companyName || customer.name,
-        productId,
-        productName: product.name,
-        specialPrice: price,
-        isExcluded: false,
-      }];
+      return [...prev, { customerId, customerName: customer.companyName || customer.name, productId, productName: product.name, specialPrice: price, isExcluded: false }];
     });
-    toast({ title: 'تم الحفظ', description: `سعر خاص لـ ${customer.name}` });
+    toast({ title: 'تم الحفظ' });
   };
 
-  const toggleCustomerExclusion = (customerId: string, productId: string) => {
+  const toggleExclusion = (customerId: string, productId: string) => {
     setCustomerPrices(prev => {
-      const existing = prev.findIndex(cp => cp.customerId === customerId && cp.productId === productId);
-      if (existing >= 0) {
+      const idx = prev.findIndex(cp => cp.customerId === customerId && cp.productId === productId);
+      if (idx >= 0) {
         const updated = [...prev];
-        updated[existing] = { ...updated[existing], isExcluded: !updated[existing].isExcluded };
+        updated[idx] = { ...updated[idx], isExcluded: !updated[idx].isExcluded };
         return updated;
       }
       const customer = initialWholesaleCustomers.find(c => c.id === customerId);
-      const product = initialProducts.find(p => p.id === productId);
-      return [...prev, {
-        customerId,
-        customerName: customer?.companyName || customer?.name || '',
-        productId,
-        productName: product?.name || '',
-        specialPrice: 0,
-        isExcluded: true,
-      }];
+      const product = products.find(p => p.id === productId);
+      return [...prev, { customerId, customerName: customer?.companyName || '', productId, productName: product?.name || '', specialPrice: 0, isExcluded: true }];
     });
   };
 
-  const getCustomerPrice = (customerId: string, productId: string) => {
-    return customerPrices.find(cp => cp.customerId === customerId && cp.productId === productId);
-  };
-
-  const channelStats = {
-    branch: channelConfigs.filter(c => c.showInBranch).length,
-    wholesale: channelConfigs.filter(c => c.showInWholesale).length,
-    website: channelConfigs.filter(c => c.showOnWebsite).length,
-    sales: channelConfigs.filter(c => c.showInSales).length,
-  };
+  const getCustomerPrice = (customerId: string, productId: string) =>
+    customerPrices.find(cp => cp.customerId === customerId && cp.productId === productId);
 
   return (
-    <DashboardLayout title="إدارة قنوات البيع والأسعار" subtitle="تحكم في المنتجات المتاحة لكل قناة بيع مع أسعار مخصصة">
+    <DashboardLayout title="إدارة قنوات البيع والأسعار" subtitle="تحكم في قنوات العرض والأسعار لكل منتج">
       <div className="space-y-6">
-        {/* إحصائيات القنوات */}
+        {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="p-4 text-center">
+              <Package className="w-8 h-8 mx-auto mb-2 text-primary" />
+              <p className="text-2xl font-bold">{channelStats.total}</p>
+              <p className="text-sm text-muted-foreground">إجمالي المنتجات</p>
+            </CardContent>
+          </Card>
           <Card>
             <CardContent className="p-4 text-center">
               <Building2 className="w-8 h-8 mx-auto mb-2 text-purple-500" />
@@ -185,13 +142,6 @@ const ProductChannelManagement = () => {
               <p className="text-sm text-muted-foreground">منتجات الموقع</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <ShoppingCart className="w-8 h-8 mx-auto mb-2 text-orange-500" />
-              <p className="text-2xl font-bold">{channelStats.sales}</p>
-              <p className="text-sm text-muted-foreground">منتجات المبيعات</p>
-            </CardContent>
-          </Card>
         </div>
 
         <Tabs defaultValue="channels" className="space-y-4">
@@ -200,23 +150,14 @@ const ProductChannelManagement = () => {
             <TabsTrigger value="customer-pricing">أسعار العملاء الخاصة</TabsTrigger>
           </TabsList>
 
-          {/* قنوات العرض */}
           <TabsContent value="channels">
             <Card>
               <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between gap-4">
-                  <CardTitle className="flex items-center gap-2">
-                    <Package className="w-5 h-5" />
-                    إعدادات قنوات البيع
-                  </CardTitle>
+                  <CardTitle className="flex items-center gap-2"><Package className="w-5 h-5" />إعدادات القنوات</CardTitle>
                   <div className="relative max-w-sm">
                     <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      placeholder="بحث بالاسم أو الكود..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pr-10"
-                    />
+                    <Input placeholder="بحث..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pr-10" />
                   </div>
                 </div>
               </CardHeader>
@@ -225,88 +166,53 @@ const ProductChannelManagement = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="text-right">المنتج</TableHead>
+                        <TableHead>المنتج</TableHead>
+                        <TableHead className="text-center">سعر البيع</TableHead>
                         <TableHead className="text-center">سعر الفرع</TableHead>
                         <TableHead className="text-center">سعر الجملة</TableHead>
-                        <TableHead className="text-center">سعر المناسبات</TableHead>
-                        <TableHead className="text-center">تكلفة الإنتاج</TableHead>
                         <TableHead className="text-center">الفروع</TableHead>
                         <TableHead className="text-center">الجملة</TableHead>
                         <TableHead className="text-center">الموقع</TableHead>
-                        <TableHead className="text-center">المبيعات</TableHead>
                         <TableHead className="text-center">إجراءات</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredProducts.map((product) => {
-                        const config = getConfig(product.id);
-                        if (!config) return null;
-                        return (
-                          <TableRow key={product.id}>
-                            <TableCell>
-                              <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
-                                  <Package className="w-5 h-5 text-muted-foreground" />
-                                </div>
-                                <div>
-                                  <p className="font-medium text-sm">{product.name}</p>
-                                  <p className="text-xs text-muted-foreground">{product.code}</p>
-                                </div>
+                      {filteredProducts.map(product => (
+                        <TableRow key={product.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <img src={getProductImage(product.id)} alt={product.name} className="w-10 h-10 rounded-lg object-cover" />
+                              <div>
+                                <p className="font-medium text-sm">{product.name}</p>
+                                <p className="text-xs text-muted-foreground">{product.code} | {product.unit}</p>
                               </div>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant="outline" className="font-mono">
-                                {config.priceBranch} ر.س
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant="outline" className="font-mono text-blue-600">
-                                {config.priceWholesale} ر.س
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant="outline" className="font-mono text-orange-600">
-                                {config.priceOccasion} ر.س
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge variant="outline" className="font-mono text-gray-500">
-                                {config.priceProduction} ر.س
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Switch 
-                                checked={config.showInBranch} 
-                                onCheckedChange={() => toggleChannel(product.id, 'showInBranch')}
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Switch 
-                                checked={config.showInWholesale}
-                                onCheckedChange={() => toggleChannel(product.id, 'showInWholesale')}
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Switch 
-                                checked={config.showOnWebsite}
-                                onCheckedChange={() => toggleChannel(product.id, 'showOnWebsite')}
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Switch 
-                                checked={config.showInSales}
-                                onCheckedChange={() => toggleChannel(product.id, 'showInSales')}
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Button variant="outline" size="sm" onClick={() => openPricingDialog(product)}>
-                                <Edit className="w-4 h-4 ml-1" />
-                                تعديل الأسعار
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant="outline" className="font-mono">{product.price} ر.س</Badge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant="outline" className="font-mono text-purple-600">{product.priceInternal || '-'} ر.س</Badge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant="outline" className="font-mono text-blue-600">{product.priceWholesale || '-'} ر.س</Badge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Switch checked={product.availableForBranches !== false} onCheckedChange={() => toggleChannel(product.id, 'availableForBranches')} />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Switch checked={product.availableForWholesale === true} onCheckedChange={() => toggleChannel(product.id, 'availableForWholesale')} />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Switch checked={product.availableForWebsite === true} onCheckedChange={() => toggleChannel(product.id, 'availableForWebsite')} />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Button variant="outline" size="sm" onClick={() => openPricing(product)}>
+                              <Edit className="w-4 h-4 ml-1" />تعديل
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </ScrollArea>
@@ -314,18 +220,15 @@ const ProductChannelManagement = () => {
             </Card>
           </TabsContent>
 
-          {/* أسعار العملاء الخاصة */}
+          {/* Customer pricing */}
           <TabsContent value="customer-pricing">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  أسعار مخصصة لعملاء الجملة
-                </CardTitle>
-                <CardDescription>حدد سعر خاص لكل عميل على حدة أو استثنِ عميلاً من منتج معين</CardDescription>
+                <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" />أسعار مخصصة لعملاء الجملة</CardTitle>
+                <CardDescription>حدد سعر خاص لكل عميل أو استثنِ عميلاً من منتج معين</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {initialWholesaleCustomers.map((customer) => (
+                {initialWholesaleCustomers.map(customer => (
                   <Card key={customer.id} className="border">
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
@@ -335,7 +238,7 @@ const ProductChannelManagement = () => {
                           </div>
                           <div>
                             <h4 className="font-bold">{customer.companyName || customer.name}</h4>
-                            <p className="text-sm text-muted-foreground">كود: {customer.code} | خصم عام: {customer.discount}%</p>
+                            <p className="text-sm text-muted-foreground">كود: {customer.code} | خصم: {customer.discount}%</p>
                           </div>
                         </div>
                         <Badge variant={customer.canReturn ? 'default' : 'secondary'}>
@@ -347,64 +250,38 @@ const ProductChannelManagement = () => {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="text-right">المنتج</TableHead>
-                            <TableHead className="text-center">سعر الجملة العام</TableHead>
-                            <TableHead className="text-center">السعر بعد خصم {customer.discount}%</TableHead>
+                            <TableHead>المنتج</TableHead>
+                            <TableHead className="text-center">سعر الجملة</TableHead>
+                            <TableHead className="text-center">بعد الخصم</TableHead>
                             <TableHead className="text-center">سعر خاص</TableHead>
                             <TableHead className="text-center">استثناء</TableHead>
-                            <TableHead className="text-center">حفظ</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {initialProducts.filter(p => {
-                            const config = getConfig(p.id);
-                            return config?.showInWholesale;
-                          }).map((product) => {
-                            const config = getConfig(product.id);
-                            const customerPrice = getCustomerPrice(customer.id, product.id);
-                            const discountedPrice = config ? Math.round(config.priceWholesale * (1 - customer.discount / 100)) : 0;
-                            
+                          {products.filter(p => p.availableForWholesale).map(product => {
+                            const cp = getCustomerPrice(customer.id, product.id);
+                            const discounted = Math.round((product.priceWholesale || product.price) * (1 - customer.discount / 100));
                             return (
-                              <TableRow key={product.id} className={customerPrice?.isExcluded ? 'opacity-50 bg-muted/30' : ''}>
+                              <TableRow key={product.id} className={cp?.isExcluded ? 'opacity-50' : ''}>
                                 <TableCell>
-                                  <span className="font-medium text-sm">{product.name}</span>
+                                  <div className="flex items-center gap-2">
+                                    <img src={getProductImage(product.id)} alt="" className="w-8 h-8 rounded object-cover" />
+                                    <span className="text-sm font-medium">{product.name}</span>
+                                  </div>
                                 </TableCell>
-                                <TableCell className="text-center">
-                                  <span className="font-mono">{config?.priceWholesale} ر.س</span>
-                                </TableCell>
-                                <TableCell className="text-center">
-                                  <span className="font-mono text-blue-600">{discountedPrice} ر.س</span>
-                                </TableCell>
+                                <TableCell className="text-center text-sm">{product.priceWholesale || product.price} ر.س</TableCell>
+                                <TableCell className="text-center text-sm text-green-600">{discounted} ر.س</TableCell>
                                 <TableCell className="text-center">
                                   <Input
                                     type="number"
-                                    className="w-24 mx-auto text-center"
-                                    placeholder="—"
-                                    defaultValue={customerPrice?.specialPrice || ''}
-                                    disabled={customerPrice?.isExcluded}
-                                    onChange={(e) => setEditingPrice({ productId: product.id, price: Number(e.target.value) })}
+                                    className="w-20 h-7 text-center mx-auto"
+                                    placeholder="-"
+                                    value={cp?.specialPrice || ''}
+                                    onChange={e => addCustomerPrice(customer.id, product.id, parseFloat(e.target.value) || 0)}
                                   />
                                 </TableCell>
                                 <TableCell className="text-center">
-                                  <Switch 
-                                    checked={customerPrice?.isExcluded || false}
-                                    onCheckedChange={() => toggleCustomerExclusion(customer.id, product.id)}
-                                  />
-                                </TableCell>
-                                <TableCell className="text-center">
-                                  <Button 
-                                    variant="ghost" 
-                                    size="sm"
-                                    disabled={customerPrice?.isExcluded || !editingPrice || editingPrice.productId !== product.id}
-                                    onClick={() => {
-                                      if (editingPrice && editingPrice.productId === product.id) {
-                                        addCustomerPrice(customer.id, product.id, editingPrice.price);
-                                        setEditingPrice(null);
-                                      }
-                                    }}
-                                  >
-                                    <Save className="w-4 h-4" />
-                                  </Button>
+                                  <Switch checked={cp?.isExcluded || false} onCheckedChange={() => toggleExclusion(customer.id, product.id)} />
                                 </TableCell>
                               </TableRow>
                             );
@@ -419,116 +296,34 @@ const ProductChannelManagement = () => {
           </TabsContent>
         </Tabs>
 
-        {/* Dialog تعديل الأسعار */}
-        {selectedProduct && (
-          <PricingDialog 
-            product={selectedProduct}
-            config={getConfig(selectedProduct.id)!}
-            open={showPricingDialog}
-            onClose={() => setShowPricingDialog(false)}
-            onSave={savePricing}
-          />
-        )}
+        {/* Pricing Dialog */}
+        <Dialog open={showPricingDialog} onOpenChange={setShowPricingDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>تعديل أسعار - {selectedProduct?.name}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium">سعر البيع (العملاء)</label>
+                <Input type="number" value={pricingForm.price} onChange={e => setPricingForm(p => ({ ...p, price: parseFloat(e.target.value) || 0 }))} />
+              </div>
+              <div>
+                <label className="text-sm font-medium">سعر الفرع (داخلي)</label>
+                <Input type="number" value={pricingForm.priceInternal} onChange={e => setPricingForm(p => ({ ...p, priceInternal: parseFloat(e.target.value) || 0 }))} />
+              </div>
+              <div>
+                <label className="text-sm font-medium">سعر الجملة</label>
+                <Input type="number" value={pricingForm.priceWholesale} onChange={e => setPricingForm(p => ({ ...p, priceWholesale: parseFloat(e.target.value) || 0 }))} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={savePricing}><Save className="w-4 h-4 ml-1" />حفظ</Button>
+              <Button variant="outline" onClick={() => setShowPricingDialog(false)}>إلغاء</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
-  );
-};
-
-// مكون Dialog الأسعار
-const PricingDialog = ({ product, config, open, onClose, onSave }: {
-  product: ProductData;
-  config: ProductChannelConfig;
-  open: boolean;
-  onClose: () => void;
-  onSave: (productId: string, prices: { priceBranch: number; priceWholesale: number; priceOccasion: number; priceProduction: number }) => void;
-}) => {
-  const [prices, setPrices] = useState({
-    priceBranch: config.priceBranch,
-    priceWholesale: config.priceWholesale,
-    priceOccasion: config.priceOccasion,
-    priceProduction: config.priceProduction,
-  });
-
-  const margin = prices.priceBranch - prices.priceProduction;
-  const marginPercent = prices.priceProduction > 0 ? ((margin / prices.priceProduction) * 100).toFixed(1) : '0';
-
-  return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <DollarSign className="w-5 h-5" />
-            تعديل أسعار: {product.name}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>سعر الفرع (التجزئة)</Label>
-              <div className="relative mt-1">
-                <Input
-                  type="number"
-                  value={prices.priceBranch}
-                  onChange={(e) => setPrices(p => ({ ...p, priceBranch: Number(e.target.value) }))}
-                />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ر.س</span>
-              </div>
-            </div>
-            <div>
-              <Label>سعر الجملة</Label>
-              <div className="relative mt-1">
-                <Input
-                  type="number"
-                  value={prices.priceWholesale}
-                  onChange={(e) => setPrices(p => ({ ...p, priceWholesale: Number(e.target.value) }))}
-                />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ر.س</span>
-              </div>
-            </div>
-            <div>
-              <Label>سعر المناسبات</Label>
-              <div className="relative mt-1">
-                <Input
-                  type="number"
-                  value={prices.priceOccasion}
-                  onChange={(e) => setPrices(p => ({ ...p, priceOccasion: Number(e.target.value) }))}
-                />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ر.س</span>
-              </div>
-            </div>
-            <div>
-              <Label>تكلفة الإنتاج</Label>
-              <div className="relative mt-1">
-                <Input
-                  type="number"
-                  value={prices.priceProduction}
-                  onChange={(e) => setPrices(p => ({ ...p, priceProduction: Number(e.target.value) }))}
-                />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ر.س</span>
-              </div>
-            </div>
-          </div>
-
-          <Card className="bg-muted/50">
-            <CardContent className="p-4">
-              <div className="flex justify-between items-center">
-                <span className="text-sm">هامش الربح (التجزئة)</span>
-                <span className={`font-bold ${margin > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {margin} ر.س ({marginPercent}%)
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>إلغاء</Button>
-          <Button onClick={() => onSave(product.id, prices)}>
-            <Save className="w-4 h-4 ml-2" />
-            حفظ الأسعار
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 };
 
