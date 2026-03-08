@@ -151,8 +151,12 @@ const ProductsAdmin = () => {
                       <div className="flex gap-2">
                         <Link to={`/products/${product.id}`} className="flex-1">
                           <Button variant="outline" size="sm" className="w-full">
-                            <Eye className="w-4 h-4 ml-1" />
-                            عرض
+                            <Eye className="w-4 h-4 ml-1" />عرض
+                          </Button>
+                        </Link>
+                        <Link to={`/admin/edit-product/${product.id}`}>
+                          <Button variant="outline" size="sm">
+                            <Edit className="w-4 h-4" />
                           </Button>
                         </Link>
                         <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700" onClick={() => handleDelete(product.id)}>

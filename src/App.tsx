@@ -24,6 +24,7 @@ import DeliveryService from './pages/services/DeliveryService';
 
 // Admin Pages
 import AddProduct from './pages/admin/AddProduct';
+import EditProduct from './pages/admin/EditProduct';
 import ProductsAdmin from './pages/admin/ProductsAdmin';
 import OrdersAdmin from './pages/admin/OrdersAdmin';
 import BranchesAdmin from './pages/admin/BranchesAdmin';
