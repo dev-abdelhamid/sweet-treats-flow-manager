@@ -67,12 +67,13 @@ const WholesalePortal = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   
+  const storeProducts = useAljoudiaStore(state => state.products);
+  
   // البيانات
   const [orders, setOrders] = useState<WholesaleOrder[]>([]);
   const [invoices, setInvoices] = useState<WholesaleInvoice[]>([]);
   const [payments, setPayments] = useState<WholesalePayment[]>([]);
   const [returns, setReturns] = useState<WholesaleReturn[]>([]);
-  const [products] = useState<ProductData[]>(initialProducts);
   
   // Dialogs
   const [showOrderDialog, setShowOrderDialog] = useState(false);
