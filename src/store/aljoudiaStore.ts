@@ -1529,8 +1529,18 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
     {
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
-        if (state && state.users.length === 0) {
-          state.initializeSampleData();
+        if (state) {
+          // Ensure all required sample users exist (handles stale persisted data)
+          const requiredEmails = [
+            'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
+            'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
+            'inventory@aljoudia.com'
+          ];
+          const existingEmails = state.users.map(u => u.email);
+          const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
+          if (state.users.length === 0 || missingUsers) {
+            state.initializeSampleData();
+          }
         }
       },
     }
