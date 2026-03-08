@@ -49,12 +49,17 @@ const AddProduct = () => {
   const [uploading, setUploading] = useState(false);
 
   const units = [
-    { value: 'piece', label: 'قطعة' },
-    { value: 'kg', label: 'كيلو' },
-    { value: 'gram', label: 'جرام' },
-    { value: 'box', label: 'صندوق' },
-    { value: 'dozen', label: 'درزن' },
+    { value: 'piece', label: 'قطعة', labelEn: 'Piece' },
+    { value: 'kg', label: 'كيلو', labelEn: 'Kilo' },
+    { value: 'gram', label: 'جرام', labelEn: 'Gram' },
+    { value: 'box', label: 'صندوق', labelEn: 'Box' },
+    { value: 'dozen', label: 'درزن', labelEn: 'Dozen' },
   ];
+
+  const handleUnitChange = (v: string) => {
+    const u = units.find(u => u.value === v);
+    setFormData(prev => ({ ...prev, unit: v, unitEn: u?.labelEn || 'Piece' }));
+  };
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
