@@ -1734,12 +1734,12 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           const existingEmails = state.users.map(u => u.email);
           const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
           
-          // Check for updated departments (EAST/PAST/CAKE/BAKE)
-          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery'];
+          // Check for 9 departments
+          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery', 'dept_chocolate', 'dept_boxes', 'dept_basbousa', 'dept_baklava', 'dept_shaebiat'];
           const existingDepts = state.departments.map(d => d.id);
           const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
 
-          // Check for new product structure (multi-channel fields)
+          // Check for new product structure
           const hasNewProducts = state.products.some(p => p.id === 'product-10');
           const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           
