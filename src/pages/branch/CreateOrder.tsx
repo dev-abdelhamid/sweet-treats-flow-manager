@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { initialProducts } from '@/data/products';
 import { initialDepartments } from '@/data/departments';
+import { getProductImage } from '@/utils/productImages';
 
 interface CartItem {
   productId: string;
