@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { initialDepartments } from '@/data/departments';
 import { useToast } from '@/hooks/use-toast';
+import { getProductImage } from '@/utils/productImages';
 
 const ProductsAdmin = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -118,7 +119,7 @@ const ProductsAdmin = () => {
                 return (
                   <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                     <div className="aspect-square bg-muted relative">
-                      <img src={product.image || '/placeholder.svg'} alt={product.name} className="w-full h-full object-cover" />
+                      <img src={getProductImage(product.id, product.image)} alt={product.name} className="w-full h-full object-cover" />
                       <div className="absolute top-2 right-2 flex gap-1">
                         <Badge className={product.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
                           {product.isActive ? 'مفعّل' : 'متوقف'}

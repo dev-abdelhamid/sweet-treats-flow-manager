@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { useToast } from '@/hooks/use-toast';
+import { getProductImage } from '@/utils/productImages';
 
 interface POSItem {
   productId: string;
@@ -220,8 +221,8 @@ const POSSystem = () => {
                   onClick={() => addToCart(product)}
                 >
                   <CardContent className="p-3 text-center">
-                    <div className="w-12 h-12 mx-auto mb-2 bg-muted rounded-lg flex items-center justify-center">
-                      <Package className="w-6 h-6 text-muted-foreground" />
+                    <div className="w-12 h-12 mx-auto mb-2 rounded-lg overflow-hidden">
+                      <img src={getProductImage(product.id)} alt={product.name} className="w-full h-full object-cover" />
                     </div>
                     <p className="font-semibold text-sm line-clamp-1">{product.name}</p>
                     <p className="text-primary font-bold mt-1">{product.price} ر.س</p>

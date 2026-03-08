@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { initialProducts } from '@/data/products';
 import { initialDepartments } from '@/data/departments';
+import { getProductImage } from '@/utils/productImages';
 
 interface CartItem {
   productId: string;
@@ -372,9 +373,12 @@ const CreateOrder = () => {
                     <Card key={product.id} className="hover:shadow-md transition-shadow">
                       <CardContent className="p-4">
                         <div className="flex flex-col gap-3">
-                          <div>
-                            <h4 className="font-semibold text-foreground">{product.name}</h4>
-                            <Badge variant="outline" className="mt-1">{getDeptName(product)}</Badge>
+                          <div className="flex items-center gap-3">
+                            <img src={getProductImage(product.id)} alt={product.name} className="w-12 h-12 rounded-lg object-cover" />
+                            <div>
+                              <h4 className="font-semibold text-foreground">{product.name}</h4>
+                              <Badge variant="outline" className="mt-1">{getDeptName(product)}</Badge>
+                            </div>
                           </div>
                           <p className="text-lg font-bold text-primary">{product.price} ر.س</p>
                           <div className="grid grid-cols-3 gap-2">

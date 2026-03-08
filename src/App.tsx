@@ -80,6 +80,7 @@ import ProductionReview from './pages/admin/ProductionReview';
 import ProductionSchedule from './pages/admin/ProductionSchedule';
 import InventoryMovements from './pages/admin/InventoryMovements';
 import ProductChannelManagement from './pages/admin/ProductChannelManagement';
+import PackingShipping from './pages/admin/PackingShipping';
 
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
@@ -432,6 +433,13 @@ function App() {
             <Route path="/accountant/financial-reports" element={
               <ProtectedRoute allowedRoles={['accountant', 'admin']}>
                 <FinancialReports />
+              </ProtectedRoute>
+            } />
+
+            {/* Packing & Shipping */}
+            <Route path="/admin/packing" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <PackingShipping />
               </ProtectedRoute>
             } />
 
