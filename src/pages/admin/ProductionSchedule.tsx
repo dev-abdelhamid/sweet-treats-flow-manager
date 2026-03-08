@@ -458,7 +458,7 @@ const ProductionSchedule = () => {
                 <div className="space-y-4">
                   {initialChefs.filter(c => c.status === 'active').map(chef => {
                     const chefSlots = todaySchedule.filter(s => s.chefId === chef.id);
-                    const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds.includes(d.id));
                     return (
                       <Card key={chef.id} className="border">
                         <CardHeader className="py-3 px-4">
