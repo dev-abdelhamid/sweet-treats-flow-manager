@@ -78,11 +78,10 @@ const CreateOrder = () => {
   };
 
   const loadRecentOrders = () => {
-    const orders = store.getOrders()
-      .filter(o => o.branchId === branchId)
+    const orders = store.getBranchOrders(branchId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 5);
-    setRecentOrders(orders);
+    setRecentOrders(orders as any);
   };
 
   const addToCart = (product: Product, unit: 'piece' | 'kg' | 'box' = 'piece') => {
