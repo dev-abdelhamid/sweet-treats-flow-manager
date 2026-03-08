@@ -1354,7 +1354,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             phone: '0501112233',
             specialty: 'كيك الزفاف',
             experience: 8,
-            departmentId: 'dept-1',
+            departmentId: 'dept_cakes',
             status: 'active',
             workingHours: '08:00 - 16:00',
             completedOrders: 45,
