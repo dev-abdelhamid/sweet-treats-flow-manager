@@ -423,6 +423,18 @@ function App() {
               </ProtectedRoute>
             } />
 
+            {/* Accountant Routes */}
+            <Route path="/accountant/dashboard" element={
+              <ProtectedRoute allowedRoles={['accountant', 'admin']}>
+                <AccountantDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/accountant/financial-reports" element={
+              <ProtectedRoute allowedRoles={['accountant', 'admin']}>
+                <FinancialReports />
+              </ProtectedRoute>
+            } />
+
             {/* Customer Order Tracking */}
             <Route path="/track-order" element={<CustomerOrderTracking />} />
             <Route path="/track-order/:orderId" element={<CustomerOrderTracking />} />
