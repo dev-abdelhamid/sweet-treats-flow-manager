@@ -1688,22 +1688,34 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample factory inventory
-        const sampleFactoryInventory: FactoryInventory[] = [
-          { id: 'fi-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 25, minQuantity: 10, lastUpdated: now },
-          { id: 'fi-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 50, minQuantity: 20, lastUpdated: now },
-          { id: 'fi-3', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 15, minQuantity: 10, lastUpdated: now },
-          { id: 'fi-4', productId: 'product-4', productName: 'تارت الفواكه', quantity: 30, minQuantity: 15, lastUpdated: now },
-        ];
+        // Sample factory inventory for all products
+        const sampleFactoryInventory: FactoryInventory[] = sampleProducts.map((p, i) => ({
+          id: `fi-${i + 1}`,
+          productId: p.id,
+          productName: p.name,
+          quantity: Math.floor(Math.random() * 80) + 20,
+          minQuantity: 10,
+          lastUpdated: now,
+        }));
 
-        // Sample branch inventory
-        const sampleBranchInventory: InventoryItem[] = [
-          { id: 'bi-1', branchId: 'branch-1', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 10, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
-          { id: 'bi-2', branchId: 'branch-1', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 20, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
-          { id: 'bi-3', branchId: 'branch-1', productId: 'product-3', productName: 'كنافة نابلسية', quantity: 8, minQuantity: 5, maxQuantity: 40, lastUpdated: now },
-          { id: 'bi-4', branchId: 'branch-2', productId: 'product-1', productName: 'كيك الشوكولاتة الفاخر', quantity: 5, minQuantity: 5, maxQuantity: 50, lastUpdated: now },
-          { id: 'bi-5', branchId: 'branch-2', productId: 'product-2', productName: 'بقلاوة مشكلة', quantity: 15, minQuantity: 10, maxQuantity: 100, lastUpdated: now },
-        ];
+        // Sample branch inventory - distribute to real branches
+        const branchIds = ['branch-alassiyah', 'branch-alkabra', 'branch-alqawara', 'branch-sales'];
+        const sampleBranchInventory: InventoryItem[] = [];
+        let biCounter = 1;
+        branchIds.forEach(branchId => {
+          sampleProducts.filter(p => p.isActive && p.availableForBranches).forEach(p => {
+            sampleBranchInventory.push({
+              id: `bi-${biCounter++}`,
+              branchId,
+              productId: p.id,
+              productName: p.name,
+              quantity: Math.floor(Math.random() * 30) + 5,
+              minQuantity: 5,
+              maxQuantity: 100,
+              lastUpdated: now,
+            });
+          });
+        });
 
         // Sample customers
         const sampleCustomers: Customer[] = [
