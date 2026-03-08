@@ -80,6 +80,7 @@ import ProductionReview from './pages/admin/ProductionReview';
 import ProductionSchedule from './pages/admin/ProductionSchedule';
 import InventoryMovements from './pages/admin/InventoryMovements';
 import ProductChannelManagement from './pages/admin/ProductChannelManagement';
+import PackingShipping from './pages/admin/PackingShipping';
 
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
