@@ -8,11 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { ArrowRight, Save, Upload, X, ImageIcon } from 'lucide-react';
+import { ArrowRight, Save, Upload, X } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
-import { productCategories } from '@/data/products';
 import { initialDepartments } from '@/data/departments';
+import { productUnits } from '@/data/products';
 import { useToast } from '@/hooks/use-toast';
 import { compressImage, getFileSizeKB } from '@/utils/imageUtils';
 
@@ -32,7 +32,6 @@ const AddProduct = () => {
     priceRetail: '',
     priceInternal: '',
     priceWholesale: '',
-    category: '',
     departmentId: '',
     unit: 'piece',
     unitEn: 'Piece',
@@ -48,33 +47,13 @@ const AddProduct = () => {
   const [imageSize, setImageSize] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
 
-  const units = [
-    { value: 'piece', label: 'قطعة', labelEn: 'Piece' },
-    { value: 'kg', label: 'كيلو', labelEn: 'Kilo' },
-    { value: 'gram', label: 'جرام', labelEn: 'Gram' },
-    { value: 'box', label: 'صندوق', labelEn: 'Box' },
-    { value: 'dozen', label: 'درزن', labelEn: 'Dozen' },
-  ];
-
   const handleUnitChange = (v: string) => {
-    const u = units.find(u => u.value === v);
+    const u = productUnits.find(u => u.value === v);
     setFormData(prev => ({ ...prev, unit: v, unitEn: u?.labelEn || 'Piece' }));
   };
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  // Auto-select department when category changes
-  const handleCategoryChange = (catId: string) => {
-    setFormData(prev => ({ ...prev, category: catId }));
-    const cat = productCategories.find(c => c.id === catId);
-    if (cat) {
-      const dept = initialDepartments.find(d => d.code === cat.departmentCode);
-      if (dept) {
-        setFormData(prev => ({ ...prev, category: catId, departmentId: dept.id }));
-      }
-    }
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,26 +91,26 @@ const AddProduct = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.priceRetail || !formData.category) {
-      toast({ title: 'خطأ', description: 'يرجى ملء جميع الحقول المطلوبة', variant: 'destructive' });
+    if (!formData.name || !formData.priceRetail || !formData.departmentId) {
+      toast({ title: 'خطأ', description: 'يرجى ملء الاسم والسعر والقسم', variant: 'destructive' });
       return;
     }
 
-    const unitLabel = units.find(u => u.value === formData.unit)?.label || 'قطعة';
+    const unitObj = productUnits.find(u => u.value === formData.unit);
 
     addProduct({
       code: formData.code || undefined,
       name: formData.name,
       nameEn: formData.nameEn || undefined,
-      category: formData.category,
+      category: formData.departmentId, // department IS the category
       price: parseFloat(formData.priceRetail),
       priceInternal: formData.priceInternal ? parseFloat(formData.priceInternal) : undefined,
       priceWholesale: formData.priceWholesale ? parseFloat(formData.priceWholesale) : undefined,
       description: formData.description,
       descriptionEn: formData.descriptionEn || undefined,
       image: imagePreview || '/placeholder.svg',
-      departmentId: formData.departmentId || undefined,
-      unit: unitLabel,
+      departmentId: formData.departmentId,
+      unit: unitObj?.label || 'قطعة',
       unitEn: formData.unitEn,
       isActive: true,
       availableForWebsite: formData.availableForWebsite,
@@ -143,7 +122,6 @@ const AddProduct = () => {
 
     const stock = parseInt(formData.initialStock) || 0;
     if (stock > 0) {
-      // Use the latest product id from store
       const products = useAljoudiaStore.getState().products;
       const lastProduct = products[products.length - 1];
       if (lastProduct) {
@@ -174,40 +152,27 @@ const AddProduct = () => {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <Label htmlFor="name">اسم المنتج (عربي) *</Label>
-                      <Input id="name" value={formData.name} onChange={(e) => handleInputChange('name', e.target.value)} placeholder="مثال: كيك الشوكولاتة" required />
+                      <Input id="name" value={formData.name} onChange={(e) => handleInputChange('name', e.target.value)} placeholder="مثال: بسبوسة كيت كات" required />
                     </div>
                     <div>
                       <Label htmlFor="nameEn">اسم المنتج (إنجليزي)</Label>
-                      <Input id="nameEn" value={formData.nameEn} onChange={(e) => handleInputChange('nameEn', e.target.value)} placeholder="e.g. Chocolate Cake" />
+                      <Input id="nameEn" value={formData.nameEn} onChange={(e) => handleInputChange('nameEn', e.target.value)} placeholder="e.g. Kit Kat Basbousa" />
                     </div>
                     <div>
                       <Label htmlFor="code">كود المنتج</Label>
                       <Input id="code" value={formData.code} onChange={(e) => handleInputChange('code', e.target.value)} placeholder="مثال: B2-11" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="category">الفئة *</Label>
-                      <Select value={formData.category} onValueChange={handleCategoryChange}>
-                        <SelectTrigger><SelectValue placeholder="اختر الفئة" /></SelectTrigger>
-                        <SelectContent>
-                          {productCategories.map(cat => (
-                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label htmlFor="department">القسم</Label>
-                      <Select value={formData.departmentId} onValueChange={(v) => handleInputChange('departmentId', v)}>
-                        <SelectTrigger><SelectValue placeholder="القسم المسؤول" /></SelectTrigger>
-                        <SelectContent>
-                          {initialDepartments.map(d => (
-                            <SelectItem key={d.id} value={d.id}>{d.name} ({d.code})</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  <div>
+                    <Label htmlFor="department">القسم *</Label>
+                    <Select value={formData.departmentId} onValueChange={(v) => handleInputChange('departmentId', v)}>
+                      <SelectTrigger><SelectValue placeholder="اختر القسم" /></SelectTrigger>
+                      <SelectContent>
+                        {initialDepartments.filter(d => d.isActive).map(d => (
+                          <SelectItem key={d.id} value={d.id}>{d.name} ({d.code})</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -245,7 +210,7 @@ const AddProduct = () => {
                       <Select value={formData.unit} onValueChange={handleUnitChange}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          {units.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
+                          {productUnits.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
@@ -270,29 +235,15 @@ const AddProduct = () => {
               <Card>
                 <CardHeader><CardTitle>صورة المنتج</CardTitle></CardHeader>
                 <CardContent>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleImageUpload}
-                  />
+                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
 
                   {imagePreview ? (
                     <div className="relative mb-4">
                       <img src={imagePreview} alt="معاينة" className="w-full h-48 object-cover rounded-lg border" />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-2 left-2 h-7 w-7"
-                        onClick={removeImage}
-                      >
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-2 left-2 h-7 w-7" onClick={removeImage}>
                         <X className="w-4 h-4" />
                       </Button>
-                      <p className="text-xs text-muted-foreground mt-2 text-center">
-                        الحجم بعد الضغط: {imageSize} KB
-                      </p>
+                      <p className="text-xs text-muted-foreground mt-2 text-center">الحجم بعد الضغط: {imageSize} KB</p>
                     </div>
                   ) : (
                     <div
@@ -309,12 +260,7 @@ const AddProduct = () => {
                     </div>
                   )}
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
+                  <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
                     <Upload className="w-4 h-4 ml-2" />
                     {imagePreview ? 'تغيير الصورة' : 'رفع صورة'}
                   </Button>

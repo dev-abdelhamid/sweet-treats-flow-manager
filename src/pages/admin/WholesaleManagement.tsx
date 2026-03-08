@@ -57,7 +57,9 @@ import {
   type WholesaleReturn,
   type WholesaleOrderItem
 } from '@/data/wholesaleCustomers';
-import { initialProducts, type ProductData } from '@/data/products';
+import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+import { initialProducts } from '@/data/products';
+type ProductData = Product;
 
 const WholesaleManagement = () => {
   const { toast } = useToast();

@@ -15,7 +15,9 @@ import {
   DollarSign, Save, Filter, Tag, Users, Check
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { initialProducts, type ProductData } from '@/data/products';
+import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+import { initialProducts } from '@/data/products';
+type ProductData = Product;
 import { initialWholesaleCustomers, type WholesaleCustomer } from '@/data/wholesaleCustomers';
 
 interface ProductChannelConfig {

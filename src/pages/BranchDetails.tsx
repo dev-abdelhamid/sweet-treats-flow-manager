@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useBranchProducts } from '@/hooks/useStoreProducts';
-import { productCategories } from '@/data/products';
+import { initialDepartments } from '@/data/departments';
 import { realBranches, getBranchById } from '@/data/realBranches';
 
 const BranchDetails = () => {

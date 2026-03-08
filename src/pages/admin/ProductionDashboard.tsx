@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import { initialDepartments } from '@/data/departments';
 import { initialChefs } from '@/data/chefs';
 import { initialFactoryInventory, initialProductionRequests } from '@/data/inventory';
-import { initialProducts } from '@/data/products';
+// Products now come from Zustand store
 
 export const ProductionDashboard = () => {
   const { canAccess } = usePermissions();
@@ -302,7 +302,7 @@ export const ProductionDashboard = () => {
               {departments
                 .filter(dept => selectedDepartment === 'all' || dept.id === selectedDepartment)
                 .map((dept) => {
-                  const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+                  const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                   const deptInventory = inventory.filter(i => i.departmentId === dept.id);
                   const deptRequests = productionRequests.filter(r => r.departmentId === dept.id);
                   
@@ -381,7 +381,7 @@ export const ProductionDashboard = () => {
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mb-2">
-                          {language === 'ar' ? chef.departmentName : chef.departmentName}
+                          {initialDepartments.find(d => chef.departmentIds?.includes(d.id))?.name || '-'}
                         </p>
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div className="bg-muted/50 rounded p-2 text-center">

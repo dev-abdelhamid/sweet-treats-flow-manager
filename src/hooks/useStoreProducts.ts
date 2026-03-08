@@ -1,6 +1,4 @@
 // Hook to get products from Zustand store for public-facing pages
-// Links factory/internal products to the website and branch pages
-
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
 
 export interface PublicProduct {
@@ -9,6 +7,7 @@ export interface PublicProduct {
   nameEn: string;
   price: number;
   category: string;
+  departmentId?: string;
   description: string;
   descriptionEn: string;
   image: string;
@@ -24,7 +23,7 @@ export interface PublicProduct {
 }
 
 const mapToPublicProduct = (
-  product: Product, 
+  product: Product,
   factoryStock: number
 ): PublicProduct => ({
   id: product.id,
@@ -32,6 +31,7 @@ const mapToPublicProduct = (
   nameEn: product.nameEn || product.name,
   price: product.price,
   category: product.category,
+  departmentId: product.departmentId,
   description: product.description,
   descriptionEn: product.descriptionEn || product.description,
   image: product.image || 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400',
@@ -49,7 +49,7 @@ const mapToPublicProduct = (
 export const useWebsiteProducts = (): PublicProduct[] => {
   const products = useAljoudiaStore(s => s.products);
   const factoryInventory = useAljoudiaStore(s => s.factoryInventory);
-  
+
   return products
     .filter(p => p.isActive && (p.availableForWebsite ?? true))
     .map(p => {
@@ -62,7 +62,7 @@ export const useBranchProducts = (branchId: string): (PublicProduct & { branchSt
   const products = useAljoudiaStore(s => s.products);
   const branchInventory = useAljoudiaStore(s => s.branchInventory);
   const factoryInventory = useAljoudiaStore(s => s.factoryInventory);
-  
+
   return products
     .filter(p => p.isActive && (p.availableForBranches ?? true))
     .map(p => {
@@ -71,7 +71,7 @@ export const useBranchProducts = (branchId: string): (PublicProduct & { branchSt
       return {
         ...mapToPublicProduct(p, factoryInv?.quantity ?? 0),
         price: p.priceInternal || p.price,
-        branchStock: branchInv?.quantity ?? Math.floor(Math.random() * 30) + 5,
+        branchStock: branchInv?.quantity ?? 0,
       };
     });
 };
@@ -79,7 +79,7 @@ export const useBranchProducts = (branchId: string): (PublicProduct & { branchSt
 export const useWholesaleProducts = (): PublicProduct[] => {
   const products = useAljoudiaStore(s => s.products);
   const factoryInventory = useAljoudiaStore(s => s.factoryInventory);
-  
+
   return products
     .filter(p => p.isActive && (p.availableForWholesale ?? false))
     .map(p => {

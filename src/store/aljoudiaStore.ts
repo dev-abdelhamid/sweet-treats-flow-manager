@@ -79,6 +79,11 @@ export interface Product {
   availableForWholesale?: boolean;
   preparationTime?: number;
   expiryDays?: number;
+  // Backward-compat fields
+  pricing?: { internal: number; wholesale: number; retail: number };
+  defaultUnit?: string;
+  limits?: { minOrder: number; maxOrder: number; minStock: number; maxStock: number };
+  status?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -1317,44 +1322,17 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample departments - متوافق مع MongoDB الحقيقي
+        // Sample departments - 9 أقسام حقيقية من MongoDB
         const sampleDepartments: Department[] = [
-          {
-            id: 'dept_eastern',
-            name: 'نواشف',
-            description: 'Eastern sweets - قسم النواشف والحلويات الشرقية',
-            chefs: ['chef-2'],
-            status: 'active',
-            createdAt: now,
-            updatedAt: now,
-          },
-          {
-            id: 'dept_pastries',
-            name: 'معجنات',
-            description: 'Pastries - قسم المعجنات والفطائر',
-            chefs: [],
-            status: 'active',
-            createdAt: now,
-            updatedAt: now,
-          },
-          {
-            id: 'dept_cakes',
-            name: 'كيك وتورت',
-            description: 'Cakes and tortes - قسم الكيك والتورتات',
-            chefs: ['chef-1'],
-            status: 'active',
-            createdAt: now,
-            updatedAt: now,
-          },
-          {
-            id: 'dept_bakery',
-            name: 'مخبوزات',
-            description: 'Bakery items - قسم المخبوزات والخبز',
-            chefs: [],
-            status: 'active',
-            createdAt: now,
-            updatedAt: now,
-          },
+          { id: 'dept_eastern', name: 'نواشف', description: 'Eastern sweets', chefs: ['chef-2'], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_pastries', name: 'معجنات', description: 'Pastries', chefs: [], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_cakes', name: 'كيك وتورت', description: 'Cakes and tortes', chefs: ['chef-1'], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_bakery', name: 'مخبوزات', description: 'Bakery items', chefs: [], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_chocolate', name: 'الشوكلاته', description: 'Chocolate items', chefs: [], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_boxes', name: 'العلب', description: 'Boxes items', chefs: [], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_basbousa', name: 'البسبوسة', description: 'Basbousa items', chefs: ['chef-2'], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_baklava', name: 'بقلاوة', description: 'Baklava items', chefs: [], status: 'active', createdAt: now, updatedAt: now },
+          { id: 'dept_shaebiat', name: 'الشعبيات', description: 'Savory items', chefs: [], status: 'active', createdAt: now, updatedAt: now },
         ];
 
         // Sample chefs
@@ -1756,12 +1734,12 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           const existingEmails = state.users.map(u => u.email);
           const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
           
-          // Check for updated departments (EAST/PAST/CAKE/BAKE)
-          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery'];
+          // Check for 9 departments
+          const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery', 'dept_chocolate', 'dept_boxes', 'dept_basbousa', 'dept_baklava', 'dept_shaebiat'];
           const existingDepts = state.departments.map(d => d.id);
           const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
 
-          // Check for new product structure (multi-channel fields)
+          // Check for new product structure
           const hasNewProducts = state.products.some(p => p.id === 'product-10');
           const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           

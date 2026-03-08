@@ -321,7 +321,7 @@ const TechnicalDashboard = () => {
                 <CardContent>
                   <div className="space-y-3">
                     {departments.filter(d => d.isActive).map(dept => {
-                      const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+                      const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                       const deptPending = productionRequests.filter(r => r.departmentId === dept.id && r.status === 'pending');
                       const efficiency = Math.floor(Math.random() * 15) + 85;
                       return (
@@ -333,7 +333,7 @@ const TechnicalDashboard = () => {
                           <div className="flex justify-between text-xs text-muted-foreground">
                             <span>{deptChefs.length} شيف</span>
                             <span>{deptPending.length} طلب معلق</span>
-                            <span>{dept.workingHours.start} - {dept.workingHours.end}</span>
+                            <span>{dept.description}</span>
                           </div>
                           <Progress value={efficiency} className="h-1.5 mt-2" />
                         </div>

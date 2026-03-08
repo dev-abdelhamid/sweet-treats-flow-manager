@@ -316,7 +316,7 @@ const FactoryInventory = () => {
 
   // الحصول على الشيفات المتاحين للقسم
   const getAvailableChefs = (departmentId: string) => {
-    return initialChefs.filter(chef => chef.departmentId === departmentId && chef.status === 'active');
+    return initialChefs.filter(chef => chef.departmentIds.includes(departmentId) && chef.status === 'active');
   };
 
   return (
@@ -822,7 +822,7 @@ const FactoryInventory = () => {
                   <SelectItem value="">بدون تعيين</SelectItem>
                   {initialChefs.filter(c => c.status === 'active').map(chef => (
                     <SelectItem key={chef.id} value={chef.id}>
-                      {chef.name} - {initialDepartments.find(d => d.id === chef.departmentId)?.name}
+                      {chef.name} - {initialDepartments.find(d => chef.departmentIds.includes(d.id))?.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

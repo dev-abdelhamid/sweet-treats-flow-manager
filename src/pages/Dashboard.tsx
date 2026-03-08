@@ -16,7 +16,7 @@ import {
 import { initialFactoryInventory, initialProductionRequests } from '@/data/inventory';
 import { initialDepartments } from '@/data/departments';
 import { initialChefs } from '@/data/chefs';
-import { initialProducts } from '@/data/products';
+// Products now come from the Zustand store
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 
 const Dashboard = () => {
@@ -193,7 +193,7 @@ const Dashboard = () => {
                 <CardContent>
                   <div className="space-y-3">
                     {departments.filter(d => d.isActive).map((dept) => {
-                      const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+                      const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                       const deptInventory = inventory.filter(i => i.departmentId === dept.id);
                       const efficiency = Math.floor(Math.random() * 15) + 85;
                       return (

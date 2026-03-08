@@ -43,19 +43,19 @@ const ChefDashboard = () => {
 
   // Find chef data
   const chefData = initialChefs.find(c =>
-    c.email === currentUser?.email || c.departmentId === currentUser?.departmentId
+    c.email === currentUser?.email || c.departmentIds?.some(did => did === currentUser?.departmentId)
   ) || initialChefs[0];
 
-  const dept = initialDepartments.find(d => d.id === chefData.departmentId);
+  const dept = initialDepartments.find(d => chefData.departmentIds?.includes(d.id));
 
   // Get chef's tasks from store
-  const myTasks = productionTasks.filter(t => t.chefId === chefData.id || t.departmentId === chefData.departmentId);
+  const myTasks = productionTasks.filter(t => t.chefId === chefData.id || chefData.departmentIds?.includes(t.departmentId || ''));
   const pendingTasks = myTasks.filter(t => ['pending', 'assigned', 'accepted'].includes(t.status));
   const inProgressTasks = myTasks.filter(t => t.status === 'in_progress');
   const completedTasks = myTasks.filter(t => t.status === 'completed');
 
   // Department inventory
-  const deptInventory = initialFactoryInventory.filter(i => i.departmentId === chefData.departmentId);
+  const deptInventory = initialFactoryInventory.filter(i => chefData.departmentIds?.includes(i.departmentId));
   const lowStockItems = deptInventory.filter(i => i.currentQuantity <= i.reorderPoint);
 
   // Working hours calculation

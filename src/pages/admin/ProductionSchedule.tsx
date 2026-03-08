@@ -224,7 +224,7 @@ const ProductionSchedule = () => {
 
     const slot: ScheduleSlot = {
       id: `slot_new_${Date.now()}`,
-      chefId: chef.id, chefName: chef.name, departmentId: chef.departmentId,
+      chefId: chef.id, chefName: chef.name, departmentId: chef.departmentIds[0],
       productId: newSlot.productId || undefined,
       productName: newSlot.productName, quantity: parseInt(newSlot.quantity),
       unit: newSlot.unit, priority: newSlot.priority,
@@ -458,7 +458,7 @@ const ProductionSchedule = () => {
                 <div className="space-y-4">
                   {initialChefs.filter(c => c.status === 'active').map(chef => {
                     const chefSlots = todaySchedule.filter(s => s.chefId === chef.id);
-                    const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds.includes(d.id));
                     return (
                       <Card key={chef.id} className="border">
                         <CardHeader className="py-3 px-4">
@@ -534,7 +534,7 @@ const ProductionSchedule = () => {
           <TabsContent value="capacity" className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {chefCapacity.map(chef => {
-                const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds?.includes(d.id));
                 return (
                   <Card key={chef.id}>
                     <CardContent className="p-5">
@@ -698,7 +698,7 @@ const ProductionSchedule = () => {
                 <SelectContent>
                   {initialChefs.filter(c => c.status === 'active').map(chef => {
                     const cap = chefCapacity.find(c => c.id === chef.id);
-                    const dept = initialDepartments.find(d => d.id === chef.departmentId);
+const dept = initialDepartments.find(d => chef.departmentIds.includes(d.id));
                     return (
                       <SelectItem key={chef.id} value={chef.id}>
                         {chef.name} ({dept?.name}) - متاح: {cap?.availableMinutes || 0} دقيقة
