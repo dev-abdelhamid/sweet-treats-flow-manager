@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+import { initialProducts } from '@/data/products';
 type ProductData = Product;
 import { initialWholesaleCustomers, type WholesaleCustomer } from '@/data/wholesaleCustomers';
 

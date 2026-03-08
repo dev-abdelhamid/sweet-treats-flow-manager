@@ -193,7 +193,7 @@ const Dashboard = () => {
                 <CardContent>
                   <div className="space-y-3">
                     {departments.filter(d => d.isActive).map((dept) => {
-                      const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id) || c.departmentId === dept.id);
+                      const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                       const deptInventory = inventory.filter(i => i.departmentId === dept.id);
                       const efficiency = Math.floor(Math.random() * 15) + 85;
                       return (

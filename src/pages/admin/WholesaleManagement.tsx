@@ -58,6 +58,7 @@ import {
   type WholesaleOrderItem
 } from '@/data/wholesaleCustomers';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+import { initialProducts } from '@/data/products';
 type ProductData = Product;
 
 const WholesaleManagement = () => {

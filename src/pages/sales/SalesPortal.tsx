@@ -17,8 +17,8 @@ import {
   CheckCircle, Clock, AlertCircle, Printer, Eye, Users
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { useAljoudiaStore, type Product } from '@/store/aljoudiaStore';
+import { initialProducts } from '@/data/products';
 type ProductData = Product;
 import { 
   initialWholesaleCustomers, initialWholesaleOrders, 
