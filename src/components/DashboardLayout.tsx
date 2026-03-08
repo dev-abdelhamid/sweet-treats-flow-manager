@@ -53,6 +53,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
       cashier: 'كاشير',
       sales: 'موظف مبيعات',
       inventory_staff: 'أمين مخزون',
+      accountant: 'محاسب',
     };
     return roleNames[user.role] || 'مستخدم';
   };
@@ -67,6 +68,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
       cashier: 'كاشير',
       sales: 'مبيعات',
       inventory_staff: 'مخزون',
+      accountant: 'محاسب',
     };
     return roleLabels[user.role] || user.role;
   };
@@ -79,6 +81,7 @@ const DashboardLayout = ({ children, title = "لوحة التحكم", subtitle }
       case 'admin': return 'emerald';
       case 'technical': return 'blue';
       case 'chef': return 'orange';
+      case 'accountant': return 'blue';
       default: return 'emerald';
     }
   };
