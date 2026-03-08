@@ -321,7 +321,7 @@ const TechnicalDashboard = () => {
                 <CardContent>
                   <div className="space-y-3">
                     {departments.filter(d => d.isActive).map(dept => {
-                      const deptChefs = chefs.filter(c => c.departmentId === dept.id);
+                      const deptChefs = chefs.filter(c => c.departmentIds?.includes(dept.id));
                       const deptPending = productionRequests.filter(r => r.departmentId === dept.id && r.status === 'pending');
                       const efficiency = Math.floor(Math.random() * 15) + 85;
                       return (
