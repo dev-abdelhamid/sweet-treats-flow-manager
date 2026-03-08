@@ -1235,7 +1235,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             email: 'chef@aljoudia.com',
             password: '123456',
             role: 'chef',
-            departmentId: 'dept-1',
+            departmentId: 'dept_cakes',
             isActive: true,
             createdAt: now,
             updatedAt: now,
