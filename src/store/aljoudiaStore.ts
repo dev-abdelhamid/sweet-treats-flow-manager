@@ -1305,22 +1305,40 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
-        // Sample departments
+        // Sample departments - متوافق مع MongoDB الحقيقي
         const sampleDepartments: Department[] = [
           {
-            id: 'dept-1',
-            name: 'قسم الكيك',
-            description: 'قسم متخصص في إنتاج جميع أنواع الكيك',
+            id: 'dept_eastern',
+            name: 'نواشف',
+            description: 'Eastern sweets - قسم النواشف والحلويات الشرقية',
+            chefs: ['chef-2'],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'dept_pastries',
+            name: 'معجنات',
+            description: 'Pastries - قسم المعجنات والفطائر',
+            chefs: [],
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'dept_cakes',
+            name: 'كيك وتورت',
+            description: 'Cakes and tortes - قسم الكيك والتورتات',
             chefs: ['chef-1'],
             status: 'active',
             createdAt: now,
             updatedAt: now,
           },
           {
-            id: 'dept-2',
-            name: 'قسم الحلويات الشرقية',
-            description: 'قسم متخصص في الحلويات الشرقية التقليدية',
-            chefs: ['chef-2'],
+            id: 'dept_bakery',
+            name: 'مخبوزات',
+            description: 'Bakery items - قسم المخبوزات والخبز',
+            chefs: [],
             status: 'active',
             createdAt: now,
             updatedAt: now,
