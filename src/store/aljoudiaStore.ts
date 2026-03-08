@@ -1760,8 +1760,12 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery'];
           const existingDepts = state.departments.map(d => d.id);
           const missingDepts = requiredDepts.some(id => !existingDepts.includes(id));
+
+          // Check for new product structure (multi-channel fields)
+          const hasNewProducts = state.products.some(p => p.id === 'product-10');
+          const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           
-          if (state.users.length === 0 || missingUsers || missingDepts) {
+          if (state.users.length === 0 || missingUsers || missingDepts || needsProductRefresh) {
             state.initializeSampleData();
           }
         }
