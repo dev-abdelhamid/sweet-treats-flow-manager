@@ -24,6 +24,7 @@ import DeliveryService from './pages/services/DeliveryService';
 
 // Admin Pages
 import AddProduct from './pages/admin/AddProduct';
+import EditProduct from './pages/admin/EditProduct';
 import ProductsAdmin from './pages/admin/ProductsAdmin';
 import OrdersAdmin from './pages/admin/OrdersAdmin';
 import BranchesAdmin from './pages/admin/BranchesAdmin';
@@ -184,6 +185,11 @@ function App() {
             <Route path="/admin/add-product" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <AddProduct />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/edit-product/:id" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <EditProduct />
               </ProtectedRoute>
             } />
             <Route path="/admin/orders" element={

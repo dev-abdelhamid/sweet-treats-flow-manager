@@ -8,7 +8,7 @@ export interface User {
   name: string;
   email: string;
   password: string;
-  role: 'admin' | 'technical' | 'chef' | 'branch_manager' | 'cashier' | 'sales' | 'inventory_staff';
+  role: 'admin' | 'technical' | 'chef' | 'branch_manager' | 'cashier' | 'sales' | 'inventory_staff' | 'accountant';
   branchId?: string;
   departmentId?: string;
   isActive: boolean;
@@ -1292,6 +1292,53 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           },
         ];
 
+        // Real branch accounts from MongoDB
+        const realBranchUsers: User[] = [
+          {
+            id: 'user-alkabra',
+            name: 'Alkabra',
+            email: 'alkabra',
+            password: '123456',
+            role: 'branch_manager',
+            branchId: 'branch-alkabra',
+            isActive: true,
+            createdAt: '2025-11-11T13:26:37.106Z',
+            updatedAt: '2026-03-06T22:30:00.884Z',
+          },
+          {
+            id: 'user-alqawara',
+            name: 'AlQawara',
+            email: 'alqawara',
+            password: '123456',
+            role: 'branch_manager',
+            branchId: 'branch-alqawara',
+            isActive: true,
+            createdAt: '2025-11-11T13:28:24.163Z',
+            updatedAt: '2026-03-05T14:40:33.118Z',
+          },
+          {
+            id: 'user-sales2',
+            name: 'Sales',
+            email: 'sales2',
+            password: '123456',
+            role: 'branch_manager',
+            branchId: 'branch-sales',
+            isActive: true,
+            createdAt: '2025-12-04T15:29:49.413Z',
+            updatedAt: '2026-03-08T15:44:24.062Z',
+          },
+          {
+            id: 'user-accountant',
+            name: 'الطيب محجوب',
+            email: 'accountant@aljodia.com',
+            password: '123456',
+            role: 'accountant',
+            isActive: true,
+            createdAt: '2025-12-28T04:41:29.780Z',
+            updatedAt: '2026-01-13T07:27:46.718Z',
+          },
+        ];
+
         // Sample branches
         const sampleBranches: Branch[] = [
           {
@@ -1318,6 +1365,45 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             totalOrders: 120,
             totalReturns: 3,
             createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: 'branch-alkabra',
+            name: 'فرع الاسياح (الكبرى)',
+            location: 'الاسياح',
+            manager: 'Alkabra',
+            phone: '',
+            email: 'alkabra@aljoudia.com',
+            isActive: true,
+            totalOrders: 0,
+            totalReturns: 0,
+            createdAt: '2025-11-11T13:26:37.106Z',
+            updatedAt: now,
+          },
+          {
+            id: 'branch-alqawara',
+            name: 'فرع القوارة',
+            location: 'القوارة',
+            manager: 'AlQawara',
+            phone: '',
+            email: 'alqawara@aljoudia.com',
+            isActive: true,
+            totalOrders: 0,
+            totalReturns: 0,
+            createdAt: '2025-11-11T13:28:24.163Z',
+            updatedAt: now,
+          },
+          {
+            id: 'branch-sales',
+            name: 'فرع المبيعات',
+            location: '',
+            manager: 'Sales',
+            phone: '',
+            email: 'sales2@aljoudia.com',
+            isActive: true,
+            totalOrders: 0,
+            totalReturns: 0,
+            createdAt: '2025-12-04T15:29:49.413Z',
             updatedAt: now,
           },
         ];
@@ -1700,7 +1786,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         ];
 
         set({
-          users: sampleUsers,
+          users: [...sampleUsers, ...realBranchUsers],
           branches: sampleBranches,
           departments: sampleDepartments,
           chefs: sampleChefs,
@@ -1725,15 +1811,20 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
       name: 'aljoudia-store',
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Check for required users
+          // Check for required users including real branch accounts
           const requiredEmails = [
             'admin@aljoudia.com', 'technical@aljoudia.com', 'chef@aljoudia.com',
             'branch@aljoudia.com', 'cashier@aljoudia.com', 'sales@aljoudia.com',
-            'inventory@aljoudia.com'
+            'inventory@aljoudia.com', 'alkabra', 'alqawara', 'accountant@aljodia.com'
           ];
           const existingEmails = state.users.map(u => u.email);
           const missingUsers = requiredEmails.some(e => !existingEmails.includes(e));
           
+          // Check for real branches
+          const requiredBranches = ['branch-alkabra', 'branch-alqawara'];
+          const existingBranches = state.branches.map(b => b.id);
+          const missingBranches = requiredBranches.some(id => !existingBranches.includes(id));
+
           // Check for 9 departments
           const requiredDepts = ['dept_eastern', 'dept_pastries', 'dept_cakes', 'dept_bakery', 'dept_chocolate', 'dept_boxes', 'dept_basbousa', 'dept_baklava', 'dept_shaebiat'];
           const existingDepts = state.departments.map(d => d.id);
@@ -1743,7 +1834,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
           const hasNewProducts = state.products.some(p => p.id === 'product-10');
           const needsProductRefresh = !hasNewProducts || state.products.length < 10;
           
-          if (state.users.length === 0 || missingUsers || missingDepts || needsProductRefresh) {
+          if (state.users.length === 0 || missingUsers || missingDepts || needsProductRefresh || missingBranches) {
             state.initializeSampleData();
           }
         }
