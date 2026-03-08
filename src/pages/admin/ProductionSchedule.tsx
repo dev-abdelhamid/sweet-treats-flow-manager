@@ -224,7 +224,7 @@ const ProductionSchedule = () => {
 
     const slot: ScheduleSlot = {
       id: `slot_new_${Date.now()}`,
-      chefId: chef.id, chefName: chef.name, departmentId: chef.departmentId,
+      chefId: chef.id, chefName: chef.name, departmentId: chef.departmentIds[0],
       productId: newSlot.productId || undefined,
       productName: newSlot.productName, quantity: parseInt(newSlot.quantity),
       unit: newSlot.unit, priority: newSlot.priority,
