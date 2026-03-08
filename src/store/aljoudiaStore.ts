@@ -1295,6 +1295,17 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         // Real branch accounts from MongoDB
         const realBranchUsers: User[] = [
           {
+            id: 'user-alassiyah',
+            name: 'الاسياح',
+            email: 'alassiyah',
+            password: '123456',
+            role: 'branch_manager',
+            branchId: 'branch-alassiyah',
+            isActive: true,
+            createdAt: '2025-11-11T13:24:21.473Z',
+            updatedAt: '2025-11-11T13:24:22.032Z',
+          },
+          {
             id: 'user-alkabra',
             name: 'Alkabra',
             email: 'alkabra',
@@ -1321,7 +1332,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             name: 'Sales',
             email: 'sales2',
             password: '123456',
-            role: 'branch_manager',
+            role: 'sales',
             branchId: 'branch-sales',
             isActive: true,
             createdAt: '2025-12-04T15:29:49.413Z',
