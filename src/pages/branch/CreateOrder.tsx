@@ -28,6 +28,7 @@ import { useAljoudiaStore, type Product, type Order } from '@/store/aljoudiaStor
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { initialProducts } from '@/data/products';
+import { initialDepartments } from '@/data/departments';
 
 interface CartItem {
   productId: string;
@@ -64,24 +65,16 @@ const CreateOrder = () => {
   }, []);
 
   const loadProducts = () => {
-    const storeProducts = store.getProducts().filter(p => p.isActive);
-    if (storeProducts.length > 0) {
-      setProducts(storeProducts);
-    } else {
-      // استخدام البيانات المحلية
-      setProducts(initialProducts.map(p => ({
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        price: p.pricing.retail,
-        description: p.description,
-        image: p.image,
-        departmentId: p.departmentId,
-        isActive: p.status === 'active',
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt,
-      })));
+    const storeProducts = store.getProducts().filter(p => p.isActive && p.availableForBranches !== false);
+    const branchProducts = storeProducts.map(p => ({ ...p, price: p.priceInternal || p.price }));
+    if (branchProducts.length > 0) {
+      setProducts(branchProducts);
     }
+  };
+
+  const getDeptName = (product: Product) => {
+    const dept = initialDepartments.find(d => d.id === product.departmentId);
+    return dept?.name || product.category || '-';
   };
 
   const loadRecentOrders = () => {
@@ -388,7 +381,7 @@ const CreateOrder = () => {
                         <div className="flex flex-col gap-3">
                           <div>
                             <h4 className="font-semibold text-foreground">{product.name}</h4>
-                            <Badge variant="outline" className="mt-1">{product.category}</Badge>
+                            <Badge variant="outline" className="mt-1">{getDeptName(product)}</Badge>
                           </div>
                           <p className="text-lg font-bold text-primary">{product.price} ر.س</p>
                           <div className="grid grid-cols-3 gap-2">
@@ -399,7 +392,7 @@ const CreateOrder = () => {
                               className="text-xs"
                             >
                               <Plus className="w-3 h-3 ml-1" />
-                              حبة
+                              قطعة
                             </Button>
                             <Button
                               size="sm"
@@ -417,7 +410,7 @@ const CreateOrder = () => {
                               className="text-xs"
                             >
                               <Plus className="w-3 h-3 ml-1" />
-                              صندوق
+                              صينية
                             </Button>
                           </div>
                         </div>
