@@ -42,6 +42,7 @@ const AppSidebar = () => {
     { title: 'مراجعة الإنتاج', url: '/admin/production-review', icon: Eye },
     { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
     { title: 'قنوات البيع والأسعار', url: '/admin/product-channels', icon: Store },
+    { title: 'التعبئة والشحن', url: '/admin/packing', icon: Truck },
   ];
 
   const managementItems = [
