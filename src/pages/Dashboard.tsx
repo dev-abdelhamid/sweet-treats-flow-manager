@@ -16,7 +16,7 @@ import {
 import { initialFactoryInventory, initialProductionRequests } from '@/data/inventory';
 import { initialDepartments } from '@/data/departments';
 import { initialChefs } from '@/data/chefs';
-import { initialProducts } from '@/data/products';
+// Products now come from the Zustand store
 import { useAljoudiaStore } from '@/store/aljoudiaStore';
 
 const Dashboard = () => {
