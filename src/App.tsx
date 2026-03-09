@@ -162,6 +162,11 @@ function App() {
                 <ProductionSchedule />
               </ProtectedRoute>
             } />
+            <Route path="/admin/factory-sales" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <FactorySalesManagement />
+              </ProtectedRoute>
+            } />
             <Route path="/admin/inventory-movements" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <InventoryMovements />
