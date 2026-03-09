@@ -112,10 +112,14 @@ export interface Product {
   updatedAt: string;
 }
 
+export type OrderChannel = 'branch_pos' | 'branch_online' | 'factory_retail' | 'factory_wholesale' | 'custom_order' | 'branch_restock';
+export type DeliveryMethod = 'pickup' | 'delivery';
+
 export interface Order {
   id: string;
   branchId: string;
   branchName: string;
+  channel: OrderChannel;
   products: {
     productId: string;
     productName: string;
@@ -126,6 +130,15 @@ export interface Order {
   status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready' | 'approved' | 'partially_available' | 'delivered';
   priority?: 'low' | 'medium' | 'high';
   requestedDeliveryDate: string;
+  deliveryMethod?: DeliveryMethod;
+  pickupBranchId?: string;
+  customerInfo?: {
+    name: string;
+    phone: string;
+    email?: string;
+    address?: string;
+    city?: string;
+  };
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -1754,6 +1767,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-1',
             branchId: 'branch-alassiyah',
             branchName: 'الاسياح',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-1', productName: 'شابورة حلوه', quantity: 50, price: 8 },
               { productId: 'product-3', productName: 'بسبوسة', quantity: 10, price: 20 },
@@ -1769,6 +1783,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-2',
             branchId: 'branch-alkabra',
             branchName: 'رياض الخبراء',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 5, price: 45 },
               { productId: 'product-6', productName: 'فطيرة جبن', quantity: 30, price: 5 },
@@ -1784,6 +1799,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-3',
             branchId: 'branch-alqawara',
             branchName: 'القوارة',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-4', productName: 'كنافة نابلسية', quantity: 8, price: 30 },
             ],

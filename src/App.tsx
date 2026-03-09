@@ -81,7 +81,7 @@ import ProductionSchedule from './pages/admin/ProductionSchedule';
 import InventoryMovements from './pages/admin/InventoryMovements';
 import ProductChannelManagement from './pages/admin/ProductChannelManagement';
 import PackingShipping from './pages/admin/PackingShipping';
-
+import FactorySalesManagement from './pages/admin/FactorySalesManagement';
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
 
@@ -160,6 +160,11 @@ function App() {
             <Route path="/admin/production-schedule" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <ProductionSchedule />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/factory-sales" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <FactorySalesManagement />
               </ProtectedRoute>
             } />
             <Route path="/admin/inventory-movements" element={

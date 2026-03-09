@@ -12,12 +12,14 @@ import {
   ArrowRight, ArrowLeft, MapPin, Phone, Mail, Clock, Users, TrendingUp, 
   Package, ShoppingBag, Search, Star, ChevronRight, Navigation, Heart,
   Truck, Award, Calendar, MessageCircle, Share2, Camera, Gift, Sparkles,
-  CheckCircle2
+  CheckCircle2, ShoppingCart
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useBranchProducts } from '@/hooks/useStoreProducts';
 import { initialDepartments } from '@/data/departments';
 import { realBranches, getBranchById } from '@/data/realBranches';
+import { useCartStore } from '@/store/cartStore';
+import { useToast } from '@/hooks/use-toast';
 
 const BranchDetails = () => {
   const { id } = useParams();
@@ -25,6 +27,8 @@ const BranchDetails = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeTab, setActiveTab] = useState('products');
+  const { addItem, setCartContext, getItemCount } = useCartStore();
+  const { toast } = useToast();
 
   const ArrowIcon = language === 'ar' ? ArrowRight : ArrowLeft;
 
@@ -323,8 +327,12 @@ const BranchDetails = () => {
                       <p className="text-xs text-muted-foreground mb-2">{product.category}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-primary font-bold text-sm">{product.price} {t('sar')}</span>
-                        <Button size="sm" className="h-7 text-xs">
-                          <ShoppingBag className="w-3 h-3 ml-1" />
+                        <Button size="sm" className="h-7 text-xs" onClick={() => {
+                          setCartContext({ channel: 'branch_online', branchId: id, branchName: language === 'ar' ? branch.name : branch.nameEn });
+                          addItem({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category });
+                          toast({ title: language === 'ar' ? 'تمت الإضافة' : 'Added', description: product.name });
+                        }}>
+                          <ShoppingCart className="w-3 h-3 ml-1" />
                           {language === 'ar' ? 'أضف' : 'Add'}
                         </Button>
                       </div>

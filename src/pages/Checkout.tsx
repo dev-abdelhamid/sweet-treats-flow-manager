@@ -10,17 +10,19 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   ShoppingCart, CreditCard, Truck, MapPin, Phone, User, ChevronRight,
-  CheckCircle, Clock, Shield
+  CheckCircle, Clock, Shield, Store
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
+import { realBranches } from '@/data/realBranches';
 
 const Checkout = () => {
   const { language, t, dir } = useLanguage();
-  const { items, getTotal, clearCart, getItemCount } = useCartStore();
+  const { items, getTotal, clearCart, getItemCount, cartContext, deliveryMethod, pickupBranchId, setDeliveryMethod, setPickupBranchId } = useCartStore();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -33,12 +35,18 @@ const Checkout = () => {
     notes: '',
   });
   const [paymentMethod, setPaymentMethod] = useState('cash');
-  const [deliveryOption, setDeliveryOption] = useState('standard');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const total = getTotal();
-  const deliveryFee = deliveryOption === 'express' ? 30 : total >= 200 ? 0 : 20;
+  const deliveryFee = deliveryMethod === 'pickup' ? 0 : total >= 200 ? 0 : 20;
   const grandTotal = total + deliveryFee;
+
+  const activeBranches = realBranches.filter(b => b.isActive);
+
+  // Determine source label
+  const sourceLabel = cartContext?.channel === 'branch_online' 
+    ? (language === 'ar' ? `طلب من فرع: ${cartContext.branchName}` : `Order from: ${cartContext.branchName}`)
+    : (language === 'ar' ? 'طلب من المتجر' : 'Store order');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -47,7 +55,7 @@ const Checkout = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.name || !formData.phone || !formData.city || !formData.address) {
+    if (deliveryMethod === 'delivery' && (!formData.name || !formData.phone || !formData.city || !formData.address)) {
       toast({
         title: language === 'ar' ? 'أكمل البيانات المطلوبة' : 'Complete required fields',
         variant: 'destructive',
@@ -55,13 +63,27 @@ const Checkout = () => {
       return;
     }
 
+    if (deliveryMethod === 'pickup' && (!formData.name || !formData.phone)) {
+      toast({
+        title: language === 'ar' ? 'أدخل الاسم ورقم الجوال' : 'Enter name and phone',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (deliveryMethod === 'pickup' && !pickupBranchId) {
+      toast({
+        title: language === 'ar' ? 'اختر فرع الاستلام' : 'Select pickup branch',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
-    // Simulate order submission
     setTimeout(() => {
       const orderId = `ORD-${Date.now()}`;
       
-      // Save order to localStorage
       const orders = JSON.parse(localStorage.getItem('aljoudia-orders') || '[]');
       orders.push({
         id: orderId,
@@ -69,7 +91,10 @@ const Checkout = () => {
         total: grandTotal,
         customer: formData,
         paymentMethod,
-        deliveryOption,
+        deliveryMethod,
+        pickupBranchId: deliveryMethod === 'pickup' ? pickupBranchId : null,
+        channel: cartContext?.channel || 'factory_retail',
+        sourceBranchId: cartContext?.branchId,
         status: 'pending',
         createdAt: new Date().toISOString(),
       });
@@ -136,7 +161,12 @@ const Checkout = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-bold mb-8">{language === 'ar' ? 'إتمام الطلب' : 'Checkout'}</h1>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold">{language === 'ar' ? 'إتمام الطلب' : 'Checkout'}</h1>
+          <Badge variant="outline" className="text-sm">
+            {sourceLabel}
+          </Badge>
+        </div>
 
         <form onSubmit={handleSubmit}>
           <div className="grid lg:grid-cols-3 gap-8">
@@ -168,65 +198,106 @@ const Checkout = () => {
                 </CardContent>
               </Card>
 
-              {/* Delivery Address */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-primary" />
-                    {language === 'ar' ? 'عنوان التوصيل' : 'Delivery Address'}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="city">{language === 'ar' ? 'المدينة' : 'City'} *</Label>
-                    <Input id="city" name="city" value={formData.city} onChange={handleInputChange} className="mt-1" />
-                  </div>
-                  <div>
-                    <Label htmlFor="address">{language === 'ar' ? 'العنوان التفصيلي' : 'Detailed Address'} *</Label>
-                    <Textarea id="address" name="address" value={formData.address} onChange={handleInputChange} className="mt-1" rows={3} />
-                  </div>
-                  <div>
-                    <Label htmlFor="notes">{language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}</Label>
-                    <Textarea id="notes" name="notes" value={formData.notes} onChange={handleInputChange} className="mt-1" rows={2} />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Delivery Option */}
+              {/* Delivery Method: Pickup vs Delivery */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Truck className="w-5 h-5 text-primary" />
-                    {language === 'ar' ? 'خيار التوصيل' : 'Delivery Option'}
+                    {language === 'ar' ? 'طريقة الاستلام' : 'Fulfillment Method'}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <RadioGroup value={deliveryOption} onValueChange={setDeliveryOption} className="space-y-3">
-                    <div className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${deliveryOption === 'standard' ? 'border-primary bg-primary/5' : 'border-border'}`}>
+                  <RadioGroup value={deliveryMethod} onValueChange={(v) => setDeliveryMethod(v as 'pickup' | 'delivery')} className="space-y-3">
+                    <div className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${deliveryMethod === 'delivery' ? 'border-primary bg-primary/5' : 'border-border'}`}>
                       <div className="flex items-center gap-3">
-                        <RadioGroupItem value="standard" id="standard" />
-                        <Label htmlFor="standard" className="cursor-pointer">
-                          <span className="font-medium">{language === 'ar' ? 'توصيل عادي' : 'Standard Delivery'}</span>
-                          <p className="text-sm text-muted-foreground">{language === 'ar' ? '2-4 ساعات' : '2-4 hours'}</p>
+                        <RadioGroupItem value="delivery" id="delivery-method" />
+                        <Label htmlFor="delivery-method" className="cursor-pointer">
+                          <span className="font-medium flex items-center gap-2">
+                            <Truck className="w-4 h-4" />
+                            {language === 'ar' ? 'توصيل للعنوان' : 'Home Delivery'}
+                          </span>
+                          <p className="text-sm text-muted-foreground">{language === 'ar' ? 'نوصل لباب بيتك' : 'We deliver to your door'}</p>
                         </Label>
                       </div>
                       <span className="font-semibold text-primary">
                         {total >= 200 ? (language === 'ar' ? 'مجاني' : 'Free') : `20 ${t('sar')}`}
                       </span>
                     </div>
-                    <div className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${deliveryOption === 'express' ? 'border-primary bg-primary/5' : 'border-border'}`}>
+                    <div className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-all ${deliveryMethod === 'pickup' ? 'border-primary bg-primary/5' : 'border-border'}`}>
                       <div className="flex items-center gap-3">
-                        <RadioGroupItem value="express" id="express" />
-                        <Label htmlFor="express" className="cursor-pointer">
-                          <span className="font-medium">{language === 'ar' ? 'توصيل سريع' : 'Express Delivery'}</span>
-                          <p className="text-sm text-muted-foreground">{language === 'ar' ? 'خلال ساعة' : 'Within 1 hour'}</p>
+                        <RadioGroupItem value="pickup" id="pickup-method" />
+                        <Label htmlFor="pickup-method" className="cursor-pointer">
+                          <span className="font-medium flex items-center gap-2">
+                            <Store className="w-4 h-4" />
+                            {language === 'ar' ? 'استلام من الفرع' : 'Branch Pickup'}
+                          </span>
+                          <p className="text-sm text-muted-foreground">{language === 'ar' ? 'اختر أقرب فرع لك' : 'Choose your nearest branch'}</p>
                         </Label>
                       </div>
-                      <span className="font-semibold text-primary">30 {t('sar')}</span>
+                      <span className="font-semibold text-primary">{language === 'ar' ? 'مجاني' : 'Free'}</span>
                     </div>
                   </RadioGroup>
                 </CardContent>
               </Card>
+
+              {/* Pickup Branch Selector */}
+              {deliveryMethod === 'pickup' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Store className="w-5 h-5 text-primary" />
+                      {language === 'ar' ? 'اختر فرع الاستلام' : 'Select Pickup Branch'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {activeBranches.map((b) => (
+                        <div
+                          key={b.id}
+                          onClick={() => setPickupBranchId(b.id)}
+                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${pickupBranchId === b.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30'}`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <MapPin className={`w-5 h-5 mt-0.5 ${pickupBranchId === b.id ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <div>
+                              <h4 className="font-medium text-foreground">{language === 'ar' ? b.name : b.nameEn}</h4>
+                              <p className="text-xs text-muted-foreground">{language === 'ar' ? `${b.city} - ${b.address}` : `${b.cityEn} - ${b.addressEn}`}</p>
+                              <p className="text-xs text-muted-foreground mt-1" dir="ltr">{b.phone}</p>
+                              {b.isMain && <Badge variant="secondary" className="mt-1 text-xs">{language === 'ar' ? 'الفرع الرئيسي' : 'Main Branch'}</Badge>}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Delivery Address - only for delivery */}
+              {deliveryMethod === 'delivery' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-primary" />
+                      {language === 'ar' ? 'عنوان التوصيل' : 'Delivery Address'}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label htmlFor="city">{language === 'ar' ? 'المدينة' : 'City'} *</Label>
+                      <Input id="city" name="city" value={formData.city} onChange={handleInputChange} className="mt-1" />
+                    </div>
+                    <div>
+                      <Label htmlFor="address">{language === 'ar' ? 'العنوان التفصيلي' : 'Detailed Address'} *</Label>
+                      <Textarea id="address" name="address" value={formData.address} onChange={handleInputChange} className="mt-1" rows={3} />
+                    </div>
+                    <div>
+                      <Label htmlFor="notes">{language === 'ar' ? 'ملاحظات إضافية' : 'Additional Notes'}</Label>
+                      <Textarea id="notes" name="notes" value={formData.notes} onChange={handleInputChange} className="mt-1" rows={2} />
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Payment Method */}
               <Card>
@@ -283,13 +354,32 @@ const Checkout = () => {
                     </div>
                   ))}
 
+                  {/* Fulfillment info */}
+                  <div className="bg-secondary/30 rounded-lg p-3 text-sm space-y-1">
+                    <div className="flex items-center gap-2 text-foreground font-medium">
+                      {deliveryMethod === 'pickup' ? <Store className="w-4 h-4 text-primary" /> : <Truck className="w-4 h-4 text-primary" />}
+                      {deliveryMethod === 'pickup' 
+                        ? (language === 'ar' ? 'استلام من الفرع' : 'Branch Pickup')
+                        : (language === 'ar' ? 'توصيل للعنوان' : 'Home Delivery')
+                      }
+                    </div>
+                    {deliveryMethod === 'pickup' && pickupBranchId && (
+                      <p className="text-muted-foreground text-xs">
+                        {language === 'ar' 
+                          ? realBranches.find(b => b.id === pickupBranchId)?.name 
+                          : realBranches.find(b => b.id === pickupBranchId)?.nameEn
+                        }
+                      </p>
+                    )}
+                  </div>
+
                   <div className="border-t pt-4 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>{language === 'ar' ? 'المجموع الفرعي' : 'Subtotal'}</span>
                       <span>{total.toFixed(2)} {t('sar')}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span>{language === 'ar' ? 'التوصيل' : 'Delivery'}</span>
+                      <span>{deliveryMethod === 'pickup' ? (language === 'ar' ? 'الاستلام' : 'Pickup') : (language === 'ar' ? 'التوصيل' : 'Delivery')}</span>
                       <span>{deliveryFee === 0 ? (language === 'ar' ? 'مجاني' : 'Free') : `${deliveryFee} ${t('sar')}`}</span>
                     </div>
                     <div className="flex justify-between font-bold text-lg pt-2 border-t">

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { OrderChannel, DeliveryMethod } from './aljoudiaStore';
 
 export interface CartItem {
   id: string;
@@ -10,8 +11,21 @@ export interface CartItem {
   category?: string;
 }
 
+export interface CartContext {
+  channel: OrderChannel;
+  branchId?: string;
+  branchName?: string;
+}
+
 interface CartState {
   items: CartItem[];
+  cartContext: CartContext | null;
+  deliveryMethod: DeliveryMethod;
+  pickupBranchId: string | null;
+
+  setCartContext: (ctx: CartContext) => void;
+  setDeliveryMethod: (method: DeliveryMethod) => void;
+  setPickupBranchId: (branchId: string | null) => void;
   addItem: (item: Omit<CartItem, 'quantity'>) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -24,6 +38,22 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      cartContext: null,
+      deliveryMethod: 'delivery',
+      pickupBranchId: null,
+
+      setCartContext: (ctx) => {
+        const current = get().cartContext;
+        // If switching context (different channel/branch), clear cart
+        if (current && (current.channel !== ctx.channel || current.branchId !== ctx.branchId)) {
+          set({ items: [], cartContext: ctx });
+        } else {
+          set({ cartContext: ctx });
+        }
+      },
+
+      setDeliveryMethod: (method) => set({ deliveryMethod: method }),
+      setPickupBranchId: (branchId) => set({ pickupBranchId: branchId }),
       
       addItem: (item) => set((state) => {
         const existingItem = state.items.find((i) => i.id === item.id);
@@ -47,7 +77,7 @@ export const useCartStore = create<CartState>()(
           : state.items.map((i) => (i.id === id ? { ...i, quantity } : i)),
       })),
       
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], cartContext: null, deliveryMethod: 'delivery', pickupBranchId: null }),
       
       getTotal: () => {
         const state = get();
