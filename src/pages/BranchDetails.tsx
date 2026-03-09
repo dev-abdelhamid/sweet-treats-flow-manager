@@ -12,12 +12,14 @@ import {
   ArrowRight, ArrowLeft, MapPin, Phone, Mail, Clock, Users, TrendingUp, 
   Package, ShoppingBag, Search, Star, ChevronRight, Navigation, Heart,
   Truck, Award, Calendar, MessageCircle, Share2, Camera, Gift, Sparkles,
-  CheckCircle2
+  CheckCircle2, ShoppingCart
 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useBranchProducts } from '@/hooks/useStoreProducts';
 import { initialDepartments } from '@/data/departments';
 import { realBranches, getBranchById } from '@/data/realBranches';
+import { useCartStore } from '@/store/cartStore';
+import { useToast } from '@/hooks/use-toast';
 
 const BranchDetails = () => {
   const { id } = useParams();
