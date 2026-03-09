@@ -112,10 +112,14 @@ export interface Product {
   updatedAt: string;
 }
 
+export type OrderChannel = 'branch_pos' | 'branch_online' | 'factory_retail' | 'factory_wholesale' | 'custom_order' | 'branch_restock';
+export type DeliveryMethod = 'pickup' | 'delivery';
+
 export interface Order {
   id: string;
   branchId: string;
   branchName: string;
+  channel: OrderChannel;
   products: {
     productId: string;
     productName: string;
@@ -126,6 +130,15 @@ export interface Order {
   status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'ready' | 'approved' | 'partially_available' | 'delivered';
   priority?: 'low' | 'medium' | 'high';
   requestedDeliveryDate: string;
+  deliveryMethod?: DeliveryMethod;
+  pickupBranchId?: string;
+  customerInfo?: {
+    name: string;
+    phone: string;
+    email?: string;
+    address?: string;
+    city?: string;
+  };
   notes?: string;
   createdAt: string;
   updatedAt: string;
