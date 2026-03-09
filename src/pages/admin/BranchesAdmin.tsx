@@ -287,7 +287,7 @@ const BranchesAdmin = () => {
                       />
                     </div>
                   </div>
-                  <Button className="bg-primary hover:bg-primary/90">
+                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleOpenAddBranch}>
                     <Plus className="w-4 h-4 ml-2" />
                     إضافة فرع جديد
                   </Button>
