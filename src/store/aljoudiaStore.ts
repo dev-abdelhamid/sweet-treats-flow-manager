@@ -20,11 +20,35 @@ export interface User {
 export interface Branch {
   id: string;
   name: string;
-  location: string;
-  manager: string;
+  nameEn?: string;
+  code?: string;
+  location?: string;
+  address?: string;
+  addressEn?: string;
+  city?: string;
+  cityEn?: string;
+  manager?: string;
+  managerPhone?: string;
   phone: string;
-  email: string;
+  email?: string;
   isActive: boolean;
+  isMain?: boolean;
+  lat?: number;
+  lng?: number;
+  image?: string;
+  galleryImages?: string[];
+  workingHours?: {
+    weekdays: string;
+    weekdaysEn: string;
+    friday: string;
+    fridayEn: string;
+  };
+  facilities?: string[];
+  facilitiesEn?: string[];
+  description?: string;
+  descriptionEn?: string;
+  rating?: number;
+  reviews?: number;
   totalOrders: number;
   totalReturns: number;
   createdAt: string;

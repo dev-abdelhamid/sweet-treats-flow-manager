@@ -29,13 +29,93 @@ const BranchesAdmin = () => {
   const [activeTab, setActiveTab] = useState('branches');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEmployeeDialogOpen, setIsEmployeeDialogOpen] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState<RealBranch | null>(null);
+  const [selectedBranch, setSelectedBranch] = useState<any>(null);
   const [editingEmployee, setEditingEmployee] = useState<any>(null);
   const { toast } = useToast();
 
   // Store
-  const { users, addUser, updateUser, deleteUser } = useAljoudiaStore();
+  const { users, addUser, updateUser, deleteUser, branches, addBranch, updateBranch, deleteBranch } = useAljoudiaStore();
   const employees = users.filter(u => branchRoles.includes(u.role as BranchRole));
+
+  // Initialize branches if empty
+  useEffect(() => {
+    if (branches.length === 0) {
+      realBranches.forEach(branch => {
+        addBranch({
+          ...branch,
+          location: branch.city,
+          manager: '',
+          email: '',
+        });
+      });
+    }
+  }, [branches.length, addBranch]);
+
+  // Branch Form
+  const [branchForm, setBranchForm] = useState({
+    name: '',
+    city: '',
+    address: '',
+    phone: '',
+    isActive: true,
+  });
+
+  const handleOpenAddBranch = () => {
+    setSelectedBranch(null);
+    setBranchForm({ name: '', city: '', address: '', phone: '', isActive: true });
+    setIsDialogOpen(true);
+  };
+
+  const handleOpenEditBranch = (branch: any) => {
+    setSelectedBranch(branch);
+    setBranchForm({
+      name: branch.name || '',
+      city: branch.city || branch.location || '',
+      address: branch.address || '',
+      phone: branch.phone || '',
+      isActive: branch.isActive !== false,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveBranch = () => {
+    if (!branchForm.name || !branchForm.city) {
+      toast({ title: 'خطأ', description: 'يرجى ملء الحقول المطلوبة', variant: 'destructive' });
+      return;
+    }
+    if (selectedBranch) {
+      updateBranch(selectedBranch.id, {
+        name: branchForm.name,
+        city: branchForm.city,
+        location: branchForm.city,
+        address: branchForm.address,
+        phone: branchForm.phone,
+        isActive: branchForm.isActive,
+      });
+      toast({ title: 'تم التحديث', description: 'تم تحديث بيانات الفرع بنجاح' });
+    } else {
+      addBranch({
+        name: branchForm.name,
+        city: branchForm.city,
+        location: branchForm.city,
+        address: branchForm.address,
+        phone: branchForm.phone,
+        isActive: branchForm.isActive,
+        manager: '',
+        email: '',
+        image: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800&h=400&fit=crop', // default image
+      });
+      toast({ title: 'تمت الإضافة', description: 'تم إضافة الفرع بنجاح' });
+    }
+    setIsDialogOpen(false);
+  };
+
+  const handleDeleteBranch = (id: string) => {
+    if (confirm('هل أنت متأكد من حذف هذا الفرع؟')) {
+      deleteBranch(id);
+      toast({ title: 'تم الحذف', description: 'تم حذف الفرع' });
+    }
+  };
 
   // نموذج الموظف
   const [employeeForm, setEmployeeForm] = useState({
@@ -105,9 +185,9 @@ const BranchesAdmin = () => {
       : { label: 'غير نشط', className: 'bg-gray-100 text-gray-800' };
   };
 
-  const filteredBranches = realBranches.filter(branch =>
+  const filteredBranches = branches.filter(branch =>
     branch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    branch.city.toLowerCase().includes(searchTerm.toLowerCase())
+    (branch.city && branch.city.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const filteredEmployees = employees.filter(emp =>
@@ -116,8 +196,8 @@ const BranchesAdmin = () => {
   );
 
   const stats = {
-    totalBranches: realBranches.length,
-    activeBranches: realBranches.filter(b => b.isActive).length,
+    totalBranches: branches.length,
+    activeBranches: branches.filter(b => b.isActive).length,
     totalEmployees: employees.length,
     managers: employees.filter(e => e.role === 'branch_manager').length,
   };
@@ -207,7 +287,7 @@ const BranchesAdmin = () => {
                       />
                     </div>
                   </div>
-                  <Button className="bg-primary hover:bg-primary/90">
+                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleOpenAddBranch}>
                     <Plus className="w-4 h-4 ml-2" />
                     إضافة فرع جديد
                   </Button>
@@ -262,11 +342,11 @@ const BranchesAdmin = () => {
                               عرض
                             </Button>
                           </Link>
-                          <Button variant="outline" size="sm" className="gap-2">
+                          <Button variant="outline" size="sm" className="gap-2" onClick={() => handleOpenEditBranch(branch)}>
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button variant="outline" size="sm" className="gap-2 text-red-600 hover:text-red-700">
-                            <Settings className="w-4 h-4" />
+                          <Button variant="outline" size="sm" className="gap-2 text-destructive hover:text-destructive/90" onClick={() => handleDeleteBranch(branch.id)}>
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </CardContent>
@@ -315,7 +395,7 @@ const BranchesAdmin = () => {
                   </TableHeader>
                   <TableBody>
                     {filteredEmployees.map((employee) => {
-                      const branch = realBranches.find(b => b.id === employee.branchId);
+                      const branch = branches.find(b => b.id === employee.branchId);
                       return (
                         <TableRow key={employee.id}>
                           <TableCell className="font-medium">
@@ -385,6 +465,62 @@ const BranchesAdmin = () => {
           </TabsContent>
         </Tabs>
 
+        {/* Dialog إضافة/تعديل فرع */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{selectedBranch ? 'تعديل الفرع' : 'إضافة فرع جديد'}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>اسم الفرع *</Label>
+                <Input
+                  value={branchForm.name}
+                  onChange={(e) => setBranchForm({ ...branchForm, name: e.target.value })}
+                  placeholder="اسم الفرع"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>المدينة *</Label>
+                <Input
+                  value={branchForm.city}
+                  onChange={(e) => setBranchForm({ ...branchForm, city: e.target.value })}
+                  placeholder="المدينة"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>العنوان</Label>
+                <Input
+                  value={branchForm.address}
+                  onChange={(e) => setBranchForm({ ...branchForm, address: e.target.value })}
+                  placeholder="العنوان"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>رقم الهاتف</Label>
+                <Input
+                  value={branchForm.phone}
+                  onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })}
+                  placeholder="رقم الهاتف"
+                />
+              </div>
+              <div className="space-y-2 flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  checked={branchForm.isActive} 
+                  onChange={(e) => setBranchForm({ ...branchForm, isActive: e.target.checked })}
+                  id="isActiveBranch"
+                />
+                <Label htmlFor="isActiveBranch">فرع نشط</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>إلغاء</Button>
+              <Button onClick={handleSaveBranch}>{selectedBranch ? 'تحديث' : 'إضافة'}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         {/* Dialog إضافة/تعديل موظف */}
         <Dialog open={isEmployeeDialogOpen} onOpenChange={setIsEmployeeDialogOpen}>
           <DialogContent>
@@ -439,7 +575,7 @@ const BranchesAdmin = () => {
                     <SelectValue placeholder="اختر الفرع" />
                   </SelectTrigger>
                   <SelectContent>
-                    {realBranches.map(branch => (
+                    {branches.map(branch => (
                       <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
                     ))}
                   </SelectContent>
