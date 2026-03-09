@@ -34,8 +34,24 @@ const BranchesAdmin = () => {
   const { toast } = useToast();
 
   // Store
-  const { users, addUser, updateUser, deleteUser } = useAljoudiaStore();
+  const { users, addUser, updateUser, deleteUser, branches, addBranch, updateBranch, deleteBranch } = useAljoudiaStore();
   const employees = users.filter(u => branchRoles.includes(u.role as BranchRole));
+
+  // Initialize branches if empty
+  useEffect(() => {
+    if (branches.length === 0) {
+      realBranches.forEach(branch => {
+        addBranch({
+          ...branch,
+          location: branch.city,
+          manager: '',
+          email: '',
+          totalOrders: 0,
+          totalReturns: 0,
+        });
+      });
+    }
+  }, [branches.length, addBranch]);
 
   // نموذج الموظف
   const [employeeForm, setEmployeeForm] = useState({
