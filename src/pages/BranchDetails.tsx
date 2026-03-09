@@ -27,6 +27,8 @@ const BranchDetails = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeTab, setActiveTab] = useState('products');
+  const { addItem, setCartContext, getItemCount } = useCartStore();
+  const { toast } = useToast();
 
   const ArrowIcon = language === 'ar' ? ArrowRight : ArrowLeft;
 
