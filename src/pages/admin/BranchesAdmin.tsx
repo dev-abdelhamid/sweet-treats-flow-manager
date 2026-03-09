@@ -119,9 +119,9 @@ const BranchesAdmin = () => {
       : { label: 'غير نشط', className: 'bg-gray-100 text-gray-800' };
   };
 
-  const filteredBranches = realBranches.filter(branch =>
+  const filteredBranches = branches.filter(branch =>
     branch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    branch.city.toLowerCase().includes(searchTerm.toLowerCase())
+    (branch.city && branch.city.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const filteredEmployees = employees.filter(emp =>
