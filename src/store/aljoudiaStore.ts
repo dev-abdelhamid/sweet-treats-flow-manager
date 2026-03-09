@@ -1767,6 +1767,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-1',
             branchId: 'branch-alassiyah',
             branchName: 'الاسياح',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-1', productName: 'شابورة حلوه', quantity: 50, price: 8 },
               { productId: 'product-3', productName: 'بسبوسة', quantity: 10, price: 20 },
