@@ -465,6 +465,62 @@ const BranchesAdmin = () => {
           </TabsContent>
         </Tabs>
 
+        {/* Dialog إضافة/تعديل فرع */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{selectedBranch ? 'تعديل الفرع' : 'إضافة فرع جديد'}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>اسم الفرع *</Label>
+                <Input
+                  value={branchForm.name}
+                  onChange={(e) => setBranchForm({ ...branchForm, name: e.target.value })}
+                  placeholder="اسم الفرع"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>المدينة *</Label>
+                <Input
+                  value={branchForm.city}
+                  onChange={(e) => setBranchForm({ ...branchForm, city: e.target.value })}
+                  placeholder="المدينة"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>العنوان</Label>
+                <Input
+                  value={branchForm.address}
+                  onChange={(e) => setBranchForm({ ...branchForm, address: e.target.value })}
+                  placeholder="العنوان"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>رقم الهاتف</Label>
+                <Input
+                  value={branchForm.phone}
+                  onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })}
+                  placeholder="رقم الهاتف"
+                />
+              </div>
+              <div className="space-y-2 flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  checked={branchForm.isActive} 
+                  onChange={(e) => setBranchForm({ ...branchForm, isActive: e.target.checked })}
+                  id="isActiveBranch"
+                />
+                <Label htmlFor="isActiveBranch">فرع نشط</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>إلغاء</Button>
+              <Button onClick={handleSaveBranch}>{selectedBranch ? 'تحديث' : 'إضافة'}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         {/* Dialog إضافة/تعديل موظف */}
         <Dialog open={isEmployeeDialogOpen} onOpenChange={setIsEmployeeDialogOpen}>
           <DialogContent>
