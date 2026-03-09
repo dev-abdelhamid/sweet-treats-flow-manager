@@ -29,7 +29,7 @@ const BranchesAdmin = () => {
   const [activeTab, setActiveTab] = useState('branches');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEmployeeDialogOpen, setIsEmployeeDialogOpen] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState<RealBranch | null>(null);
+  const [selectedBranch, setSelectedBranch] = useState<any>(null);
   const [editingEmployee, setEditingEmployee] = useState<any>(null);
   const { toast } = useToast();
 
