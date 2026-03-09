@@ -395,7 +395,7 @@ const BranchesAdmin = () => {
                   </TableHeader>
                   <TableBody>
                     {filteredEmployees.map((employee) => {
-                      const branch = realBranches.find(b => b.id === employee.branchId);
+                      const branch = branches.find(b => b.id === employee.branchId);
                       return (
                         <TableRow key={employee.id}>
                           <TableCell className="font-medium">
