@@ -331,7 +331,7 @@ const BranchesAdmin = () => {
                           </div>
                           <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4 text-primary" />
-                            <span className="text-xs">{branch.workingHours.weekdays}</span>
+                            <span className="text-xs">{branch.workingHours?.weekdays || 'غير محدد'}</span>
                           </div>
                         </div>
                         
