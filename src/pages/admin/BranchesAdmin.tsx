@@ -575,7 +575,7 @@ const BranchesAdmin = () => {
                     <SelectValue placeholder="اختر الفرع" />
                   </SelectTrigger>
                   <SelectContent>
-                    {realBranches.map(branch => (
+                    {branches.map(branch => (
                       <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
                     ))}
                   </SelectContent>
