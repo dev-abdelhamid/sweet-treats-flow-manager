@@ -51,6 +51,72 @@ const BranchesAdmin = () => {
     }
   }, [branches.length, addBranch]);
 
+  // Branch Form
+  const [branchForm, setBranchForm] = useState({
+    name: '',
+    city: '',
+    address: '',
+    phone: '',
+    isActive: true,
+  });
+
+  const handleOpenAddBranch = () => {
+    setSelectedBranch(null);
+    setBranchForm({ name: '', city: '', address: '', phone: '', isActive: true });
+    setIsDialogOpen(true);
+  };
+
+  const handleOpenEditBranch = (branch: any) => {
+    setSelectedBranch(branch);
+    setBranchForm({
+      name: branch.name || '',
+      city: branch.city || branch.location || '',
+      address: branch.address || '',
+      phone: branch.phone || '',
+      isActive: branch.isActive !== false,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveBranch = () => {
+    if (!branchForm.name || !branchForm.city) {
+      toast({ title: 'خطأ', description: 'يرجى ملء الحقول المطلوبة', variant: 'destructive' });
+      return;
+    }
+    if (selectedBranch) {
+      updateBranch(selectedBranch.id, {
+        name: branchForm.name,
+        city: branchForm.city,
+        location: branchForm.city,
+        address: branchForm.address,
+        phone: branchForm.phone,
+        isActive: branchForm.isActive,
+      });
+      toast({ title: 'تم التحديث', description: 'تم تحديث بيانات الفرع بنجاح' });
+    } else {
+      addBranch({
+        name: branchForm.name,
+        city: branchForm.city,
+        location: branchForm.city,
+        address: branchForm.address,
+        phone: branchForm.phone,
+        isActive: branchForm.isActive,
+        manager: '',
+        email: '',
+        image: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=800&h=400&fit=crop', // default image
+      });
+      toast({ title: 'تمت الإضافة', description: 'تم إضافة الفرع بنجاح' });
+    }
+    setIsDialogOpen(false);
+  };
+
+  const handleDeleteBranch = (id: string) => {
+    if (confirm('هل أنت متأكد من حذف هذا الفرع؟')) {
+      deleteBranch(id);
+      toast({ title: 'تم الحذف', description: 'تم حذف الفرع' });
+    }
+  };
+
   // نموذج الموظف
   const [employeeForm, setEmployeeForm] = useState({
     name: '',
