@@ -327,8 +327,12 @@ const BranchDetails = () => {
                       <p className="text-xs text-muted-foreground mb-2">{product.category}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-primary font-bold text-sm">{product.price} {t('sar')}</span>
-                        <Button size="sm" className="h-7 text-xs">
-                          <ShoppingBag className="w-3 h-3 ml-1" />
+                        <Button size="sm" className="h-7 text-xs" onClick={() => {
+                          setCartContext({ channel: 'branch_online', branchId: id, branchName: language === 'ar' ? branch.name : branch.nameEn });
+                          addItem({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category });
+                          toast({ title: language === 'ar' ? 'تمت الإضافة' : 'Added', description: product.name });
+                        }}>
+                          <ShoppingCart className="w-3 h-3 ml-1" />
                           {language === 'ar' ? 'أضف' : 'Add'}
                         </Button>
                       </div>
