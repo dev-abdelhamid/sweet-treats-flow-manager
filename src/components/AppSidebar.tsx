@@ -43,6 +43,7 @@ const AppSidebar = () => {
     { title: 'المنتجات المتاحة', url: '/admin/available-products', icon: Package },
     { title: 'قنوات البيع والأسعار', url: '/admin/product-channels', icon: Store },
     { title: 'التعبئة والشحن', url: '/admin/packing', icon: Truck },
+    { title: 'إدارة مبيعات المصنع', url: '/admin/factory-sales', icon: ShoppingCart },
   ];
 
   const managementItems = [
