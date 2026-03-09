@@ -196,8 +196,8 @@ const BranchesAdmin = () => {
   );
 
   const stats = {
-    totalBranches: realBranches.length,
-    activeBranches: realBranches.filter(b => b.isActive).length,
+    totalBranches: branches.length,
+    activeBranches: branches.filter(b => b.isActive).length,
     totalEmployees: employees.length,
     managers: employees.filter(e => e.role === 'branch_manager').length,
   };
