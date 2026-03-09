@@ -46,8 +46,6 @@ const BranchesAdmin = () => {
           location: branch.city,
           manager: '',
           email: '',
-          totalOrders: 0,
-          totalReturns: 0,
         });
       });
     }
