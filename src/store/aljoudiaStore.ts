@@ -1799,6 +1799,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-3',
             branchId: 'branch-alqawara',
             branchName: 'القوارة',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-4', productName: 'كنافة نابلسية', quantity: 8, price: 30 },
             ],

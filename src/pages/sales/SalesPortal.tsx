@@ -151,6 +151,7 @@ const SalesPortal = () => {
     useAljoudiaStore.getState().addOrder({
       branchId: 'branch-sales',
       branchName: `جملة: ${selectedCustomer.companyName || selectedCustomer.name}`,
+      channel: 'factory_wholesale',
       products: cart.map(item => ({
         productId: item.productId,
         productName: item.productName,

@@ -757,6 +757,7 @@ class MockDatabase {
         id: 'order-1',
         branchId: 'branch-1',
         branchName: 'فرع الرياض الرئيسي',
+        channel: 'branch_restock',
         products: [
           {
             productId: 'product-1',
