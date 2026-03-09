@@ -1783,6 +1783,7 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
             id: 'order-2',
             branchId: 'branch-alkabra',
             branchName: 'رياض الخبراء',
+            channel: 'branch_restock',
             products: [
               { productId: 'product-2', productName: 'كيكة الشوكولاتة', quantity: 5, price: 45 },
               { productId: 'product-6', productName: 'فطيرة جبن', quantity: 30, price: 5 },
