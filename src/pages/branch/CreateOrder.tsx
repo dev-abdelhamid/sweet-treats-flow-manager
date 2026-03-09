@@ -649,7 +649,7 @@ const CreateOrder = () => {
                         <TableCell>
                           {new Date(order.createdAt).toLocaleDateString('ar-SA')}
                         </TableCell>
-                        <TableCell>{order.products.length} منتج</TableCell>
+                        <TableCell>{(order.products || order.items || []).length} منتج</TableCell>
                         <TableCell className="font-medium text-primary">
                           {order.totalAmount} ر.س
                         </TableCell>
