@@ -236,14 +236,26 @@ const ProductionSchedule = () => {
       case 'admin': return 'bg-purple-100 text-purple-800';
       case 'technical': return 'bg-indigo-100 text-indigo-800';
       case 'chef': return 'bg-amber-100 text-amber-800';
-      case 'auto': return 'bg-cyan-100 text-cyan-800';
+      case 'auto': case 'low_stock': return 'bg-cyan-100 text-cyan-800';
       case 'branch_order': return 'bg-emerald-100 text-emerald-800';
+      case 'wholesale': return 'bg-orange-100 text-orange-800';
+      case 'custom_order': return 'bg-pink-100 text-pink-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getSourceLabel = (s: string) => {
-    switch (s) { case 'admin': return 'الإدارة'; case 'technical': return 'الفنية'; case 'chef': return 'شيف'; case 'auto': return 'تلقائي'; case 'branch_order': return 'طلب فرع'; default: return s; }
+    switch (s) {
+      case 'admin': return 'إنتاج داخلي';
+      case 'technical': return 'الفنية';
+      case 'chef': return 'شيف';
+      case 'auto': return 'تلقائي';
+      case 'low_stock': return 'مخزون منخفض';
+      case 'branch_order': return 'طلب فرع';
+      case 'wholesale': return 'طلب جملة';
+      case 'custom_order': return 'طلب مخصص';
+      default: return s;
+    }
   };
 
   const handleAddSlot = () => {
