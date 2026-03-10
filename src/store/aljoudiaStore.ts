@@ -237,17 +237,23 @@ export interface BranchOrder {
   updatedAt: string;
 }
 
+export type ProductionSourceType = 'branch_restock' | 'internal_production' | 'wholesale_order' | 'custom_order' | 'low_stock_auto';
+
 export interface ProductionTask {
   id: string;
   branchOrderId: string;
   productId: string;
   productName: string;
   quantity: number;
+  producedQuantity?: number;
   departmentId: string;
   chefId?: string;
   chefName?: string;
   status: 'pending' | 'assigned' | 'accepted' | 'in_progress' | 'completed' | 'rejected';
   priority: 'low' | 'medium' | 'high';
+  sourceType: ProductionSourceType;
+  sourceLabel?: string;
+  sourceBranchName?: string;
   dueDate: string;
   notes?: string;
   assignedAt?: string;
