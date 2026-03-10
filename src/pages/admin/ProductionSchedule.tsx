@@ -297,16 +297,26 @@ const ProductionSchedule = () => {
     if (!selectedSlot) return;
     const qty = parseInt(producedQty) || selectedSlot.quantity;
 
-    // Update schedule
-    setSchedule(prev => prev.map(s =>
-      s.id === selectedSlot.id ? { ...s, status: 'completed' as const, producedQuantity: qty } : s
-    ));
-
-    // Update factory inventory - add produced quantity
-    if (selectedSlot.productId) {
-      const invItem = initialFactoryInventory.find(i => i.productId === selectedSlot.productId);
-      if (invItem) {
-        // Use store if available
+    if (selectedSlot.productionTaskId) {
+      // Store production task - use store method (handles inventory + notifications)
+      const task = productionTasks.find(t => t.id === selectedSlot.productionTaskId);
+      if (task) {
+        // Update produced quantity first
+        const store = useAljoudiaStore.getState();
+        store.productionTasks.forEach(t => {
+          if (t.id === selectedSlot.productionTaskId) {
+            t.producedQuantity = qty;
+          }
+        });
+        completeProductionTask(selectedSlot.productionTaskId);
+      }
+    } else {
+      // Manual slot
+      setManualSlots(prev => prev.map(s =>
+        s.id === selectedSlot.id ? { ...s, status: 'completed' as const, producedQuantity: qty } : s
+      ));
+      // Update factory inventory
+      if (selectedSlot.productId) {
         const existing = factoryInventory.find(f => f.productId === selectedSlot.productId);
         if (existing) {
           updateFactoryInventory(selectedSlot.productId, existing.quantity + qty);
