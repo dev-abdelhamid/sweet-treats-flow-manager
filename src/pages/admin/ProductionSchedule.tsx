@@ -37,9 +37,10 @@ interface ScheduleSlot {
   unit: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'scheduled' | 'in_progress' | 'completed' | 'delayed';
-  source: 'admin' | 'technical' | 'chef' | 'auto' | 'branch_order';
+  source: 'admin' | 'technical' | 'chef' | 'auto' | 'branch_order' | 'wholesale' | 'custom_order' | 'low_stock';
   sourceLabel: string;
   branchOrderId?: string;
+  productionTaskId?: string;
   date: string;
   startTime: string;
   endTime: string;
