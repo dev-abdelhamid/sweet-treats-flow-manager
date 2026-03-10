@@ -16,6 +16,7 @@ import {
   CheckCircle, Clock, Shield, Store
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useAljoudiaStore } from '@/store/aljoudiaStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
 import { realBranches } from '@/data/realBranches';
