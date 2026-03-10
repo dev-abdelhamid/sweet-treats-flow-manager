@@ -277,7 +277,13 @@ const ProductionSchedule = () => {
   };
 
   const handleStartSlot = (slotId: string) => {
-    setSchedule(prev => prev.map(s => s.id === slotId ? { ...s, status: 'in_progress' as const } : s));
+    // If it's a store production task, use the store method
+    const slot = schedule.find(s => s.id === slotId);
+    if (slot?.productionTaskId) {
+      startProductionTask(slot.productionTaskId);
+    } else {
+      setManualSlots(prev => prev.map(s => s.id === slotId ? { ...s, status: 'in_progress' as const } : s));
+    }
     toast({ title: 'تم بدء المهمة' });
   };
 
