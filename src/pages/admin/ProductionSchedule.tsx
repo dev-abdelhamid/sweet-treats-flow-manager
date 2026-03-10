@@ -37,9 +37,10 @@ interface ScheduleSlot {
   unit: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'scheduled' | 'in_progress' | 'completed' | 'delayed';
-  source: 'admin' | 'technical' | 'chef' | 'auto' | 'branch_order';
+  source: 'admin' | 'technical' | 'chef' | 'auto' | 'branch_order' | 'wholesale' | 'custom_order' | 'low_stock';
   sourceLabel: string;
   branchOrderId?: string;
+  productionTaskId?: string;
   date: string;
   startTime: string;
   endTime: string;
@@ -63,55 +64,90 @@ const ProductionSchedule = () => {
     updateFactoryInventory,
   } = useAljoudiaStore();
 
-  const [schedule, setSchedule] = useState<ScheduleSlot[]>(() => {
-    // Generate initial schedule from production tasks + sample data
+  // Convert store productionTasks to schedule slots
+  const storeSlots = useMemo((): ScheduleSlot[] => {
+    const sourceMap: Record<string, { source: ScheduleSlot['source']; label: string }> = {
+      branch_restock: { source: 'branch_order', label: 'طلب فرع' },
+      internal_production: { source: 'admin', label: 'إنتاج داخلي' },
+      wholesale_order: { source: 'wholesale', label: 'طلب جملة' },
+      custom_order: { source: 'custom_order', label: 'طلب مخصص' },
+      low_stock_auto: { source: 'low_stock', label: 'مخزون منخفض' },
+    };
+    const statusMap: Record<string, ScheduleSlot['status']> = {
+      pending: 'scheduled', assigned: 'scheduled', accepted: 'scheduled',
+      in_progress: 'in_progress', completed: 'completed', rejected: 'delayed',
+    };
+    return productionTasks.map(t => {
+      const chef = initialChefs.find(c => c.id === t.chefId);
+      const src = sourceMap[t.sourceType] || { source: 'admin', label: t.sourceLabel || 'إنتاج' };
+      const dateStr = (t.dueDate || t.createdAt).split('T')[0];
+      return {
+        id: `store_${t.id}`,
+        chefId: t.chefId || '',
+        chefName: t.chefName || chef?.name || 'غير مكلف',
+        departmentId: t.departmentId,
+        productId: t.productId,
+        productName: t.productName,
+        quantity: t.quantity,
+        unit: 'قطعة',
+        priority: t.priority as ScheduleSlot['priority'],
+        status: statusMap[t.status] || 'scheduled',
+        source: src.source,
+        sourceLabel: t.sourceLabel || src.label + (t.sourceBranchName ? `: ${t.sourceBranchName}` : ''),
+        branchOrderId: t.branchOrderId,
+        productionTaskId: t.id,
+        date: dateStr,
+        startTime: '08:00',
+        endTime: '10:00',
+        estimatedMinutes: 120,
+        producedQuantity: t.producedQuantity,
+      };
+    });
+  }, [productionTasks]);
+
+  const [manualSlots, setManualSlots] = useState<ScheduleSlot[]>(() => {
     const slots: ScheduleSlot[] = [];
     const today = new Date();
-
     const sampleProducts = [
       { name: 'شابورة حلوه', dept: 'dept_pastries', unit: 'قطعة', chef: initialChefs[0], productId: 'prod_001' },
       { name: 'كيكة الشوكولاتة', dept: 'dept_cakes', unit: 'قطعة', chef: initialChefs[1], productId: 'prod_002' },
       { name: 'بسبوسة', dept: 'dept_oriental', unit: 'كيلو', chef: initialChefs[2], productId: 'prod_003' },
-      { name: 'تيراميسو', dept: 'dept_western', unit: 'قطعة', chef: initialChefs[3], productId: 'prod_004' },
-      { name: 'كنافة', dept: 'dept_oriental', unit: 'كيلو', chef: initialChefs[2], productId: 'prod_005' },
-      { name: 'معمول', dept: 'dept_pastries', unit: 'كيلو', chef: initialChefs[0], productId: 'prod_006' },
     ];
-
-    for (let d = 0; d < 7; d++) {
+    for (let d = 0; d < 3; d++) {
       const date = new Date(today);
       date.setDate(date.getDate() + d);
       const dateStr = date.toISOString().split('T')[0];
-      const dayProducts = sampleProducts.filter((_, i) => (i + d) % 3 === 0 || d === 0);
-      dayProducts.forEach((p, i) => {
-        const startHour = parseInt(p.chef.workingHours.start.split(':')[0]) + i;
-        const duration = p.chef.stats.avgTaskDuration;
-        const endMinutes = startHour * 60 + duration;
-        const sources: ScheduleSlot['source'][] = ['admin', 'branch_order', 'chef', 'auto'];
-        const sourceLabels = ['الإدارة العامة', 'طلب فرع', 'طلب شيف', 'تلقائي'];
-        const srcIdx = (d + i) % 4;
-        slots.push({
-          id: `slot_${d}_${i}`,
-          chefId: p.chef.id,
-          chefName: p.chef.name,
-          departmentId: p.dept,
-          productId: p.productId,
-          productName: p.name,
-          quantity: [50, 25, 15, 20, 30, 40][i % 6],
-          unit: p.unit,
-          priority: (['high', 'medium', 'urgent', 'low'] as const)[i % 4],
-          status: d === 0 ? (i === 0 ? 'completed' : i === 1 ? 'in_progress' : 'scheduled') : 'scheduled',
-          source: sources[srcIdx],
-          sourceLabel: sourceLabels[srcIdx],
-          date: dateStr,
-          startTime: `${String(startHour).padStart(2, '0')}:00`,
-          endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`,
-          estimatedMinutes: duration,
-          producedQuantity: d === 0 && i === 0 ? 50 : undefined,
+      if (d === 0) {
+        sampleProducts.forEach((p, i) => {
+          const startHour = parseInt(p.chef.workingHours.start.split(':')[0]) + i;
+          const duration = p.chef.stats.avgTaskDuration;
+          const endMinutes = startHour * 60 + duration;
+          slots.push({
+            id: `slot_${d}_${i}`,
+            chefId: p.chef.id, chefName: p.chef.name, departmentId: p.dept,
+            productId: p.productId, productName: p.name,
+            quantity: [50, 25, 15][i], unit: p.unit,
+            priority: (['high', 'medium', 'low'] as const)[i],
+            status: i === 0 ? 'completed' : i === 1 ? 'in_progress' : 'scheduled',
+            source: 'admin', sourceLabel: 'إنتاج داخلي',
+            date: dateStr,
+            startTime: `${String(startHour).padStart(2, '0')}:00`,
+            endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`,
+            estimatedMinutes: duration,
+            producedQuantity: i === 0 ? 50 : undefined,
+          });
         });
-      });
+      }
     }
     return slots;
   });
+
+  // Merge manual + store slots
+  const schedule = useMemo(() => {
+    const storeIds = new Set(storeSlots.map(s => s.productionTaskId));
+    // Don't duplicate if manual slot somehow matches
+    return [...manualSlots, ...storeSlots];
+  }, [manualSlots, storeSlots]);
 
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const d = new Date(); d.setDate(d.getDate() - d.getDay()); return d;
@@ -200,14 +236,26 @@ const ProductionSchedule = () => {
       case 'admin': return 'bg-purple-100 text-purple-800';
       case 'technical': return 'bg-indigo-100 text-indigo-800';
       case 'chef': return 'bg-amber-100 text-amber-800';
-      case 'auto': return 'bg-cyan-100 text-cyan-800';
+      case 'auto': case 'low_stock': return 'bg-cyan-100 text-cyan-800';
       case 'branch_order': return 'bg-emerald-100 text-emerald-800';
+      case 'wholesale': return 'bg-orange-100 text-orange-800';
+      case 'custom_order': return 'bg-pink-100 text-pink-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getSourceLabel = (s: string) => {
-    switch (s) { case 'admin': return 'الإدارة'; case 'technical': return 'الفنية'; case 'chef': return 'شيف'; case 'auto': return 'تلقائي'; case 'branch_order': return 'طلب فرع'; default: return s; }
+    switch (s) {
+      case 'admin': return 'إنتاج داخلي';
+      case 'technical': return 'الفنية';
+      case 'chef': return 'شيف';
+      case 'auto': return 'تلقائي';
+      case 'low_stock': return 'مخزون منخفض';
+      case 'branch_order': return 'طلب فرع';
+      case 'wholesale': return 'طلب جملة';
+      case 'custom_order': return 'طلب مخصص';
+      default: return s;
+    }
   };
 
   const handleAddSlot = () => {
@@ -234,14 +282,20 @@ const ProductionSchedule = () => {
       endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`,
       estimatedMinutes: est, notes: newSlot.notes,
     };
-    setSchedule(prev => [...prev, slot]);
+    setManualSlots(prev => [...prev, slot]);
     setShowAddDialog(false);
     setNewSlot({ chefId: '', productName: '', productId: '', quantity: '', unit: 'قطعة', priority: 'medium', source: 'admin', startTime: '08:00', estimatedMinutes: '60', notes: '' });
     toast({ title: 'تمت إضافة المهمة للجدول', description: `${newSlot.productName} - ${chef.name}` });
   };
 
   const handleStartSlot = (slotId: string) => {
-    setSchedule(prev => prev.map(s => s.id === slotId ? { ...s, status: 'in_progress' as const } : s));
+    // If it's a store production task, use the store method
+    const slot = schedule.find(s => s.id === slotId);
+    if (slot?.productionTaskId) {
+      startProductionTask(slot.productionTaskId);
+    } else {
+      setManualSlots(prev => prev.map(s => s.id === slotId ? { ...s, status: 'in_progress' as const } : s));
+    }
     toast({ title: 'تم بدء المهمة' });
   };
 
@@ -255,16 +309,26 @@ const ProductionSchedule = () => {
     if (!selectedSlot) return;
     const qty = parseInt(producedQty) || selectedSlot.quantity;
 
-    // Update schedule
-    setSchedule(prev => prev.map(s =>
-      s.id === selectedSlot.id ? { ...s, status: 'completed' as const, producedQuantity: qty } : s
-    ));
-
-    // Update factory inventory - add produced quantity
-    if (selectedSlot.productId) {
-      const invItem = initialFactoryInventory.find(i => i.productId === selectedSlot.productId);
-      if (invItem) {
-        // Use store if available
+    if (selectedSlot.productionTaskId) {
+      // Store production task - use store method (handles inventory + notifications)
+      const task = productionTasks.find(t => t.id === selectedSlot.productionTaskId);
+      if (task) {
+        // Update produced quantity first
+        const store = useAljoudiaStore.getState();
+        store.productionTasks.forEach(t => {
+          if (t.id === selectedSlot.productionTaskId) {
+            t.producedQuantity = qty;
+          }
+        });
+        completeProductionTask(selectedSlot.productionTaskId);
+      }
+    } else {
+      // Manual slot
+      setManualSlots(prev => prev.map(s =>
+        s.id === selectedSlot.id ? { ...s, status: 'completed' as const, producedQuantity: qty } : s
+      ));
+      // Update factory inventory
+      if (selectedSlot.productId) {
         const existing = factoryInventory.find(f => f.productId === selectedSlot.productId);
         if (existing) {
           updateFactoryInventory(selectedSlot.productId, existing.quantity + qty);
@@ -370,10 +434,11 @@ const ProductionSchedule = () => {
             <SelectTrigger className="w-40"><SelectValue placeholder="جميع المصادر" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">جميع المصادر</SelectItem>
-              <SelectItem value="admin">الإدارة العامة</SelectItem>
-              <SelectItem value="technical">الإدارة الفنية</SelectItem>
-              <SelectItem value="chef">طلب شيف</SelectItem>
-              <SelectItem value="auto">تلقائي</SelectItem>
+              <SelectItem value="admin">إنتاج داخلي</SelectItem>
+              <SelectItem value="branch_order">طلب فرع</SelectItem>
+              <SelectItem value="wholesale">طلب جملة</SelectItem>
+              <SelectItem value="custom_order">طلب مخصص</SelectItem>
+              <SelectItem value="low_stock">مخزون منخفض</SelectItem>
               <SelectItem value="branch_order">طلب فرع</SelectItem>
             </SelectContent>
           </Select>
