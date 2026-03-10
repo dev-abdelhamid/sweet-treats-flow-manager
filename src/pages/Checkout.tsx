@@ -24,6 +24,8 @@ import { realBranches } from '@/data/realBranches';
 const Checkout = () => {
   const { language, t, dir } = useLanguage();
   const { items, getTotal, clearCart, getItemCount, cartContext, deliveryMethod, pickupBranchId, setDeliveryMethod, setPickupBranchId } = useCartStore();
+  const addOrder = useAljoudiaStore(s => s.addOrder);
+  const addNotification = useAljoudiaStore(s => s.addNotification);
   const { toast } = useToast();
   const navigate = useNavigate();
 
