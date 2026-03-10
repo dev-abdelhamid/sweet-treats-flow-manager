@@ -270,7 +270,7 @@ const ProductionSchedule = () => {
       endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`,
       estimatedMinutes: est, notes: newSlot.notes,
     };
-    setSchedule(prev => [...prev, slot]);
+    setManualSlots(prev => [...prev, slot]);
     setShowAddDialog(false);
     setNewSlot({ chefId: '', productName: '', productId: '', quantity: '', unit: 'قطعة', priority: 'medium', source: 'admin', startTime: '08:00', estimatedMinutes: '60', notes: '' });
     toast({ title: 'تمت إضافة المهمة للجدول', description: `${newSlot.productName} - ${chef.name}` });
