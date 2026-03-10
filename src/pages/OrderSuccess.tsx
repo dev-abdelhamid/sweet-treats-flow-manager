@@ -69,14 +69,15 @@ const OrderSuccess = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-4">
+              <Link to="/order-tracking" className="flex-1">
+                <Button className="w-full gap-2">
+                  <Package className="w-4 h-4" />
+                  {language === 'ar' ? 'تتبع الطلب' : 'Track Order'}
+                </Button>
+              </Link>
               <Link to="/products" className="flex-1">
                 <Button variant="outline" className="w-full">
                   {language === 'ar' ? 'تسوق المزيد' : 'Continue Shopping'}
-                </Button>
-              </Link>
-              <Link to="/" className="flex-1">
-                <Button className="w-full">
-                  {language === 'ar' ? 'الصفحة الرئيسية' : 'Go Home'}
                 </Button>
               </Link>
             </div>

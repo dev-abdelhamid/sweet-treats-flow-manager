@@ -85,29 +85,56 @@ const Checkout = () => {
     setIsSubmitting(true);
 
     setTimeout(() => {
-      const orderId = `ORD-${Date.now()}`;
-      
-      const orders = JSON.parse(localStorage.getItem('aljoudia-orders') || '[]');
-      orders.push({
-        id: orderId,
-        items,
-        total: grandTotal,
-        customer: formData,
-        paymentMethod,
-        deliveryMethod,
-        pickupBranchId: deliveryMethod === 'pickup' ? pickupBranchId : null,
-        channel: cartContext?.channel || 'factory_retail',
-        sourceBranchId: cartContext?.branchId,
+      const channel = cartContext?.channel || 'factory_retail';
+      const branchId = cartContext?.branchId || 'factory';
+      const branchName = cartContext?.branchName || 'المصنع';
+      const pickupBranch = deliveryMethod === 'pickup' ? realBranches.find(b => b.id === pickupBranchId) : null;
+
+      addOrder({
+        branchId,
+        branchName,
+        channel,
+        products: items.map(item => ({
+          productId: item.id,
+          productName: item.name,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+        totalAmount: grandTotal,
         status: 'pending',
-        createdAt: new Date().toISOString(),
+        priority: 'medium',
+        requestedDeliveryDate: new Date().toISOString(),
+        deliveryMethod,
+        pickupBranchId: deliveryMethod === 'pickup' ? pickupBranchId || undefined : undefined,
+        customerInfo: {
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email || undefined,
+          address: formData.address || undefined,
+          city: formData.city || undefined,
+        },
+        notes: formData.notes || undefined,
       });
-      localStorage.setItem('aljoudia-orders', JSON.stringify(orders));
+
+      // Get the last added order ID
+      const allOrders = useAljoudiaStore.getState().orders;
+      const newOrder = allOrders[allOrders.length - 1];
+      const orderId = newOrder?.id || `ORD-${Date.now()}`;
+
+      // Notify branch
+      addNotification({
+        userId: branchId,
+        title: 'طلب جديد من عميل',
+        message: `طلب جديد من ${formData.name} - ${items.length} منتج - ${grandTotal} ريال`,
+        type: 'info',
+        isRead: false,
+      });
       
       clearCart();
       
       toast({
         title: language === 'ar' ? 'تم إرسال طلبك بنجاح!' : 'Order submitted successfully!',
-        description: language === 'ar' ? `رقم الطلب: ${orderId}` : `Order ID: ${orderId}`,
+        description: language === 'ar' ? `رقم الطلب: ${orderId.slice(0, 12)}` : `Order ID: ${orderId.slice(0, 12)}`,
       });
       
       navigate('/order-success', { state: { orderId, total: grandTotal } });
