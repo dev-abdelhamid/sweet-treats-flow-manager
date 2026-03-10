@@ -434,10 +434,11 @@ const ProductionSchedule = () => {
             <SelectTrigger className="w-40"><SelectValue placeholder="جميع المصادر" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">جميع المصادر</SelectItem>
-              <SelectItem value="admin">الإدارة العامة</SelectItem>
-              <SelectItem value="technical">الإدارة الفنية</SelectItem>
-              <SelectItem value="chef">طلب شيف</SelectItem>
-              <SelectItem value="auto">تلقائي</SelectItem>
+              <SelectItem value="admin">إنتاج داخلي</SelectItem>
+              <SelectItem value="branch_order">طلب فرع</SelectItem>
+              <SelectItem value="wholesale">طلب جملة</SelectItem>
+              <SelectItem value="custom_order">طلب مخصص</SelectItem>
+              <SelectItem value="low_stock">مخزون منخفض</SelectItem>
               <SelectItem value="branch_order">طلب فرع</SelectItem>
             </SelectContent>
           </Select>
