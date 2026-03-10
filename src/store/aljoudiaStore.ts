@@ -1091,10 +1091,23 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         const task = get().productionTasks.find(t => t.id === taskId);
         if (!task) return;
 
+        const producedQty = task.producedQuantity || task.quantity;
+
         // Add produced quantity to factory inventory
         const existing = get().factoryInventory.find(f => f.productId === task.productId);
         if (existing) {
-          get().updateFactoryInventory(task.productId, existing.quantity + task.quantity);
+          get().updateFactoryInventory(task.productId, existing.quantity + producedQty);
+        } else {
+          // Create factory inventory entry if it doesn't exist
+          const newItem: FactoryInventory = {
+            id: generateId(),
+            productId: task.productId,
+            productName: task.productName,
+            quantity: producedQty,
+            minQuantity: 10,
+            lastUpdated: new Date().toISOString()
+          };
+          set(state => ({ factoryInventory: [...state.factoryInventory, newItem] }));
         }
 
         // Update chef's completed orders
@@ -1108,18 +1121,41 @@ export const useAljoudiaStore = create<AljoudiaStore>()(
         set(state => ({
           productionTasks: state.productionTasks.map(t =>
             t.id === taskId
-              ? { ...t, status: 'completed', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+              ? { ...t, status: 'completed', producedQuantity: producedQty, completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
               : t
           )
         }));
 
+        // Add notification
+        const sourceLabel = task.sourceType === 'branch_restock' ? `طلب فرع: ${task.sourceBranchName || ''}` 
+          : task.sourceType === 'wholesale_order' ? 'طلب جملة'
+          : task.sourceType === 'custom_order' ? 'طلب مخصص'
+          : 'إنتاج داخلي';
+        
+        get().addNotification({
+          userId: 'admin',
+          title: '✅ إنتاج مكتمل',
+          message: `تم إنتاج ${producedQty} ${task.productName} - ${sourceLabel}`,
+          type: 'success',
+          isRead: false
+        });
+
         // Check if all tasks for the branch order are completed
-        const branchOrder = get().branchOrders.find(o => o.id === task.branchOrderId);
-        if (branchOrder) {
-          const orderTasks = get().productionTasks.filter(t => t.branchOrderId === task.branchOrderId);
-          const allCompleted = orderTasks.every(t => t.status === 'completed');
-          if (allCompleted) {
-            get().updateBranchOrderStatus(task.branchOrderId, 'ready');
+        if (task.branchOrderId) {
+          const branchOrder = get().branchOrders.find(o => o.id === task.branchOrderId);
+          if (branchOrder) {
+            const allTasks = get().productionTasks.filter(t => t.branchOrderId === task.branchOrderId);
+            const allCompleted = allTasks.every(t => t.id === taskId || t.status === 'completed');
+            if (allCompleted) {
+              get().updateBranchOrderStatus(task.branchOrderId, 'ready');
+              get().addNotification({
+                userId: 'admin',
+                title: '📦 طلب فرع جاهز للشحن',
+                message: `جميع منتجات طلب ${branchOrder.branchName} جاهزة للتسليم`,
+                type: 'success',
+                isRead: false
+              });
+            }
           }
         }
       },
