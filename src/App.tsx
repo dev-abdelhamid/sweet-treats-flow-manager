@@ -168,6 +168,11 @@ function App() {
                 <FactorySalesManagement />
               </ProtectedRoute>
             } />
+            <Route path="/admin/live-operations" element={
+              <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
+                <LiveOperationsDashboard />
+              </ProtectedRoute>
+            } />
             <Route path="/admin/inventory-movements" element={
               <ProtectedRoute allowedRoles={ADMIN_TECHNICAL}>
                 <InventoryMovements />

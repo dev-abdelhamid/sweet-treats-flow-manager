@@ -26,6 +26,7 @@ const AppSidebar = () => {
 
   const mainMenuItems = [
     { title: 'لوحة التحكم', url: '/dashboard', icon: LayoutDashboard },
+    { title: 'المتابعة المباشرة', url: '/admin/live-operations', icon: Eye },
     { title: 'الطلبات', url: '/admin/orders', icon: ClipboardList, badge: '9+' },
     { title: 'ملخص الطلبات', url: '/admin/order-review', icon: FileText },
     { title: 'تعديل الطلبات', url: '/admin/orders-edit', icon: ClipboardList },
