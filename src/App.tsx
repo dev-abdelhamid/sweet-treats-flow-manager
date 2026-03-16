@@ -82,6 +82,7 @@ import InventoryMovements from './pages/admin/InventoryMovements';
 import ProductChannelManagement from './pages/admin/ProductChannelManagement';
 import PackingShipping from './pages/admin/PackingShipping';
 import FactorySalesManagement from './pages/admin/FactorySalesManagement';
+import LiveOperationsDashboard from './pages/admin/LiveOperationsDashboard';
 // Chef Pages Extended
 import ChefInventory from './pages/chef/ChefInventory';
 
